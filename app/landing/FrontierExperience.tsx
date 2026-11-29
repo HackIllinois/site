@@ -365,8 +365,10 @@ export default function FrontierExperience() {
                     />
 
                     <section
+                        id="sponsors"
                         className={styles.sponsorsComingSoon}
                         aria-label="Sponsors"
+                        tabIndex={-1}
                     >
                         <div className={styles.sponsorsCard}>
                             <p className={styles.sponsorsCardTitle}>
