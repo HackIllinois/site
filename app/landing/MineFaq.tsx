@@ -20,7 +20,7 @@ const questions = [
             Head over to our <Link href="/register/general">registration</Link>{" "}
             to start your application. If you’re looking for an additional
             challenge, you can also choose to apply for our{" "}
-            <Link href="/challenge">Pro Track</Link> and take the coding
+            <Link href="/challenge">Pro Level</Link> and take the coding
             challenge. We look forward to seeing your application!
         </>
     ],
