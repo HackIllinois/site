@@ -11,9 +11,7 @@
     pointer-events: none;
 }
 
-// The clock and register link sit inside .signLayer, positioned against the
-// boxes drawn in marquee-sign.webp (1181 x 1459), so they stay on the art at any
-// size.
+// Keep the live text aligned with the faces in the marquee artwork.
 
 .signLayer img {
     display: block;
@@ -34,11 +32,14 @@
     // just below the bottom of the screen.
     --door-top: max(calc(216.9cqw - 100vh), 100cqw);
     --door-pin: 150vh;
-    --door-shift: calc(var(--door-top) + var(--door-pin) - 231.597cqw);
+    --hero-clearance: 0px;
+    --door-shift: calc(
+        var(--door-top) + var(--hero-clearance) + var(--door-pin) - 231.597cqw
+    );
     position: relative;
     width: 100%;
     min-width: 0;
-    height: calc(819.375cqw + var(--door-shift));
+    padding-top: calc(231.597cqw + var(--door-shift));
     // clip, not hidden: hidden would break the sticky entrance scene.
     overflow: clip;
     isolation: isolate;
@@ -75,12 +76,20 @@
 .backgroundBottom {
     z-index: 0;
     top: calc(231.597cqw + var(--door-shift));
-    bottom: 0;
+    height: max(130cqw, 100vh);
+    background: #24150f;
+}
+
+// The second slice ends with the old painted sponsor board.
+.backgroundBottom img:nth-child(2),
+.interiorRoom img:nth-child(2) {
+    clip-path: inset(0 0 33%);
 }
 
 .doorTrack {
     position: absolute;
     top: var(--door-top);
+    margin-top: var(--hero-clearance);
     left: 0;
     width: 100%;
     height: calc(var(--door-pin) + 100vh);
@@ -277,7 +286,7 @@
 
 .interiorRoom {
     top: 0;
-    height: var(--room-bottom);
+    height: min(var(--room-bottom), max(130cqw, 100vh));
 }
 
 .motionCanvas :global(img) {
@@ -308,7 +317,7 @@
     background: #211713;
     white-space: nowrap;
     text-align: center;
-    font: 600 3.9cqw/1 var(--condensed);
+    font: 600 clamp(1rem, 3.9cqw, 4rem) / 1 var(--condensed);
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
     color: #16e9e7;
@@ -322,20 +331,85 @@
         0 0 0.36em #00f7ff;
 }
 
+.marqueeContent {
+    display: contents;
+}
+
+.eventName,
+.eventDetails,
 .registerHotspot,
+.saloonSign,
 .challengeHotspot {
     position: absolute;
+    z-index: 1;
+    margin: 0;
+    text-align: center;
+}
+
+.eventName {
+    inset: 20.7% auto auto 21%;
+    width: 56%;
+    padding: 0.12em 0;
+    color: #fff2d8;
+    background: linear-gradient(#813d0b, #9d4606, #672e09);
+    pointer-events: auto;
+    font: 400 clamp(1.15rem, 3.45cqw, 4rem) / 1.15 var(--display);
+}
+
+.eventDetails {
+    inset: 57% auto auto 18.6%;
+    width: 49.3%;
+    min-height: 12.4%;
+    display: grid;
+    align-content: center;
+    padding: 0 0.25rem;
+    background: #fff1d9;
+    color: #29190e;
+    pointer-events: auto;
+    font: 500 clamp(0.9375rem, 2.1cqw, 2.25rem) / 1.12 var(--condensed);
+}
+
+.registerHotspot,
+.challengeHotspot {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
     z-index: 10;
     border-radius: 0.4cqw;
+    color: #fff2d8;
+    font: 600 clamp(1rem, 2.4cqw, 2.5rem) / 1.15 var(--condensed);
+    text-transform: uppercase;
 }
 
 .registerHotspot {
-    // Plate at x 515-820, y 516-620 in marquee-sign.webp.
     top: 35.37%;
     left: 43.61%;
     width: 25.83%;
     height: 7.13%;
+    border: 2px solid #ffe8c5;
+    background: #37251a;
     pointer-events: auto;
+}
+
+.saloonSign,
+.challengeHotspot {
+    background: #512a0e url("/landing/frontier/plank.webp") center / 100% 100%
+        no-repeat;
+    color: #fff2d8;
+}
+
+.saloonSign {
+    top: 9.6%;
+    left: 35%;
+    width: 30%;
+    min-height: 8.7%;
+    padding: 0.15em 0;
+    font: 400 clamp(0.9rem, 3.15cqw, 3rem) / 1.15 var(--display);
+}
+
+.saloonSign span {
+    display: block;
+    font: 500 0.8em / 1.2 var(--condensed);
 }
 
 .challengeHotspot {
@@ -346,11 +420,8 @@
 }
 
 .registerHotspot:hover,
-.registerHotspot:focus-visible,
-.challengeHotspot:hover,
-.challengeHotspot:focus-visible {
-    background: #fff2;
-    box-shadow: 0 0 1.1cqw #ffe090aa;
+.challengeHotspot:hover {
+    filter: brightness(1.25);
 }
 
 .cloudWindow {
@@ -388,9 +459,7 @@
 .mountains,
 .building,
 .bartender,
-.testimonial,
 .firstMinecart,
-.howdyNote,
 .characterCart,
 .hangingLight {
     position: absolute;
@@ -401,9 +470,7 @@
 .mountains img,
 .building img,
 .bartender img,
-.testimonial img,
 .firstMinecart img,
-.howdyNote img,
 .characterCart > img,
 .cartCharacter img,
 .hangingLight img {
@@ -488,10 +555,6 @@
     top: 7.043cqw;
 }
 
-.doorInterior .interiorBartender {
-    top: 46.403cqw;
-}
-
 @keyframes light-sway {
     0%,
     100% {
@@ -502,44 +565,137 @@
     }
 }
 
-// Light shafts over the saloon. White art, so it is blended rather than
-// laid on top. Above the pinned entrance scene (z-index 30) so it can fade in
-// during the zoom.
-// Light shafts over the saloon tables. Its bottom sits on the end of the
-// saloon floor (475.7cqw); the art is 1440 x 2268. White art, so it is blended
-// rather than laid on top.
+// The pinned room and the in-page gallery share the same coordinates.
+.gallery {
+    position: relative;
+    min-height: max(130cqw, 100vh);
+}
+
+.saloonStats {
+    position: absolute;
+    z-index: 8;
+    inset: 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.saloonStats li {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    width: 17%;
+    min-height: 6cqw;
+    padding: 0.24em 0.1em;
+    overflow-wrap: anywhere;
+    transform: translate(-50%, -50%);
+    border-radius: 0.2rem;
+    background: #30241d;
+    color: #fff2db;
+    text-align: center;
+    font: 600 clamp(0.875rem, 1.85cqw, 1.875rem) / 1.13 var(--condensed);
+}
+
+.saloonStats strong {
+    display: block;
+    font: inherit;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.saloonStats li:nth-child(1) {
+    left: 40%;
+    top: 36.8cqw;
+}
+
+.saloonStats li:nth-child(2) {
+    left: 62%;
+    top: 45.6cqw;
+    min-height: 7.8cqw;
+}
+
+.saloonStats li:nth-child(3) {
+    left: 80%;
+    top: 65.1cqw;
+}
+
+.bartender {
+    z-index: 7;
+    top: 46.403cqw;
+    left: 2.2%;
+    width: 62.4%;
+}
+
+.bartender img {
+    // Exclude the painted caption while keeping the character and bar.
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 36%,
+        42% 36%,
+        42% 25.5%,
+        0 25.5%
+    );
+}
+
+.galleryHeading {
+    position: relative;
+    z-index: 8;
+    margin: 0;
+    padding: max(68px, 5.5cqw) 1rem 0;
+    color: #fff1dc;
+    text-align: center;
+    font: 400 clamp(1.25rem, 3.1cqw, 3rem) / 1.2 var(--display);
+    text-shadow: 0 2px 3px #24150f;
+}
+
+.stories,
+.sponsorsComingSoon,
+.mine,
+.landingUpdates {
+    position: relative;
+    z-index: 10;
+    padding: clamp(2rem, 6cqw, 6rem) max(1rem, 6cqw);
+}
+
+.stories {
+    display: grid;
+    gap: clamp(1.25rem, 4cqw, 4rem);
+    background: #44210f;
+    isolation: isolate;
+}
+
+.stories > picture,
+.mine > picture {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.stories > picture img,
+.mine > picture img {
+    height: 100%;
+    object-fit: cover;
+}
+
 .saloonShader {
     position: absolute;
-    z-index: 9;
-    top: calc(318.2cqw + var(--door-shift));
-    left: 0;
-    width: 100%;
-    height: 157.5cqw;
+    inset: 0;
+    z-index: -1;
     pointer-events: none;
     background: url("/landing/frontier/sequence/saloon-shader.webp") center /
         100% 100% no-repeat;
     mix-blend-mode: overlay;
 }
 
-.bartender {
-    z-index: 7;
-    top: calc(278cqw + var(--door-shift));
-    left: 2.2%;
-    width: 62.4%;
-}
-
-// Cream lettering with a dark brown outline and a hard drop, per the design.
 .hackersHeading {
-    position: absolute;
-    z-index: 9;
-    top: calc(339.5cqw + var(--door-shift));
-    left: 0;
-    width: 100%;
     margin: 0;
-    pointer-events: none;
     color: #fff1dc;
     text-align: center;
-    font: 400 4.2cqw/1 var(--display);
+    font: 400 clamp(1.5rem, 4.2cqw, 3.75rem) / 1.12 var(--display);
     letter-spacing: 0.01em;
     // A ring of hard shadows draws the outline (text-stroke with paint-order
     // isn't reliable on HTML text), then a short extrude and a soft drop.
@@ -566,110 +722,119 @@
         0.3cqw 0.6cqw 1.2cqw #1d0b0499;
 }
 
+.testimonial,
+.howdyNote,
+.sponsorsCard {
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1.25rem, 3.3cqw, 3rem);
+    overflow-wrap: anywhere;
+    background: #e3c785 url("/landing/frontier/parchment.webp") center / 100%
+        100% no-repeat;
+    border: 0.25rem solid #5b3219;
+    border-radius: 0.75rem;
+    color: #352014;
+    font: 500 clamp(1rem, 1.52cqw, 1.375rem) / 1.6 var(--body);
+}
+
 .testimonial {
-    z-index: 8;
-    width: 94%;
-    left: 3%;
+    width: min(100%, 40rem);
 }
 
-.testimonialOne {
-    top: calc(326cqw + var(--door-shift));
+.testimonial:nth-of-type(2) {
+    justify-self: end;
 }
 
-.testimonialTwo {
-    top: calc(365cqw + var(--door-shift));
+.testimonial blockquote,
+.testimonial p {
+    margin: 0;
 }
 
-.testimonialThree {
-    top: calc(404cqw + var(--door-shift));
+.testimonial figcaption {
+    margin-top: 0.65em;
+    font-weight: 700;
 }
 
 .sponsorsComingSoon {
-    position: absolute;
-    z-index: 10;
-    top: calc(496cqw + var(--door-shift));
-    left: 11.5%;
-    width: 77%;
-    height: 62cqw;
-    display: grid;
-    place-items: center;
+    background: #3b2716;
+    text-align: center;
+}
+
+.sponsorsComingSoon h2,
+.questions h2,
+.howdyNote h2,
+.landingUpdates h2 {
+    margin: 0 0 0.75em;
+    font: 400 clamp(1.5rem, 3.4cqw, 3rem) / 1.16 var(--display);
 }
 
 .sponsorsCard {
-    box-sizing: border-box;
-    width: 78%;
-    padding: 5.5cqw 6.5cqw;
-    background: url("/landing/frontier/parchment.webp") center / 100% 100%
-        no-repeat;
-    color: #372514;
-    text-align: center;
-    filter: drop-shadow(0 0.9cqw 1.5cqw rgb(18 9 4 / 55%));
+    width: min(100%, 34rem);
+    margin-inline: auto;
 }
 
 .sponsorsCardTitle {
     margin: 0;
     color: #4a2311;
-    font: 400 3.4cqw/1.1 var(--display);
-    letter-spacing: 0.01em;
+    font: 400 clamp(1.25rem, 2.6cqw, 2.25rem) / 1.15 var(--display);
 }
 
 .sponsorsCardCopy {
-    margin: 1.5cqw auto 0;
-    max-width: 34ch;
-    color: #4a2e1a;
-    font: 500 1.65cqw/1.45 var(--body);
+    margin: 0.7em auto 0;
+    max-width: 36ch;
+    overflow-wrap: anywhere;
 }
 
 .sponsorsCardCopy a {
     color: inherit;
+    font: inherit;
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 0.16em;
 }
 
-.questions {
-    position: absolute;
-    z-index: 10;
-    top: calc(580cqw + var(--door-shift));
-    left: 8.6%;
-    width: 82.8%;
+.mine {
+    background: #302014;
+    isolation: isolate;
+    overflow: clip;
 }
 
-.questions h2 {
-    margin: 0;
-    color: #ffeed6;
-    font: 400 3.33cqw/1 var(--display);
-    text-shadow: 0.12cqw 0.17cqw #54270f;
+.questions {
+    width: min(100%, 72rem);
+    margin-inline: auto;
+}
+
+.sponsorsComingSoon,
+.questions,
+.newsletterOverlay {
+    scroll-margin-top: 1rem;
 }
 
 .columns {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.4cqw;
-    margin-top: 2.2cqw;
-}
-
-.columns > div {
-    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1rem;
 }
 
 .faqItem + .faqItem {
-    margin-top: 0.55cqw;
+    margin-top: 0.65rem;
 }
 
 .columns h3 {
     margin: 0;
-    font: 400 1.667cqw/1.25 var(--condensed);
+    font: 500 clamp(1rem, 1.667cqw, 1.5rem) / 1.3 var(--condensed);
 }
 
 .columns button {
     display: block;
     width: 100%;
-    min-height: 4.93cqw;
+    min-height: 44px;
     padding: 0.7em 1.1em;
     border: 0;
     color: #fff2d8;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
+    background: #512a0e url("/landing/frontier/plank.webp") center / 100% 100%
+        no-repeat;
     text-align: left;
     font: inherit;
     cursor: pointer;
@@ -681,8 +846,8 @@
 }
 
 .columns button:focus-visible {
-    outline: 0.16cqw solid #fff9ed;
-    outline-offset: -0.2cqw;
+    outline: 2px solid #fff9ed;
+    outline-offset: -3px;
 }
 
 .answerReveal {
@@ -702,44 +867,58 @@
 .answer {
     min-height: 0;
     overflow: hidden;
-    padding: 0 3.1cqw;
+    padding: 0 1.25rem;
     color: #372514;
-    background: url("/landing/frontier/parchment.webp") center / 100% 100%
-        no-repeat;
-    font: 1.38cqw/1.36 var(--body);
+    background: #e3c785 url("/landing/frontier/parchment.webp") center / 100%
+        100% no-repeat;
+    font: 500 clamp(1rem, 1.4cqw, 1.25rem) / 1.6 var(--body);
     transition: padding 260ms ease;
 }
 
 .answerRevealOpen .answer {
-    padding-top: 2.4cqw;
-    padding-bottom: 2.4cqw;
+    padding-block: 1rem;
 }
 
 .answer a {
     color: inherit;
+    font: inherit;
     text-decoration: underline;
     text-underline-offset: 0.15em;
 }
 
+.mineFarewell {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    width: min(100%, 72rem);
+    margin: clamp(3rem, 9cqw, 8rem) auto 0;
+}
+
 .firstMinecart {
-    z-index: 8;
-    top: calc(609cqw + var(--door-shift));
-    left: 60.722%;
-    width: 42.159%;
+    top: 0;
+    right: 0;
+    width: min(42%, 24rem);
 }
 
 .howdyNote {
-    z-index: 9;
-    top: calc(699.863cqw + var(--door-shift));
-    left: -1.41%;
-    width: 46.573%;
+    position: relative;
+    z-index: 2;
+}
+
+.howdyNote p {
+    margin: 0 0 1em;
+}
+
+.howdyNote p:last-child {
+    margin-bottom: 0;
+    font-weight: 700;
 }
 
 .characterCart {
-    z-index: 8;
-    top: calc(700cqw + var(--door-shift));
-    right: 0;
-    width: 54%;
+    position: relative;
+    width: 100%;
     aspect-ratio: 746 / 657;
     filter: drop-shadow(0.5cqw 0.75cqw 0.45cqw #130b0790);
 }
@@ -834,100 +1013,231 @@
     width: 40%;
 }
 
+.landingUpdates {
+    padding-inline: 0;
+    text-align: center;
+    background: #2c1b11;
+}
+
+.landingUpdates h2,
+.newsletterOverlay {
+    margin-inline: auto;
+    width: min(calc(100% - 2rem), 46rem);
+}
+
 .socialHotspots {
-    position: absolute;
-    z-index: 12;
-    // Match the six 98px faces and 35px gaps on the 1440px-wide saloon art.
-    top: calc(786.04cqw + var(--door-shift));
-    left: 23.47%;
-    width: 52.99%;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 2.43cqw;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(0.375rem, 2.43cqw, 2.25rem);
+    margin-inline: auto;
+    padding-inline: 1rem;
 }
 
 .socialHotspots a {
-    width: 100%;
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 6.8cqw, 6.125rem);
     aspect-ratio: 1;
     border-radius: 50%;
+    background: #754a2a;
+}
+
+.socialHotspots img {
+    width: clamp(1.25rem, 2.75cqw, 2.5rem);
+    height: auto;
+    filter: brightness(0) saturate(100%) invert(93%);
 }
 
 .socialHotspots a:hover,
 .socialHotspots a:focus-visible {
-    background: #fff2;
-    box-shadow: 0 0 0.9cqw #ffe2b0aa;
-}
-
-.newsletterOverlay {
-    position: absolute;
-    z-index: 12;
-    top: calc(800.2cqw + var(--door-shift));
-    left: 24.45%;
-    width: 51.05%;
+    background: #8a5a34;
 }
 
 .newsletter {
-    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 33%;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-top: 1rem;
+}
+
+.newsletter label,
+.newsletter p {
+    grid-column: 1 / -1;
+    font: 500 1rem / 1.5 var(--body);
 }
 
 .newsletter label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    margin-bottom: 0.65rem;
 }
 
 .newsletter input,
 .newsletter button {
-    height: 5cqw;
-    border: 0.23cqw solid #543018;
-    font: 500 1.7cqw/1 var(--condensed);
+    min-height: 44px;
+    border: 2px solid #543018;
+    font: 500 clamp(1rem, 1.7cqw, 1.5rem) / 1.2 var(--condensed);
 }
 
 .newsletter input {
     min-width: 0;
-    padding: 0.5cqw 1cqw;
+    padding: 0.5em 0.7em;
     color: #321e10;
     background: #fff1d9;
-    border-radius: 1cqw 0 0 1cqw;
+    border-radius: 0.4rem 0 0 0.4rem;
 }
 
 .newsletter button {
+    padding: 0.5em 0.7em;
     cursor: pointer;
     color: #fff2dc;
-    border-radius: 0 1cqw 1cqw 0;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
-    text-shadow: 0 0.12cqw #2a1509;
+    border-radius: 0 0.4rem 0.4rem 0;
+    background: #512a0e url("/landing/frontier/plank.webp") center / 100% 100%
+        no-repeat;
+    text-shadow: 0 1px #2a1509;
 }
 
 .newsletter p {
-    position: absolute;
-    top: calc(100% + 0.5cqw);
-    left: 0;
-    width: 100%;
-    text-align: center;
-    font-size: 1.2cqw;
+    margin: 0.5rem 0 0;
+    min-height: 1.5em;
 }
 
 @media (max-width: 850px) {
     .navCover {
         height: 74px;
     }
+
+    .motionCanvas {
+        // The narrow marquee is taller when browser text size increases.
+        --hero-clearance: max(0px, calc(15rem - 100cqw));
+    }
+
+    .signLayer {
+        top: max(5cqw, 62px);
+        left: 2%;
+        width: 96%;
+    }
+
+    .marqueeContent {
+        position: absolute;
+        z-index: 2;
+        inset: 19% 8% auto 12%;
+        min-height: 52%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px;
+        background: linear-gradient(145deg, #814109, #49280e);
+        border: 2px solid #ffe8c5;
+        border-radius: 0.5rem;
+        text-align: center;
+    }
+
+    .eventName,
+    .eventDetails,
+    .registerHotspot,
+    .clock {
+        position: static;
+        width: auto;
+        height: auto;
+        min-height: 0;
+    }
+
+    .eventName {
+        padding: 0;
+        background: none;
+        font-size: clamp(1rem, 4.5cqw, 2.75rem);
+        overflow-wrap: anywhere;
+    }
+
+    .registerHotspot {
+        min-height: 44px;
+        padding: 0.25rem 1em;
+    }
+
+    .clock {
+        padding: 0.2em 0.35em;
+        letter-spacing: 0.04em;
+        pointer-events: auto;
+    }
+
+    .eventDetails {
+        padding: 0.25rem 0.375rem;
+    }
+
     .cloudTrack {
         animation-duration: 88s;
     }
-    .clock {
-        font-size: 3.8cqw;
+
+    .saloonSign,
+    .challengeHotspot {
+        left: 50%;
+        transform: translateX(-50%);
     }
+
+    .saloonSign {
+        width: max(30%, 8.8rem);
+        overflow-wrap: anywhere;
+    }
+
+    .challengeHotspot {
+        width: max(18%, 5rem);
+    }
+
+    .galleryHeading {
+        font: 600 clamp(1.0625rem, 4.8cqw, 2rem) / 1.2 var(--condensed);
+    }
+
+    .saloonStats li {
+        width: 18%;
+        transform: translateX(-50%);
+        font-size: clamp(0.875rem, 3.6cqw, 1.875rem);
+        hyphens: auto;
+    }
+
+    .saloonStats li:nth-child(1) {
+        top: 33.5cqw;
+    }
+
+    .saloonStats li:nth-child(2) {
+        top: 41.5cqw;
+    }
+
+    .saloonStats li:nth-child(3) {
+        top: 62cqw;
+    }
+
+    .testimonial,
+    .howdyNote,
+    .sponsorsCard {
+        padding: 1.125rem min(4.8cqw, 1.25rem);
+    }
+
+    .columns,
+    .mineFarewell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .characterCart {
+        justify-self: end;
+        width: min(64%, 19rem);
+        margin-top: 3rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .marqueeContent {
+        inset-inline: 5%;
+    }
+
+    .newsletter {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
     .newsletter input,
     .newsletter button {
-        height: 5cqw;
-        font-size: 2cqw;
+        border-radius: 0.4rem;
     }
 }
 

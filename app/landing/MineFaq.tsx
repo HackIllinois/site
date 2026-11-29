@@ -108,12 +108,17 @@ export default function MineFaq() {
     const split = Math.ceil(questions.length / 2);
 
     return (
-        <div className={styles.questions}>
-            <h2>FAQ</h2>
+        <section
+            className={styles.questions}
+            id="faq"
+            tabIndex={-1}
+            aria-labelledby="faq-heading"
+        >
+            <h2 id="faq-heading">FAQ</h2>
             <div className={styles.columns}>
                 <div>{indices.slice(0, split).map(item)}</div>
                 <div>{indices.slice(split).map(item)}</div>
             </div>
-        </div>
+        </section>
     );
 }
