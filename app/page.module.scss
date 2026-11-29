@@ -1213,6 +1213,10 @@
         padding: 1.125rem min(4.8cqw, 1.25rem);
     }
 
+    .stories .testimonial {
+        padding: 1.75rem min(6.2cqw, 1.75rem) 1.5rem;
+    }
+
     .columns,
     .mineFarewell {
         grid-template-columns: minmax(0, 1fr);
