@@ -587,10 +587,12 @@
 .sponsorsComingSoon {
     position: absolute;
     z-index: 10;
-    top: calc(496cqw + var(--door-shift));
+    // Start at the painted Sponsors heading and keep the card centered below it.
+    top: calc(489cqw + var(--door-shift));
     left: 11.5%;
     width: 77%;
-    height: 62cqw;
+    height: 69cqw;
+    padding-top: 7cqw;
     display: grid;
     place-items: center;
 }
@@ -633,6 +635,17 @@
     top: calc(580cqw + var(--door-shift));
     left: 8.6%;
     width: 82.8%;
+}
+
+.sponsorsComingSoon,
+.questions {
+    scroll-margin-top: 8px;
+}
+
+// Fragment navigation focuses the region. Keep focus styling on its controls.
+.landing :is(.sponsorsComingSoon, .questions):focus {
+    outline: none;
+    box-shadow: none;
 }
 
 .questions h2 {

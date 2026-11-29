@@ -46,7 +46,7 @@ async function expectBelowHeader(page: Page, section: Locator) {
                 target &&
                 header &&
                 target.y >= header.y + header.height - 1 &&
-                target.y < header.y + header.height + 65
+                target.y < header.y + header.height + 32
             );
         })
         .toBe(true);
@@ -56,6 +56,7 @@ test("landing links scroll to each section and underline it only while visible",
     page,
     isMobile
 }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const nav = page.locator("#frontier-nav");
     const menu = page.getByRole("button", { name: /menu$/ });
@@ -69,13 +70,29 @@ test("landing links scroll to each section and underline it only while visible",
         if (isMobile) await menu.click();
         const link = nav.locator(`a[href="/#${id}"]`);
         await expect(link).toHaveAccessibleName(name);
-        if (isMobile) await link.tap();
-        else await link.press("Enter");
+        const intermediateScroll =
+            id === "sponsors"
+                ? page.waitForFunction(
+                      () =>
+                          window.scrollY > 0 &&
+                          document
+                              .getElementById("sponsors")!
+                              .getBoundingClientRect().top > window.innerHeight,
+                      undefined,
+                      { timeout: 5000 }
+                  )
+                : undefined;
+        await Promise.all([
+            intermediateScroll,
+            isMobile ? link.tap() : link.press("Enter")
+        ]);
         await expect(page).toHaveURL(new RegExp(`/#${id}$`));
         if (isMobile)
             await expect(menu).toHaveAttribute("aria-expanded", "false");
         const section = page.getByRole("region", { name, exact: true });
         await expect(section).toBeFocused();
+        await expect(section).toHaveCSS("outline-style", "none");
+        await expect(section).toHaveCSS("box-shadow", "none");
         await expectBelowHeader(page, section);
         if (isMobile) await menu.click();
         await expect(link).toHaveAttribute("aria-current", "location");
@@ -119,7 +136,11 @@ test("landing links work from other routes and synchronize on direct visits", as
         name: "Sponsors",
         exact: true
     });
-    await expectBelowHeader(direct, sponsors);
+    for (const visit of ["initial", "reload"]) {
+        if (visit === "reload") await direct.reload();
+        await expectBelowHeader(direct, sponsors);
+        await expect(sponsors).toHaveCSS("outline-style", "none");
+    }
     await expect(
         direct.locator('#frontier-nav a[href="/#sponsors"]')
     ).toHaveAttribute("aria-current", "location");

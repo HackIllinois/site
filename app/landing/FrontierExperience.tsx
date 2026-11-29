@@ -364,13 +364,13 @@ export default function FrontierExperience() {
                         aria-hidden="true"
                     />
 
-                    <div className={styles.sponsorsComingSoon}>
-                        <section
-                            id="sponsors"
-                            className={styles.sponsorsCard}
-                            aria-label="Sponsors"
-                            tabIndex={-1}
-                        >
+                    <section
+                        id="sponsors"
+                        className={styles.sponsorsComingSoon}
+                        aria-label="Sponsors"
+                        tabIndex={-1}
+                    >
+                        <div className={styles.sponsorsCard}>
                             <p className={styles.sponsorsCardTitle}>
                                 Coming Soon!
                             </p>
@@ -382,8 +382,8 @@ export default function FrontierExperience() {
                                 </a>
                                 .
                             </p>
-                        </section>
-                    </div>
+                        </div>
+                    </section>
 
                     <MineFaq />
 

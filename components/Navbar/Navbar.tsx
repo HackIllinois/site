@@ -137,6 +137,32 @@ export default function Navbar() {
                                       : undefined
                             }
                             onClick={() => setOpen(false)}
+                            onNavigate={event => {
+                                if (path !== "/" || !href.startsWith("/#"))
+                                    return;
+
+                                const hash = href.slice(1);
+                                const section = document.getElementById(
+                                    hash.slice(1)
+                                );
+                                if (!section) return;
+
+                                event.preventDefault();
+                                if (
+                                    window.location.hash !== hash ||
+                                    window.location.search
+                                ) {
+                                    window.history.pushState(null, "", href);
+                                }
+                                section.focus({ preventScroll: true });
+                                section.scrollIntoView({
+                                    behavior: window.matchMedia(
+                                        "(prefers-reduced-motion: reduce)"
+                                    ).matches
+                                        ? "instant"
+                                        : "smooth"
+                                });
+                            }}
                         >
                             {label}
                         </Link>
