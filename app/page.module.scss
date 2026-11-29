@@ -691,21 +691,36 @@
 }
 
 .columns button {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
     display: block;
     width: 100%;
     min-height: 4.93cqw;
     padding: 0.7em 1.1em;
     border: 0;
     color: #fff2d8;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
+    background: transparent;
     text-align: left;
     font: inherit;
     cursor: pointer;
     text-shadow: 0 0.1cqw #2a1509;
 }
 
-.columns button:hover {
-    filter: brightness(1.08);
+.columns button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
+    filter: saturate(1.85) hue-rotate(-5deg) contrast(1.06) brightness(0.96)
+        drop-shadow(0 0.5cqw 0.65cqw rgb(18 8 3 / 72%));
+    transition: filter 160ms ease;
+}
+
+.columns button:hover::before {
+    filter: saturate(1.9) hue-rotate(-5deg) contrast(1.06) brightness(1.05)
+        drop-shadow(0 0.5cqw 0.65cqw rgb(18 8 3 / 72%));
 }
 
 .columns button:focus-visible {
@@ -725,22 +740,95 @@
 .answerRevealOpen {
     grid-template-rows: 1fr;
     opacity: 1;
+    filter: drop-shadow(0 0.55cqw 0.75cqw rgb(18 8 3 / 72%));
 }
 
 .answer {
+    position: relative;
+    isolation: isolate;
     min-height: 0;
     overflow: hidden;
-    padding: 0 3.1cqw;
+    padding: 0 0.5cqw;
     color: #372514;
-    background: url("/landing/frontier/parchment.webp") center / 100% 100%
-        no-repeat;
     font: 1.38cqw/1.36 var(--body);
     transition: padding 260ms ease;
 }
 
+.answer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
+    filter: saturate(1.85) hue-rotate(-5deg) contrast(1.06) brightness(0.94);
+}
+
 .answerRevealOpen .answer {
-    padding-top: 2.4cqw;
-    padding-bottom: 2.4cqw;
+    padding-top: 1.15cqw;
+    padding-bottom: 1.25cqw;
+}
+
+.answerPaper {
+    position: relative;
+    isolation: isolate;
+    padding: 2.2cqw 2.9cqw;
+}
+
+.answerPaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/landing/frontier/parchment.webp") center / 100% 100%
+        no-repeat;
+    filter: saturate(1.55) contrast(1.04) brightness(0.99)
+        drop-shadow(0 0.25cqw 0.35cqw rgb(26 11 4 / 55%));
+}
+
+.answerPaper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(
+                circle closest-side at 38% 35%,
+                #9a8775 0 28%,
+                #4b382a 62%,
+                #1e120a 90%,
+                transparent 100%
+            )
+            1.15cqw 0.95cqw / 0.8cqw 0.8cqw no-repeat,
+        radial-gradient(
+                circle closest-side at 38% 35%,
+                #9a8775 0 28%,
+                #4b382a 62%,
+                #1e120a 90%,
+                transparent 100%
+            )
+            calc(100% - 1.15cqw) 0.95cqw / 0.8cqw 0.8cqw no-repeat,
+        radial-gradient(
+                circle closest-side at 38% 35%,
+                #9a8775 0 28%,
+                #4b382a 62%,
+                #1e120a 90%,
+                transparent 100%
+            )
+            1.15cqw calc(100% - 0.95cqw) / 0.8cqw 0.8cqw no-repeat,
+        radial-gradient(
+                circle closest-side at 38% 35%,
+                #9a8775 0 28%,
+                #4b382a 62%,
+                #1e120a 90%,
+                transparent 100%
+            )
+            calc(100% - 1.15cqw) calc(100% - 0.95cqw) / 0.8cqw 0.8cqw no-repeat;
+}
+
+.answerContent {
+    position: relative;
+    z-index: 1;
 }
 
 .answer a {

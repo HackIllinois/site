@@ -98,7 +98,11 @@ export default function MineFaq() {
                     className={`${styles.answerReveal} ${isOpen ? styles.answerRevealOpen : ""}`}
                     inert={!isOpen}
                 >
-                    <div className={styles.answer}>{answer}</div>
+                    <div className={styles.answer}>
+                        <div className={styles.answerPaper}>
+                            <div className={styles.answerContent}>{answer}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         );
