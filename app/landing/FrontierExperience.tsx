@@ -303,6 +303,11 @@ export default function FrontierExperience() {
                         <SceneArt
                             src="/landing/frontier/stories"
                             height={2056}
+                            phone={{
+                                src: "/landing/frontier/stories-phone",
+                                width: 850,
+                                height: 826
+                            }}
                         />
                         <motion.div
                             className={styles.saloonShader}
