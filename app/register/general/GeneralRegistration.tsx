@@ -315,8 +315,10 @@ export const GeneralRegistration = () => {
             }
             try {
                 const body = valuesToDraftContent(formik.values);
-                // Optional here, but adonix requires the key on submit.
+                // Optional individually, but adonix expects these keys on submit.
                 body.vcInvolvement ??= [];
+                body.interestSoftware ??= "";
+                body.interestHardware ??= "";
                 await submitDraft(body);
                 setIsSubmitted(true);
             } catch (error: any) {

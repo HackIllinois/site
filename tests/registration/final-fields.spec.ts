@@ -405,3 +405,43 @@ test("VC and event suggestions can be left blank through submit", async ({
         expect(submitted[0], key).toHaveProperty(key);
     }
 });
+
+test("submitting with only one area selected still sends both interest keys", async ({
+    page
+}, testInfo) => {
+    const submitted = await mockApi(
+        page,
+        {
+            ...draft,
+            interestSoftware: "1",
+            interestHardware: "",
+            application3: words(50)
+        },
+        testInfo
+    );
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+    await expect.poll(() => submitted.length).toBe(1);
+    expect(submitted[0]).toMatchObject({
+        interestSoftware: "1",
+        interestHardware: ""
+    });
+});
