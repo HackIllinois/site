@@ -47,10 +47,21 @@
         font-family: inherit;
         text-shadow: 0 1px 5px #1b0b0a;
     }
-    a:hover:not([href^="/#"]),
-    a[aria-current="location"] {
-        text-decoration: underline;
-        text-underline-offset: 4px;
+    // Underline the current page or landing section in the desktop bar only.
+    @media (width > 850px) {
+        a[aria-current="page"],
+        a[aria-current="location"] {
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+    }
+    // Only pointers that can hover: a tapped link stays :hover on touch screens,
+    // which would leave a stale underline that reads as the current section.
+    @media (hover: hover) {
+        a:hover {
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
     }
     a:last-child {
         background: rgba(232, 228, 236, 0.86);

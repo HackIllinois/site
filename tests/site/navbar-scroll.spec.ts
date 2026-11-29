@@ -96,7 +96,10 @@ test("landing links scroll to each section and underline it only while visible",
         await expectBelowHeader(page, section);
         if (isMobile) await menu.click();
         await expect(link).toHaveAttribute("aria-current", "location");
-        await expect(link).toHaveCSS("text-decoration-line", "underline");
+        await expect(link).toHaveCSS(
+            "text-decoration-line",
+            isMobile ? "none" : "underline"
+        );
 
         await section.evaluate(node =>
             window.scrollBy(0, node.getBoundingClientRect().bottom + 10)
@@ -119,9 +122,12 @@ test("landing links work from other routes and synchronize on direct visits", as
         await page.getByRole("button", { name: "Open menu" }).click();
         await expect(nav).toBeInViewport({ ratio: 1 });
     }
-    await expect(
-        nav.getByRole("link", { name: "Job Board", exact: true })
-    ).toHaveAttribute("aria-current", "page");
+    const jobBoard = nav.getByRole("link", { name: "Job Board", exact: true });
+    await expect(jobBoard).toHaveAttribute("aria-current", "page");
+    await expect(jobBoard).toHaveCSS(
+        "text-decoration-line",
+        isMobile ? "none" : "underline"
+    );
     const faq = nav.locator('a[href="/#faq"]');
     await faq.click();
     await expect(page).toHaveURL(/\/#faq$/);
