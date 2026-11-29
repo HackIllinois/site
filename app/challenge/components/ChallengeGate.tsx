@@ -117,7 +117,7 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
                 actionHref="/register/general"
                 actionText="Finish your application"
             >
-                Submit your HackIllinois application with the Pro track box
+                Submit your HackIllinois application with the Pro Level box
                 ticked, then come back to take on Saloon Rush.
             </SaloonNotice>
         );
@@ -127,13 +127,13 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
         return (
             <SaloonNotice
                 sub="Members only"
-                heading="Pro track only"
+                heading="Pro Level only"
                 actionHref="/"
                 actionText="Back to town"
             >
-                Saloon Rush is the HackOutlaws Pro track challenge. Your
-                application wasn’t submitted for the Pro track, so there’s no
-                seat at this table for you this time.
+                Saloon Rush is the HackOutlaws Pro Level challenge. Your
+                application wasn’t submitted for Pro Level, so there’s no seat
+                at this table for you this time.
             </SaloonNotice>
         );
     }
