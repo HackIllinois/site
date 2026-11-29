@@ -70,7 +70,7 @@ const faqItems = [
                     href="/challenge"
                     style={{ color: "inherit", textDecoration: "underline" }}
                 >
-                    Pro Track
+                    Pro Level
                 </a>{" "}
                 {
                     "and take the coding challenge. We look forward to seeing your application!"

@@ -252,10 +252,24 @@
     text-decoration: underline;
     text-underline-offset: 0.14em;
 }
-.start {
-    display: inline-block;
-    margin-top: 0.55em;
-    font: 600 1.55cqw var(--condensed);
+.menu a.start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    margin-top: 0.85em;
+    padding: 0.65em 1.25em;
+    border: 0.14cqw solid #3b1e0c;
+    border-radius: 0.4cqw;
+    color: #fff2d8;
+    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
+    font: 600 1.45cqw/1.1 var(--condensed);
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    text-shadow: 0 0.12cqw #2a1509;
+    box-shadow:
+        0 0.28cqw 0.45cqw rgb(30 14 4 / 0.42),
+        inset 0 0.08cqw 0 rgb(255 232 190 / 0.18);
 }
 .bar .menu {
     left: 25.4%;
@@ -323,9 +337,6 @@
         font-size: clamp(12px, 3.2cqw, 20px);
         line-height: 1.25;
     }
-    .arena {
-        display: none;
-    }
     .saloon h2 {
         font-size: 7.47cqw;
     }
@@ -366,9 +377,15 @@
     .bar .menu p {
         font-size: 3.3cqw;
     }
-    .start {
-        font-size: 4cqw;
-        padding: 0.3em 0;
+    .menu a.start {
+        font-size: 3.8cqw;
+        padding: 0.65em 1.2em;
+        border-width: 0.35cqw;
+        border-radius: 1cqw;
+        text-shadow: 0 0.25cqw #2a1509;
+        box-shadow:
+            0 0.6cqw 1cqw rgb(30 14 4 / 0.42),
+            inset 0 0.18cqw 0 rgb(255 232 190 / 0.18);
     }
 }
 
@@ -476,9 +493,14 @@
 .start:hover span {
     translate: 0.3em 0;
 }
-.start:hover,
 .menu a:hover {
     color: #8a2f1c;
+}
+.menu a.start:hover,
+.menu a.start:focus-visible {
+    color: #fff7e8;
+    filter: brightness(1.1);
+    translate: 0 -0.12cqw;
 }
 // The plaque stays put: moving it would uncover the cut-off plaque in the art.
 .plaque:hover {

@@ -111,9 +111,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
     await expect(
         page.getByRole("button", { name: "Tier 3 Available" })
     ).toHaveAttribute("aria-pressed", "true");
-    await expect(
-        page.getByText(/You qualified for the Pro Track/)
-    ).toBeVisible();
+    await expect(page.getByText(/You qualified for Pro Level/)).toBeVisible();
     await page.getByRole("button", { name: "Tier 1 Passed" }).click();
     await expect(page.getByText("points on tier1-sample")).toBeVisible();
 });
