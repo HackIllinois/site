@@ -5,61 +5,65 @@ import styles from "../track.module.scss";
 
 const FRAME_DURATION_MS = 111;
 
+// Each frame is cropped differently, so frames are pinned to the centre of the
+// cactus's hat (measured per frame). The cactus stays put while its arm and the
+// glass move; aligning on the glass instead made the body jump sideways.
+
 const frames = [
     {
         src: "/challenge/saloon/cactus/frame-0.webp",
         width: 730,
         height: 777,
-        drinkAnchor: { x: 70, y: 98 }
+        bodyAnchor: { x: 426, y: 352 }
     },
     {
         src: "/challenge/saloon/cactus/frame-1.webp",
         width: 691,
         height: 756,
-        drinkAnchor: { x: 70, y: 88 }
+        bodyAnchor: { x: 387, y: 340 }
     },
     {
         src: "/challenge/saloon/cactus/frame-2.webp",
         width: 541,
         height: 642,
-        drinkAnchor: { x: 95, y: 69 }
+        bodyAnchor: { x: 270, y: 325 }
     },
     {
         src: "/challenge/saloon/cactus/frame-3.webp",
         width: 572,
         height: 655,
-        drinkAnchor: { x: 89, y: 81 }
+        bodyAnchor: { x: 260, y: 336 }
     },
     {
         src: "/challenge/saloon/cactus/frame-4.webp",
         width: 679,
         height: 719,
-        drinkAnchor: { x: 195, y: 145 }
+        bodyAnchor: { x: 366, y: 400 }
     },
     {
         src: "/challenge/saloon/cactus/frame-5.webp",
         width: 774,
         height: 718,
-        drinkAnchor: { x: 290, y: 144 }
+        bodyAnchor: { x: 461, y: 399 }
     },
     {
         src: "/challenge/saloon/cactus/frame-6.webp",
         width: 778,
         height: 793,
-        drinkAnchor: { x: 294, y: 219 }
+        bodyAnchor: { x: 465, y: 474 }
     },
     {
         src: "/challenge/saloon/cactus/frame-7.webp",
         width: 778,
         height: 797,
-        drinkAnchor: { x: 294, y: 223 }
+        bodyAnchor: { x: 465, y: 478 }
     }
 ] as const;
 
 const LAST_FRAME_INDEX = frames.length - 1;
 const STAGE_WIDTH = frames[LAST_FRAME_INDEX].width;
 const STAGE_HEIGHT = frames[LAST_FRAME_INDEX].height;
-const FINAL_DRINK_ANCHOR = frames[LAST_FRAME_INDEX].drinkAnchor;
+const FINAL_BODY_ANCHOR = frames[LAST_FRAME_INDEX].bodyAnchor;
 
 export default function CactusAnimation() {
     const stageRef = useRef<HTMLDivElement>(null);
@@ -158,9 +162,9 @@ export default function CactusAnimation() {
                 decoding="sync"
                 style={{
                     width: `${(frame.width / STAGE_WIDTH) * 100}%`,
-                    left: `${(FINAL_DRINK_ANCHOR.x / STAGE_WIDTH) * 100}%`,
-                    top: `${(FINAL_DRINK_ANCHOR.y / STAGE_HEIGHT) * 100}%`,
-                    transform: `translate(-${(frame.drinkAnchor.x / frame.width) * 100}%, -${(frame.drinkAnchor.y / frame.height) * 100}%)`
+                    left: `${(FINAL_BODY_ANCHOR.x / STAGE_WIDTH) * 100}%`,
+                    top: `${(FINAL_BODY_ANCHOR.y / STAGE_HEIGHT) * 100}%`,
+                    transform: `translate(-${(frame.bodyAnchor.x / frame.width) * 100}%, -${(frame.bodyAnchor.y / frame.height) * 100}%)`
                 }}
             />
         </div>
