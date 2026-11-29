@@ -36,6 +36,7 @@ const draft = {
 
 async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
     const submitted: Record<string, unknown>[] = [];
+    const newsletterSubs: Record<string, unknown>[] = [];
     await page.route("https://upload.test/**", route =>
         route.fulfill({
             status: 204,
@@ -69,6 +70,8 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
                 data = request.method() === "GET" ? saved : {};
             } else if (path === "/registration/submit") {
                 submitted.push(request.postDataJSON());
+            } else if (path === "/newsletter/subscribe/") {
+                newsletterSubs.push(request.postDataJSON());
             } else if (path === "/registration") {
                 status = 404;
                 data = { error: "NotFound" };
@@ -83,7 +86,7 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
             url: testInfo.project.use.baseURL || "http://127.0.0.1:3018"
         }
     ]);
-    return submitted;
+    return { submitted, newsletterSubs };
 }
 
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
@@ -307,7 +310,7 @@ test("a draft with a retired race option asks again", async ({
 test("VC and event suggestions can be left blank through submit", async ({
     page
 }, testInfo) => {
-    const submitted = await mockApi(
+    const { submitted, newsletterSubs } = await mockApi(
         page,
         { ...draft, application3: words(50) },
         testInfo
@@ -352,6 +355,8 @@ test("VC and event suggestions can be left blank through submit", async ({
         );
     }
 
+    await expect(page.getByText("Newsletter Opt-In")).toHaveCount(0);
+
     for (const field of [
         "reviewedAcknowledge",
         "codeOfConductAcknowledge",
@@ -365,6 +370,16 @@ test("VC and event suggestions can be left blank through submit", async ({
         .last()
         .click();
     await expect.poll(() => submitted.length).toBe(1);
+    expect(newsletterSubs).toEqual([
+        {
+            listName: "hackillinois2026_interest",
+            emailAddress: personal.email
+        },
+        {
+            listName: "2026_applicants",
+            emailAddress: personal.email
+        }
+    ]);
     expect(submitted[0]).toMatchObject({
         race: ["Hispanic or Latinx", "White"],
         vcInvolvement: [],
