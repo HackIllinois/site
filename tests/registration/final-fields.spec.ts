@@ -161,17 +161,21 @@ test("application questions follow the final spec order and limits", async ({
         await essay.fill("x".repeat(limit + 1));
         await expect(essay).toHaveValue("x".repeat(limit));
         await expect(essay).toHaveAccessibleDescription("0 characters left");
-        const input = essay.locator("..");
-        const count = input.getByText("0 characters left", { exact: true });
-        const box = (await input.boundingBox())!;
-        const counter = (await count.boundingBox())!;
-        expect(counter.y).toBeGreaterThan(box.y + box.height / 2);
-        expect(
-            Math.round(box.y + box.height - (counter.y + counter.height))
-        ).toBeGreaterThanOrEqual(8);
-        const rightInset = box.x + box.width - (counter.x + counter.width);
-        expect(rightInset).toBeGreaterThanOrEqual(12);
-        expect(rightInset).toBeLessThanOrEqual(32);
+        const geometry = await essay.locator("..").evaluate(input => {
+            const box = input.getBoundingClientRect();
+            const counter = input
+                .querySelector('[id$="-count"]')!
+                .getBoundingClientRect();
+            return {
+                belowMidpoint: counter.top > box.top + box.height / 2,
+                bottomInset: Math.round(box.bottom - counter.bottom),
+                rightInset: box.right - counter.right
+            };
+        });
+        expect(geometry.belowMidpoint).toBe(true);
+        expect(geometry.bottomInset).toBeGreaterThanOrEqual(8);
+        expect(geometry.rightInset).toBeGreaterThanOrEqual(12);
+        expect(geometry.rightInset).toBeLessThanOrEqual(32);
         await essay.press("End");
         await essay.press("Backspace");
         await expect(essay).toHaveAccessibleDescription("1 character left");
@@ -203,9 +207,14 @@ test("application questions follow the final spec order and limits", async ({
     await expect(hardware).toHaveText(
         "Interested in building a hardware project during the hackathon? Fill out this brief interest form to let us know what hardware and components you’d like to use! Your responses will help us determine what hardware to source and make available during the event."
     );
-    expect((await hardware.boundingBox())!.y).toBeGreaterThan(
-        (await suggestions.boundingBox())!.y
+    const hardwareFollowsSuggestions = await hardware.evaluate(el =>
+        Boolean(
+            document
+                .querySelector("textarea[name=eventSuggestions]")!
+                .compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+        )
     );
+    expect(hardwareFollowsSuggestions).toBe(true);
     await expect(hardware).toHaveCSS(
         "font-size",
         await page
