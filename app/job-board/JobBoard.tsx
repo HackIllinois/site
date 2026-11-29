@@ -259,9 +259,9 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                     </div>
                 ) : filtered.length === 0 ? (
                     <p role="status" className={styles.message}>
-                        {query
-                            ? "No jobs match your search."
-                            : "There are no open positions posted yet."}
+                        {jobs.length === 0
+                            ? "No open positions right now. Keep an eye out for new postings!"
+                            : "No jobs match your search."}
                     </p>
                 ) : (
                     <ul className={styles.grid}>
