@@ -90,7 +90,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         helperText={
                             touched.application3 ? errors.application3 : ""
                         }
-                        inputProps={{ maxLength: RESPONSE_LIMITS.application3 }}
+                        characterLimit={RESPONSE_LIMITS.application3}
                     />
                 </Grid>
 
@@ -175,7 +175,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         helperText={
                             touched.application1 ? errors.application1 : ""
                         }
-                        inputProps={{ maxLength: RESPONSE_LIMITS.application1 }}
+                        characterLimit={RESPONSE_LIMITS.application1}
                     />
                 </Grid>
 
@@ -197,7 +197,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         helperText={
                             touched.application2 ? errors.application2 : ""
                         }
-                        inputProps={{ maxLength: RESPONSE_LIMITS.application2 }}
+                        characterLimit={RESPONSE_LIMITS.application2}
                     />
                 </Grid>
 
@@ -220,9 +220,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                                 ? errors.applicationOptional
                                 : ""
                         }
-                        inputProps={{
-                            maxLength: RESPONSE_LIMITS.applicationOptional
-                        }}
+                        characterLimit={RESPONSE_LIMITS.applicationOptional}
                     />
                 </Grid>
 

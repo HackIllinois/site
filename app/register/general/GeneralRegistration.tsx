@@ -503,9 +503,7 @@ export const GeneralRegistration = () => {
                     <Box
                         sx={{
                             mb: 4,
-                            fontFamily: "Montserrat",
-                            "--registration-title-outline":
-                                steps[currentStep].color
+                            fontFamily: "Montserrat"
                         }}
                     >
                         {renderStepContent(currentStep, formik)}

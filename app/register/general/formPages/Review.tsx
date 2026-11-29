@@ -302,7 +302,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                     <CheckboxSelect
                         {...ack("reviewedAcknowledge")}
                         label="Please review the above information. Once you submit you will not be able to make changes."
-                        optionLabel="I reviewed my information to ensure it is correct."
+                        optionLabel="I have reviewed my information to ensure it is correct."
                         required
                     />
                 </Grid>

@@ -325,9 +325,9 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                                     ? errors.firstHackathonReason
                                     : ""
                             }
-                            inputProps={{
-                                maxLength: RESPONSE_LIMITS.firstHackathonReason
-                            }}
+                            characterLimit={
+                                RESPONSE_LIMITS.firstHackathonReason
+                            }
                         />
                     </Grid>
                 )}

@@ -109,7 +109,7 @@ test("registration art is darker and the stepper sits closer to the navbar", asy
     await expect(heading).toHaveCSS("-webkit-text-stroke-width", "1px");
     await expect(heading).toHaveCSS(
         "text-shadow",
-        "rgb(58, 37, 65) 0px 4px 0px"
+        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
     );
 
     const shade = page.locator(

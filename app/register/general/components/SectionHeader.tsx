@@ -1,3 +1,4 @@
+import { TITLE_SHADOW_COLOR, TITLE_TEXT_SHADOW } from "@/theme/shadows";
 import { Typography } from "@mui/material";
 
 interface SectionHeaderProps {
@@ -18,9 +19,9 @@ const SectionHeader = ({ title, description }: SectionHeaderProps) => (
                 color: "#ffffff",
                 letterSpacing: "4px",
                 fontSize: { xs: "30px", md: "40px" },
-                WebkitTextStroke: "1px var(--registration-title-outline)",
+                WebkitTextStroke: `1px ${TITLE_SHADOW_COLOR}`,
                 paintOrder: "stroke fill",
-                textShadow: "0 4px 0 var(--registration-title-outline)"
+                textShadow: TITLE_TEXT_SHADOW
             }}
         >
             {title}

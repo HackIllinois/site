@@ -111,6 +111,9 @@ test("application questions follow the final spec order and limits", async ({
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#application-questions$/);
 
+    await expect(
+        page.getByRole("heading", { name: "APPLICATION QUESTIONS" })
+    ).toHaveCSS("text-shadow", "rgba(0, 0, 0, 0.35) 0px 4px 0px");
     const essays = page.locator("textarea[name^=application]");
     await expect(essays.first()).toHaveAttribute("name", "application3");
     // The opening essay comes before the ranking and the resume, too.
@@ -147,8 +150,31 @@ test("application questions follow the final spec order and limits", async ({
     ] as const) {
         const essay = page.locator(`textarea[name=${field}]`);
         await expect(essay).toHaveAttribute("maxlength", String(limit));
+        await essay.fill("");
+        await expect(essay).toHaveAccessibleDescription(
+            `${limit} characters left`
+        );
+        await essay.pressSequentially("abc");
+        await expect(essay).toHaveAccessibleDescription(
+            `${limit - 3} characters left`
+        );
         await essay.fill("x".repeat(limit + 1));
         await expect(essay).toHaveValue("x".repeat(limit));
+        await expect(essay).toHaveAccessibleDescription("0 characters left");
+        const input = essay.locator("..");
+        const count = input.getByText("0 characters left", { exact: true });
+        const box = (await input.boundingBox())!;
+        const counter = (await count.boundingBox())!;
+        expect(counter.y).toBeGreaterThan(box.y + box.height / 2);
+        expect(counter.y + counter.height).toBeLessThanOrEqual(
+            box.y + box.height
+        );
+        expect(counter.x + counter.width).toBeGreaterThan(
+            box.x + box.width - 32
+        );
+        await essay.press("End");
+        await essay.press("Backspace");
+        await expect(essay).toHaveAccessibleDescription("1 character left");
     }
 
     await uploadResume(page);
@@ -161,15 +187,32 @@ test("application questions follow the final spec order and limits", async ({
     await expect(
         page.getByPlaceholder("Share your ideas or suggestions with us!")
     ).toBeVisible();
-    await expect(
-        page.locator("textarea[name=eventSuggestions]")
-    ).toHaveAttribute("maxlength", "1500");
+    const suggestions = page.getByRole("textbox", {
+        name: /^What new activities/
+    });
+    await expect(suggestions).toHaveAttribute("maxlength", "1500");
+    await suggestions.fill("More hardware workshops");
+    await expect(suggestions).toHaveAccessibleDescription(
+        "1477 characters left"
+    );
     await expect(page.locator("textarea[name=hardwareInterest]")).toHaveCount(
         0
     );
-    await expect(
-        page.getByRole("link", { name: "interest form" })
-    ).toHaveAttribute(
+    const survey = page.getByRole("link", { name: "brief interest form" });
+    const hardware = survey.locator("..");
+    await expect(hardware).toHaveText(
+        "Interested in building a hardware project during the hackathon? Fill out this brief interest form to let us know what hardware and components you’d like to use! Your responses will help us determine what hardware to source and make available during the event."
+    );
+    expect((await hardware.boundingBox())!.y).toBeGreaterThan(
+        (await suggestions.boundingBox())!.y
+    );
+    await expect(hardware).toHaveCSS(
+        "font-size",
+        await page
+            .getByText(/^What new activities/)
+            .evaluate(el => getComputedStyle(el).fontSize)
+    );
+    await expect(survey).toHaveAttribute(
         "href",
         "https://docs.google.com/forms/d/e/1FAIpQLSdIa_gWdOqxJYPPtwq1R4JE-73zV955AR1f090xjdY6o7i-4Q/viewform"
     );
@@ -202,6 +245,7 @@ test("legacy drafts over the character cap must be edited before continuing", as
     await page.goto("/register/general");
     const response = page.locator("textarea[name=application3]");
     await expect(response).toHaveValue(overLimit);
+    await expect(response).toHaveAccessibleDescription("0 characters left");
     await uploadResume(page);
     await next(page, testInfo, "ATTENDING");
     await expect(
@@ -221,6 +265,7 @@ test("conditional first-hackathon response uses its character cap", async ({
     await expect(page).toHaveURL(/#background-information$/);
     const response = page.locator("textarea[name=firstHackathonReason]");
     await expect(response).toHaveAttribute("maxlength", "1500");
+    await expect(response).toHaveAccessibleDescription("1500 characters left");
     await response.fill(" ".repeat(10));
     await next(page, testInfo, "APPLICATION");
     await expect(
@@ -395,9 +440,36 @@ test("one area suffices to submit with optional answers blank", async ({
     await uploadResume(page);
     await next(page, testInfo, "ATTENDING");
     await expect(page).toHaveURL(/#attending-hackillinois$/);
-    await page.getByText("I understand", { exact: true }).click();
+    const attending = page.getByRole("heading", {
+        name: "ATTENDING HACKILLINOIS"
+    });
+    await expect(attending).toHaveCSS(
+        "text-shadow",
+        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+    );
+    await expect(
+        page
+            .locator("#travelAcknowledge")
+            .getByText(
+                /^If you attend HackIllinois, you are responsible for arranging your own transportation and any accommodations outside of the designated overnight venue\.\*$/
+            )
+    ).toBeVisible();
+    await page
+        .getByRole("checkbox", { name: "I understand", exact: true })
+        .check();
     await next(page, testInfo, "REVIEW");
     await expect(page).toHaveURL(/#review-and-submit$/);
+    const review = page.getByRole("heading", { name: "REVIEW & SUBMIT" });
+    await expect(review).toHaveCSS(
+        "text-shadow",
+        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+    );
+    await expect(
+        page.getByRole("checkbox", {
+            name: "I have reviewed my information to ensure it is correct.",
+            exact: true
+        })
+    ).toBeVisible();
     await expect(
         page.getByText(
             /^Check that your responses.*Registration closes on January 15, 2027 at 11:59 p\.m\. CT\.$/
