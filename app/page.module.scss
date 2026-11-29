@@ -461,6 +461,24 @@
     z-index: 6;
 }
 
+// Center the wall mount on the first link of the 240 × 504 lantern art.
+.hangingLight::before {
+    content: "";
+    position: absolute;
+    top: 1.8%;
+    left: 50%;
+    width: 8%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 40% 35%,
+        #bd9157,
+        #674523 55%,
+        #2c1a10 77%
+    );
+    transform: translate(-50%, -50%);
+}
+
 // The sway lives on the image so a wrapper transform can't override it.
 .hangingLight img {
     transform-origin: 50% 0;

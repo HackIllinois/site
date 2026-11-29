@@ -22,6 +22,39 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
         expect(wall.height / wall.width).toBeCloseTo(120 / 1440, 3);
     }
 
+    const lanterns = page.locator('img[src$="/hanging-light.webp"]');
+    await expect(lanterns).toHaveCount(4);
+    const mounts = await lanterns.evaluateAll(images =>
+        images.map(image => {
+            const lantern = image.parentElement!;
+            const mount = getComputedStyle(lantern, "::before");
+            const width = parseFloat(mount.width);
+            const height = parseFloat(mount.height);
+            const translation = new DOMMatrixReadOnly(
+                mount.transform === "none" ? undefined : mount.transform
+            );
+            return {
+                content: mount.content,
+                background: mount.backgroundImage,
+                width,
+                tipX:
+                    (parseFloat(mount.left) + translation.e + width / 2) /
+                    lantern.clientWidth,
+                tipY:
+                    (parseFloat(mount.top) + translation.f + height / 2) /
+                    lantern.clientHeight
+            };
+        })
+    );
+    for (const mount of mounts) {
+        expect(mount.content).toBe('""');
+        expect(mount.background).not.toBe("none");
+        expect(mount.width).toBeGreaterThan(0);
+        expect(mount.tipX).toBeCloseTo(0.5, 2);
+        // The first link starts near the top of the shared 504px lantern art.
+        expect(mount.tipY).toBeCloseTo(9 / 504, 2);
+    }
+
     await page.waitForFunction(() => {
         const zoomArt = document.querySelectorAll(
             'img[src$="/bg-saloon-1.webp"]'
