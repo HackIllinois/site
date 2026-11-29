@@ -154,7 +154,7 @@ export default function FrontierExperience() {
     );
     const noteY = useTransform(
         progress,
-        [0.8, 0.95],
+        [0.78, 0.88],
         reduceMotion ? ["0cqw", "0cqw"] : ["6cqw", "0cqw"]
     );
     const bartenderY = useTransform(
@@ -196,38 +196,23 @@ export default function FrontierExperience() {
 
     const firstCartX = useTransform(
         progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["34cqw", "-128cqw"]
+        [0.69, 0.83],
+        reduceMotion ? ["0cqw", "0cqw"] : ["44cqw", "-128cqw"]
     );
     const firstCartY = useTransform(
         progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-15cqw", "56cqw"]
-    );
-    const firstCartOpacity = useTransform(
-        progress,
-        [0.75, 0.77, 0.83, 0.855],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-    const noteOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
+        [0.69, 0.83],
+        reduceMotion ? ["0cqw", "0cqw"] : ["-19.4cqw", "56cqw"]
     );
     const characterCartX = useTransform(
         progress,
-        [0.84, 0.915],
+        [0.8, 0.88],
         reduceMotion ? ["0cqw", "0cqw"] : ["-108cqw", "-10cqw"]
     );
     const characterCartY = useTransform(
         progress,
-        [0.84, 0.915],
+        [0.8, 0.88],
         reduceMotion ? ["0cqw", "0cqw"] : ["-39cqw", "10cqw"]
-    );
-    const characterCartOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
     );
 
     const clouds = usePausedOffscreen<HTMLDivElement>();
@@ -399,8 +384,7 @@ export default function FrontierExperience() {
                         className={styles.firstMinecart}
                         style={{
                             x: firstCartX,
-                            y: firstCartY,
-                            opacity: firstCartOpacity
+                            y: firstCartY
                         }}
                         aria-hidden="true"
                     >
@@ -410,8 +394,7 @@ export default function FrontierExperience() {
                     <motion.div
                         className={styles.howdyNote}
                         style={{
-                            y: noteY,
-                            opacity: noteOpacity
+                            y: noteY
                         }}
                     >
                         <SequenceImage
@@ -425,8 +408,7 @@ export default function FrontierExperience() {
                         className={styles.characterCart}
                         style={{
                             x: characterCartX,
-                            y: characterCartY,
-                            opacity: characterCartOpacity
+                            y: characterCartY
                         }}
                         role="img"
                         aria-label="Three HackIllinois characters riding in a minecart"
