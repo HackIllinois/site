@@ -118,15 +118,10 @@ export default function ProTrackLanding() {
                     <div className={styles.rouletteCopy} data-reveal>
                         <h2>What is HackOutlaws?</h2>
                         <p>
-                            HackOutlaws is an exclusive path tailored for
-                            attendees who have mastered the fundamentals and are
-                            now looking to test their skills in a more
-                            challenging environment.
-                        </p>
-                        <p className={styles.arena}>
-                            It’s a{" "}
-                            <em>specialized arena for experienced hackers</em>{" "}
-                            who want to put those skills to the test.
+                            HackOutlaws is designed for experienced hackers
+                            looking to take on more technically challenging
+                            projects, push their skills further, and compete
+                            alongside other experienced developers.
                         </p>
                     </div>
                 </section>

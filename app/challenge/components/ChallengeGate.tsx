@@ -43,7 +43,7 @@ export function SaloonLoading({ text = "Shuffling the deck…" }) {
     );
 }
 
-/** A parchment notice in the middle of the saloon, for dead ends like "not on the Pro Level". */
+/** A parchment notice in the middle of the saloon, for dead ends like "not on the Pro track". */
 export function SaloonNotice({
     heading,
     sub,
@@ -82,7 +82,7 @@ export function SaloonNotice({
 }
 
 /**
- * Only lets signed-in applicants who submitted a Pro Level application through.
+ * Only lets signed-in applicants who submitted a Pro-track application through.
  * Redirects to /registration-closed when registration is closed.
  */
 export default function ChallengeGate({ children }: { children: ReactNode }) {
@@ -132,8 +132,8 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
                 actionText="Back to town"
             >
                 Saloon Rush is the HackOutlaws Pro Level challenge. Your
-                application wasn’t submitted for the Pro Level, so there’s no
-                seat at this table for you this time.
+                application wasn’t submitted for Pro Level, so there’s no seat
+                at this table for you this time.
             </SaloonNotice>
         );
     }

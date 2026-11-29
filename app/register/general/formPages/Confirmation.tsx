@@ -186,7 +186,7 @@ const Confirmation = ({
                                         HackOutlaws Pro Level.
                                     </>
                                 ) : (
-                                    "To join the Pro Level, you'll need to complete Saloon Rush."
+                                    "To join Pro Level, you'll need to complete Saloon Rush."
                                 )}
                             </Typography>
                             {!challengePassed && (

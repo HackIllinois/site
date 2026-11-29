@@ -106,7 +106,7 @@ function Saloon() {
                     actionText="Back to town"
                 >
                     Saloon Rush is the HackOutlaws Pro Level challenge, and your
-                    application wasn’t submitted for the Pro Level.
+                    application wasn’t submitted for Pro Level.
                 </SaloonNotice>
             );
         }
@@ -807,8 +807,8 @@ function Saloon() {
                                     style={{ marginBottom: 28 }}
                                 >
                                     <strong>Welcome to the gang</strong>
-                                    You qualified for the Pro Level. You can
-                                    keep improving your tier scores.{" "}
+                                    You qualified for Pro Level. You can keep
+                                    improving your tier scores.{" "}
                                     <Link
                                         className={styles.btnBrass}
                                         href="/register/general"

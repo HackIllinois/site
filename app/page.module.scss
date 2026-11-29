@@ -34,7 +34,12 @@
     // just below the bottom of the screen.
     --door-top: max(calc(216.9cqw - 100vh), 100cqw);
     --door-pin: 150vh;
-    --door-shift: calc(var(--door-top) + var(--door-pin) - 231.597cqw);
+    // Land lower on the picture wall when there is room above and below it.
+    --door-overlap: clamp(0px, 100cqw - 100vh, 8cqw);
+    --door-shift: calc(
+        var(--door-top) + var(--door-pin) - 231.597cqw - var(--door-overlap)
+    );
+    --saloon-wall: #491e2a;
     position: relative;
     width: 100%;
     min-width: 0;
@@ -76,6 +81,16 @@
     z-index: 0;
     top: calc(231.597cqw + var(--door-shift));
     bottom: 0;
+}
+
+// The first 120px of the 1440px-wide saloon art contain a purple band.
+.backgroundBottom::after,
+.interiorRoom::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8.333cqw;
+    background: var(--saloon-wall);
 }
 
 .doorTrack {
@@ -251,7 +266,7 @@
     width: 185.44cqw;
     height: calc(80cqw + var(--room-bottom));
     // Above the room (0-80cqw here) reads as more wall; below, the floor.
-    background: linear-gradient(#3b1a25 80cqw, #24150f 80cqw);
+    background: linear-gradient(var(--saloon-wall) 80cqw, #24150f 80cqw);
 }
 
 .interiorEdge {
@@ -584,12 +599,68 @@
     top: calc(404cqw + var(--door-shift));
 }
 
+.sponsorsComingSoon {
+    position: absolute;
+    z-index: 10;
+    // Start at the painted Sponsors heading and keep the card centered below it.
+    top: calc(489cqw + var(--door-shift));
+    left: 11.5%;
+    width: 77%;
+    height: 69cqw;
+    padding-top: 7cqw;
+    display: grid;
+    place-items: center;
+}
+
+.sponsorsCard {
+    box-sizing: border-box;
+    width: 78%;
+    padding: 5.5cqw 6.5cqw;
+    background: url("/landing/frontier/parchment.webp") center / 100% 100%
+        no-repeat;
+    color: #372514;
+    text-align: center;
+    filter: drop-shadow(0 0.9cqw 1.5cqw rgb(18 9 4 / 55%));
+}
+
+.sponsorsCardTitle {
+    margin: 0;
+    color: #4a2311;
+    font: 400 3.4cqw/1.1 var(--display);
+    letter-spacing: 0.01em;
+}
+
+.sponsorsCardCopy {
+    margin: 1.5cqw auto 0;
+    max-width: 34ch;
+    color: #4a2e1a;
+    font: 500 1.65cqw/1.45 var(--body);
+}
+
+.sponsorsCardCopy a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+}
+
 .questions {
     position: absolute;
     z-index: 10;
     top: calc(580cqw + var(--door-shift));
     left: 8.6%;
     width: 82.8%;
+}
+
+.sponsorsComingSoon,
+.questions {
+    scroll-margin-top: 8px;
+}
+
+// Fragment navigation focuses the region. Keep focus styling on its controls.
+.landing :is(.sponsorsComingSoon, .questions):focus {
+    outline: none;
+    box-shadow: none;
 }
 
 .questions h2 {
@@ -794,12 +865,13 @@
 .socialHotspots {
     position: absolute;
     z-index: 12;
-    top: calc(785.8cqw + var(--door-shift));
-    left: 23.2%;
-    width: 53.7%;
+    // Match the six 98px faces and 35px gaps on the 1440px-wide saloon art.
+    top: calc(786.04cqw + var(--door-shift));
+    left: 23.47%;
+    width: 52.99%;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    gap: 2.2cqw;
+    gap: 2.43cqw;
 }
 
 .socialHotspots a {
@@ -888,6 +960,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .motionCanvas {
+        --door-overlap: 0px;
+    }
     .cloudTrack,
     .hangingLight img,
     .cartCharacter {
