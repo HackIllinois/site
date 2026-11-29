@@ -115,13 +115,13 @@ const TextInput: React.FC<TextInputProps> = ({
                                 id={countId}
                                 component="span"
                                 variant="caption"
-                                sx={{
+                                sx={theme => ({
                                     position: "absolute",
-                                    right: 2.5,
-                                    bottom: 1,
+                                    right: theme.spacing(2.5),
+                                    bottom: theme.spacing(1),
                                     color: "text.secondary",
                                     pointerEvents: "none"
-                                }}
+                                })}
                             >
                                 {remaining}{" "}
                                 {remaining === 1 ? "character" : "characters"}{" "}

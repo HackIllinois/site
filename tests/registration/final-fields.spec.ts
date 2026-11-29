@@ -166,12 +166,12 @@ test("application questions follow the final spec order and limits", async ({
         const box = (await input.boundingBox())!;
         const counter = (await count.boundingBox())!;
         expect(counter.y).toBeGreaterThan(box.y + box.height / 2);
-        expect(counter.y + counter.height).toBeLessThanOrEqual(
-            box.y + box.height
-        );
-        expect(counter.x + counter.width).toBeGreaterThan(
-            box.x + box.width - 32
-        );
+        expect(
+            Math.round(box.y + box.height - (counter.y + counter.height))
+        ).toBeGreaterThanOrEqual(8);
+        const rightInset = box.x + box.width - (counter.x + counter.width);
+        expect(rightInset).toBeGreaterThanOrEqual(12);
+        expect(rightInset).toBeLessThanOrEqual(32);
         await essay.press("End");
         await essay.press("Backspace");
         await expect(essay).toHaveAccessibleDescription("1 character left");
