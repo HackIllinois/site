@@ -15,6 +15,7 @@ import BackgroundSlices, {
     saloonSlices
 } from "./BackgroundSlices";
 import SequenceImage from "./SequenceImage";
+import SaloonStats from "./SaloonStats";
 import usePausedOffscreen from "./usePausedOffscreen";
 
 // The building (.building): top 123cqw, left -12cqw, width 124cqw, so the
@@ -58,6 +59,8 @@ export type SaloonMetrics = {
     viewport: number;
     /** track top relative to the canvas, px */
     top: number;
+    /** track top before the extra clearance for enlarged marquee text */
+    artTop: number;
     /** pinned scroll distance, px */
     pin: number;
     canvasTop: number;
@@ -111,9 +114,9 @@ export const APPROACH_RISE = 14;
  */
 function camera(q: number, rise: number, m: SaloonMetrics | null): Camera {
     if (!m) return { ...identity, inS: 0.2 };
-    const { cq, vh, top } = m;
+    const { cq, vh, artTop } = m;
     const doorX = DOOR_CENTER_X * cq;
-    const doorY = DOOR_CENTER_Y * cq - top;
+    const doorY = DOOR_CENTER_Y * cq - artTop;
     // Big enough that the doorway clears the viewport on both axes.
     const zoomEnd = Math.max(13, (vh / cq + 16) / (DOOR_HALF_H * 2));
     const roomStart = (DOOR_HALF_W * 2) / ROOM_VIEW_AT_DOOR;
@@ -307,10 +310,11 @@ export default function SaloonEntrance({
                         />
                         <div className={styles.interiorRoom}>
                             <BackgroundSlices
-                                slices={saloonSlices.slice(0, 2)}
+                                slices={saloonSlices}
                                 origin={SALOON_ROW}
                                 decodeEarly
                             />
+                            <SaloonStats />
                         </div>
                         <div
                             className={`${styles.hangingLight} ${styles.interiorLightOne}`}
@@ -323,7 +327,7 @@ export default function SaloonEntrance({
                             <SequenceImage name="hanging-light" />
                         </div>
                         <motion.div
-                            className={`${styles.bartender} ${styles.interiorBartender}`}
+                            className={styles.bartender}
                             style={{ y: bartenderY }}
                         >
                             <SequenceImage
@@ -415,10 +419,12 @@ export default function SaloonEntrance({
                             >
                                 <SequenceImage
                                     name="saloon-facade"
-                                    alt="The HackOutlaws saloon"
                                     sizes="124vw"
                                     decodeEarly
                                 />
+                                <p className={styles.saloonSign}>
+                                    <span>Introducing…</span> HackOutlaws
+                                </p>
                                 {doorStates.map((state, i) => (
                                     <motion.div
                                         key={state}
@@ -437,7 +443,9 @@ export default function SaloonEntrance({
                                     href="/challenge"
                                     className={styles.challengeHotspot}
                                     aria-label="Learn more about HackOutlaws"
-                                />
+                                >
+                                    Learn more
+                                </Link>
                             </motion.div>
                         </div>
                     </motion.div>

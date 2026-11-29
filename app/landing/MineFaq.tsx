@@ -88,12 +88,17 @@ export default function MineFaq() {
         );
     }
     return (
-        <div className={styles.questions}>
-            <h2>FAQ</h2>
+        <section
+            className={styles.questions}
+            id="faq"
+            tabIndex={-1}
+            aria-labelledby="faq-heading"
+        >
+            <h2 id="faq-heading">FAQ</h2>
             <div className={styles.columns}>
                 <div>{[0, 1, 2, 3].map(item)}</div>
                 <div>{[4, 5, 6].map(item)}</div>
             </div>
-        </div>
+        </section>
     );
 }

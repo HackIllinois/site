@@ -31,13 +31,17 @@ export default function MarqueeSign({ children }: { children: ReactNode }) {
 
     return (
         <div ref={ref} className={styles.signLayer}>
-            <SequenceImage name="marquee-sign" sizes="70vw" priority />
+            <SequenceImage
+                name="marquee-sign"
+                sizes="(max-width: 850px) 96vw, 70vw"
+                priority
+            />
             <SequenceImage
                 name="marquee-sign-bulbs"
                 className={styles.signAlternate}
                 style={{ visibility: alternate ? "visible" : "hidden" }}
             />
-            {children}
+            <div className={styles.marqueeContent}>{children}</div>
         </div>
     );
 }

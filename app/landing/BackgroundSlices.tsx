@@ -7,12 +7,7 @@ import { sequenceAssets } from "./sequenceAssets";
 const PX_PER_CQW = 14.4;
 
 export const desertSlices = ["bg-desert-1", "bg-desert-2"] as const;
-export const saloonSlices = [
-    "bg-saloon-1",
-    "bg-saloon-2",
-    "bg-saloon-3",
-    "bg-saloon-4"
-] as const;
+export const saloonSlices = ["bg-saloon-1", "bg-saloon-2"] as const;
 
 type Slice = (typeof desertSlices)[number] | (typeof saloonSlices)[number];
 

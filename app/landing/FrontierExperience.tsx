@@ -11,6 +11,7 @@ import {
     useTransform
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
+import SceneArt from "@/components/Frontier/SceneArt";
 import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
 import MarqueeClock from "./MarqueeClock";
@@ -18,6 +19,7 @@ import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
 import SequenceImage from "./SequenceImage";
+import SaloonStats from "./SaloonStats";
 import BackgroundSlices, {
     desertSlices,
     saloonSlices
@@ -42,10 +44,26 @@ const orderedSocials = socialOrder.flatMap(name =>
     socials.filter(social => social.name === name)
 );
 
+const testimonials = [
+    {
+        quote: "Did the HackVoyagers path this year and the Shark Tank showcase was a different level. Presenting to actual company reps and having to defend your technical decisions on the spot is something you can't replicate in class. Even though we didn't take the grand prize, it was the most valuable 36 hours of my undergrad.",
+        attribution: "S.V. | Senior, CS + Statistics"
+    },
+    {
+        quote: "I was nervous going in as a first-year with barely any project experience. HackIllinois made it feel welcoming though. I teamed up with people I met at the team formation event and we built something functional by Sunday morning. Can't wait to come back next year with more experience.",
+        attribution: "S.L. | Freshman, Computer Science"
+    },
+    {
+        quote: "The John Deere hardware track was the perfect excuse to finally combine software and hardware in a real project. Getting to work with actual components and compete for the Best Hardware Hack was a different experience from your typical app-building hackathon. HackAstra didn't disappoint.",
+        attribution: "P.S. | Junior, Electrical & Computer Engineering"
+    }
+];
+
 export default function FrontierExperience() {
     const canvasRef = useRef<HTMLElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<HTMLDivElement>(null);
+    const mineRef = useRef<HTMLElement>(null);
     const metrics = useRef<SaloonMetrics | null>(null);
     const metricsVersion = useMotionValue(0);
     const reduceMotion = useReducedMotion() ?? false;
@@ -62,6 +80,7 @@ export default function FrontierExperience() {
                 vh,
                 viewport: document.documentElement.clientHeight,
                 top: track.offsetTop,
+                artTop: parseFloat(getComputedStyle(track).top),
                 pin: track.offsetHeight - vh,
                 canvasTop: canvas.getBoundingClientRect().top + window.scrollY
             };
@@ -148,82 +167,30 @@ export default function FrontierExperience() {
     const shaderVisibility = useTransform(shaderOpacity, o =>
         o > 0 ? "visible" : "hidden"
     );
-    const noteY = useTransform(
-        progress,
-        [0.8, 0.95],
-        reduceMotion ? ["0cqw", "0cqw"] : ["6cqw", "0cqw"]
-    );
     const bartenderY = useTransform(
         progress,
         [0.27, 0.43],
         reduceMotion ? ["0cqw", "0cqw"] : ["14cqw", "3cqw"]
     );
 
-    const storyOneY = useTransform(
-        progress,
-        [0.39, 0.53],
-        reduceMotion ? ["0cqw", "0cqw"] : ["9cqw", "-7cqw"]
-    );
-    const storyOneOpacity = useTransform(
-        progress,
-        [0.36, 0.38, 0.45, 0.47],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-    const storyTwoY = useTransform(
-        progress,
-        [0.45, 0.59],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "-7cqw"]
-    );
-    const storyTwoOpacity = useTransform(
-        progress,
-        [0.44, 0.46, 0.53, 0.55],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-    const storyThreeY = useTransform(
-        progress,
-        [0.51, 0.66],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "-8cqw"]
-    );
-    const storyThreeOpacity = useTransform(
-        progress,
-        [0.49, 0.51, 0.565, 0.595],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-
+    const { scrollYProgress: mineProgress } = useScroll({
+        target: mineRef,
+        offset: ["start end", "center center"]
+    });
     const firstCartX = useTransform(
-        progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["34cqw", "-128cqw"]
+        mineProgress,
+        [0, 1],
+        reduceMotion ? ["0cqw", "0cqw"] : ["28cqw", "-115cqw"]
     );
     const firstCartY = useTransform(
-        progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-15cqw", "56cqw"]
-    );
-    const firstCartOpacity = useTransform(
-        progress,
-        [0.75, 0.77, 0.83, 0.855],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-    const noteOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
+        mineProgress,
+        [0, 1],
+        reduceMotion ? ["0cqw", "0cqw"] : ["-10cqw", "42cqw"]
     );
     const characterCartX = useTransform(
-        progress,
-        [0.84, 0.915],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-108cqw", "-10cqw"]
-    );
-    const characterCartY = useTransform(
-        progress,
-        [0.84, 0.915],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-39cqw", "10cqw"]
-    );
-    const characterCartOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
+        mineProgress,
+        [0.35, 1],
+        reduceMotion ? ["0cqw", "0cqw"] : ["30cqw", "0cqw"]
     );
 
     const clouds = usePausedOffscreen<HTMLDivElement>();
@@ -256,19 +223,24 @@ export default function FrontierExperience() {
                     </div>
 
                     <MarqueeSign>
-                        <MarqueeClock />
+                        <h1 id="event-name" className={styles.eventName}>
+                            HackIllinois
+                        </h1>
                         <Link
                             href="/register/general"
                             className={styles.registerHotspot}
                             aria-label="Register for HackIllinois 2027"
-                        />
+                        >
+                            Register
+                        </Link>
+                        <MarqueeClock />
+                        <p className={styles.eventDetails}>
+                            <span>February 26–28, 2027</span>
+                            <span>University of Illinois Urbana-Champaign</span>
+                        </p>
                     </MarqueeSign>
 
                     <div className={styles.navCover} aria-hidden="true" />
-
-                    <h1 id="event-name" className={shared.hidden}>
-                        HackIllinois 2027: Forge Your Frontier
-                    </h1>
 
                     <motion.div
                         ref={clouds}
@@ -310,64 +282,62 @@ export default function FrontierExperience() {
                         <SequenceImage name="hanging-light" />
                     </div>
 
-                    <motion.div
-                        className={styles.bartender}
-                        style={{ y: bartenderY }}
+                    <section
+                        className={styles.gallery}
+                        aria-labelledby="last-year"
                     >
-                        <SequenceImage
-                            name="bartender"
-                            alt="Last year at HackIllinois"
-                            sizes="63vw"
-                        />
-                    </motion.div>
+                        <SaloonStats headingId="last-year" />
+                        <motion.div
+                            className={styles.bartender}
+                            style={{ y: bartenderY }}
+                            aria-hidden="true"
+                        >
+                            <SequenceImage name="bartender" sizes="63vw" />
+                        </motion.div>
+                    </section>
 
-                    <h2 className={styles.hackersHeading}>
-                        Hear from the Hackers
-                    </h2>
-                    <motion.div
-                        className={`${styles.testimonial} ${styles.testimonialOne}`}
-                        style={{ y: storyOneY, opacity: storyOneOpacity }}
+                    <section
+                        className={styles.stories}
+                        aria-labelledby="hackers-heading"
                     >
-                        <SequenceImage
-                            name="testimonial-1"
-                            alt="A HackVoyagers participant testimonial"
-                            sizes="94vw"
+                        <SceneArt
+                            src="/landing/frontier/stories"
+                            height={2056}
                         />
-                    </motion.div>
-                    <motion.div
-                        className={`${styles.testimonial} ${styles.testimonialTwo}`}
-                        style={{ y: storyTwoY, opacity: storyTwoOpacity }}
-                    >
-                        <SequenceImage
-                            name="testimonial-2"
-                            alt="A first-year participant testimonial"
-                            sizes="94vw"
+                        <motion.div
+                            className={styles.saloonShader}
+                            style={{
+                                opacity: shaderOpacity,
+                                visibility: shaderVisibility
+                            }}
+                            aria-hidden="true"
                         />
-                    </motion.div>
-                    <motion.div
-                        className={`${styles.testimonial} ${styles.testimonialThree}`}
-                        style={{ y: storyThreeY, opacity: storyThreeOpacity }}
-                    >
-                        <SequenceImage
-                            name="testimonial-3"
-                            alt="A hardware track participant testimonial"
-                            sizes="94vw"
-                        />
-                    </motion.div>
-
-                    <motion.div
-                        className={styles.saloonShader}
-                        style={{
-                            opacity: shaderOpacity,
-                            visibility: shaderVisibility
-                        }}
-                        aria-hidden="true"
-                    />
+                        <h2
+                            id="hackers-heading"
+                            className={styles.hackersHeading}
+                        >
+                            Hear from the Hackers
+                        </h2>
+                        {testimonials.map(({ quote, attribution }) => (
+                            <figure
+                                key={attribution}
+                                className={styles.testimonial}
+                            >
+                                <blockquote>
+                                    <p>{quote}</p>
+                                </blockquote>
+                                <figcaption>{attribution}</figcaption>
+                            </figure>
+                        ))}
+                    </section>
 
                     <section
                         className={styles.sponsorsComingSoon}
-                        aria-label="Sponsors"
+                        id="sponsors"
+                        tabIndex={-1}
+                        aria-labelledby="sponsors-heading"
                     >
+                        <h2 id="sponsors-heading">Sponsors</h2>
                         <div className={styles.sponsorsCard}>
                             <p className={styles.sponsorsCardTitle}>
                                 Coming Soon!
@@ -383,80 +353,111 @@ export default function FrontierExperience() {
                         </div>
                     </section>
 
-                    <MineFaq />
+                    <div className={styles.mine}>
+                        <SceneArt src="/landing/frontier/mine" height={1690} />
+                        <MineFaq />
 
-                    <motion.div
-                        className={styles.firstMinecart}
-                        style={{
-                            x: firstCartX,
-                            y: firstCartY,
-                            opacity: firstCartOpacity
-                        }}
-                        aria-hidden="true"
-                    >
-                        <SequenceImage name="minecart-1" />
-                    </motion.div>
-
-                    <motion.div
-                        className={styles.howdyNote}
-                        style={{
-                            y: noteY,
-                            opacity: noteOpacity
-                        }}
-                    >
-                        <SequenceImage
-                            name="howdy-note"
-                            alt="A welcome note from the HackIllinois team"
-                        />
-                    </motion.div>
-
-                    <motion.div
-                        ref={cart}
-                        className={styles.characterCart}
-                        style={{
-                            x: characterCartX,
-                            y: characterCartY,
-                            opacity: characterCartOpacity
-                        }}
-                        role="img"
-                        aria-label="Three HackIllinois characters riding in a minecart"
-                    >
-                        <SequenceImage
-                            name="minecart-back"
-                            className={styles.cartBack}
-                        />
-                        <div
-                            className={`${styles.cartCharacter} ${styles.orangeCharacter}`}
+                        <section
+                            className={styles.mineFarewell}
+                            ref={mineRef}
+                            aria-labelledby="howdy-heading"
                         >
-                            <SequenceImage name="character-orange" />
-                        </div>
-                        <div
-                            className={`${styles.cartCharacter} ${styles.yellowCharacter}`}
-                        >
-                            <SequenceImage name="character-yellow" />
-                        </div>
-                        <div
-                            className={`${styles.cartCharacter} ${styles.blueCharacter}`}
-                        >
-                            <SequenceImage name="character-blue" />
-                        </div>
-                        <SequenceImage
-                            name="minecart-front"
-                            className={styles.cartFront}
-                        />
-                    </motion.div>
+                            <motion.div
+                                className={styles.firstMinecart}
+                                style={{ x: firstCartX, y: firstCartY }}
+                                aria-hidden="true"
+                            >
+                                <SequenceImage name="minecart-1" />
+                            </motion.div>
 
-                    <nav
-                        className={styles.socialHotspots}
-                        aria-label="HackIllinois social links"
-                    >
-                        {orderedSocials.map(({ name, url }) => (
-                            <a key={name} href={url} aria-label={name} />
-                        ))}
-                    </nav>
-                    <div className={styles.newsletterOverlay} id="newsletter">
-                        <FrontierNewsletter />
+                            <div className={styles.howdyNote}>
+                                <h2 id="howdy-heading">Howdy Hackers!</h2>
+                                <p>
+                                    HackIllinois has always been powered by
+                                    passionate people who love creating, problem
+                                    solving, and making a lasting impact on the
+                                    community around them. Behind the scenes,
+                                    our team has been pouring months of
+                                    creativity and dedication into making this
+                                    an unforgettable weekend for y’all.
+                                </p>
+                                <p>
+                                    We’ve got a whole lot of Midwest heart and
+                                    plenty of surprises in store. We can’t wait
+                                    to see y’all build incredible projects and
+                                    even better memories this February.
+                                </p>
+                                <p>
+                                    Saddle up, it’s time to{" "}
+                                    <strong>forge your frontier!</strong>
+                                </p>
+                                <p>– The HackIllinois Team</p>
+                            </div>
+
+                            <motion.div
+                                ref={cart}
+                                className={styles.characterCart}
+                                style={{ x: characterCartX }}
+                                role="img"
+                                aria-label="Three HackIllinois characters riding in a minecart"
+                            >
+                                <SequenceImage
+                                    name="minecart-back"
+                                    className={styles.cartBack}
+                                />
+                                <div
+                                    className={`${styles.cartCharacter} ${styles.orangeCharacter}`}
+                                >
+                                    <SequenceImage name="character-orange" />
+                                </div>
+                                <div
+                                    className={`${styles.cartCharacter} ${styles.yellowCharacter}`}
+                                >
+                                    <SequenceImage name="character-yellow" />
+                                </div>
+                                <div
+                                    className={`${styles.cartCharacter} ${styles.blueCharacter}`}
+                                >
+                                    <SequenceImage name="character-blue" />
+                                </div>
+                                <SequenceImage
+                                    name="minecart-front"
+                                    className={styles.cartFront}
+                                />
+                            </motion.div>
+                        </section>
                     </div>
+
+                    <section
+                        className={styles.landingUpdates}
+                        aria-labelledby="updates-heading"
+                    >
+                        <h2 id="updates-heading">
+                            Stay up-to-date with HackIllinois!
+                        </h2>
+                        <nav
+                            className={styles.socialHotspots}
+                            aria-label="HackIllinois social links"
+                        >
+                            {orderedSocials.map(({ name, url, image }) => (
+                                <a key={name} href={url} aria-label={name}>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={image}
+                                        alt=""
+                                        width={24}
+                                        height={24}
+                                    />
+                                </a>
+                            ))}
+                        </nav>
+                        <div
+                            className={styles.newsletterOverlay}
+                            id="newsletter"
+                        >
+                            <FrontierNewsletter />
+                        </div>
+                    </section>
                 </section>
             </main>
         </div>
