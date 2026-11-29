@@ -130,7 +130,7 @@ export default function FrontierExperience() {
     const mountainY = useTransform(
         progress,
         [0.06, 0.23],
-        reduceMotion ? ["0cqw", "0cqw"] : ["5cqw", "-8cqw"]
+        reduceMotion ? ["0cqw", "0cqw"] : ["3cqw", "-2cqw"]
     );
     const mountainScale = useTransform(
         progress,
