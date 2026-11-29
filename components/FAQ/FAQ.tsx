@@ -12,12 +12,15 @@ import { motion, Variants } from "framer-motion";
 import { useState } from "react";
 import styles from "./FAQ.module.scss";
 
+// THIS FILE IS CURRENTLY NOT USED - INSTEAD SEE MineFaq.tsx
+// THESE COMPONENTS SHOULD BE RECONCILED DURING CLEANUP TICKETS
+
 // We change the type of 'answer' implicitly to React.ReactNode (string | JSX)
 // to allow the anchor link in the reimbursement section.
 const faqItems = [
     {
         question: "Who is eligible to attend?",
-        answer: "HackIllinois is open to all current college students and recent graduates (within 1 year of graduation). You do not need any prior coding experience - we welcome students of all skill levels! Whether you are a beginner or an experienced hacker, there is a place for you at HackIllinois."
+        answer: "HackIllinois is open to all current college students and recent graduates (within one year of graduation) who are 18 years of age or older by February 26, 2027. You do not need any prior coding experience — we welcome students of all skill levels! Whether you are a beginner or an experienced hacker, there is a place for you at HackIllinois."
     },
     {
         question: "Where is HackIllinois located?",
@@ -34,12 +37,12 @@ const faqItems = [
                 Yes! HackIllinois will offer only travel reimbursement this year
                 to attendees that submit a qualified project. You can view
                 details on how to qualify for reimbursement and how much you may
-                be eligible for{" "}
+                be eligible for on the{" "}
                 <a
                     href="/travel"
                     style={{ color: "inherit", textDecoration: "underline" }}
                 >
-                    here
+                    travel reimbursements page
                 </a>
                 .
             </>
@@ -47,31 +50,53 @@ const faqItems = [
     },
     {
         question: "What prizes will be offered this year?",
+        answer: "We're excited to bring you a variety of prizes at HackIllinois 2027! Prize details will be announced closer to the event, so make sure to follow our socials!"
+    },
+    {
+        question: "How do I register?",
         answer: (
             <>
-                This year, we’re expanding our prize lineup! Alongside{" "}
-                <strong>Best General Project</strong> and{" "}
-                <strong>Best HackVoyager Project</strong>, we’re introducing new
-                awards that celebrate creativity, design, and fun, such as{" "}
-                <strong>Best UI/UX Design</strong>,{" "}
-                <strong>Most Popular</strong>, and more! Additionally, attendees
-                can earn points throughout the event and redeem them for items
-                in our point shop. You can find more details about this
-                year&apos;s prizes{" "}
+                {"Head over to our"}{" "}
                 <a
-                    href="/prizes"
+                    href="/register/general"
                     style={{ color: "inherit", textDecoration: "underline" }}
                 >
-                    here
-                </a>
-                .
+                    registration page
+                </a>{" "}
+                {
+                    "to start your application. If you're looking for an additional challenge, you can also choose to apply for our"
+                }{" "}
+                <a
+                    href="/challenge"
+                    style={{ color: "inherit", textDecoration: "underline" }}
+                >
+                    Pro Track
+                </a>{" "}
+                {
+                    "and take the coding challenge. We look forward to seeing your application!"
+                }
             </>
         )
     },
     {
         question: "How can I get help during the event?",
-        answer: `
-We will have mentors available during the event to help with anything you need and there will also be workshops and tech talks for fostering new skillsets! HackIllinois staff will also be available on-site throughout the entire event to answer questions & provide guidance in addition to our online support channels for assistance!`
+        answer: "We will have mentors available during the event to help with anything you need, and there will also be workshops and tech talks for fostering new skillsets! HackIllinois staff will also be available on-site throughout the entire event to answer questions & provide guidance in addition to our online support channels for assistance!"
+    },
+    {
+        question: "How can I get involved without attending as a hacker?",
+        answer: (
+            <>
+                {
+                    "You can get involved with HackIllinois as a mentor, judge, or volunteer! If you're interested in becoming a mentor or judge, email us at"
+                }{" "}
+                <a href="mailto:judging@hackillinois.org">
+                    judging@hackillinois.org
+                </a>
+                {
+                    ". We'll add you to our mailing list and send the official application once it's available. Volunteer applications will open closer to the event, so stay tuned!"
+                }
+            </>
+        )
     }
 ];
 

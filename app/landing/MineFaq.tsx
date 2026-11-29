@@ -8,26 +8,7 @@ import { prizesEnabled } from "../prizes/availability";
 const questions = [
     [
         "Who is eligible to attend?",
-        "College students and recent graduates of all experience levels can apply. You must be at least 18 by February 26, 2027."
-    ],
-    [
-        "Will overnight hacking space be provided?",
-        "Yes. Attendees can stay and work on their projects in the overnight hacking space."
-    ],
-    [
-        "Will there be reimbursement?",
-        <>
-            See the <Link href="/travel">travel reimbursement page</Link> for
-            eligibility, amounts and instructions.
-        </>
-    ],
-    [
-        "How can I help during the event?",
-        <>
-            Find out how to join the event as a{" "}
-            <Link href="/mentors">mentor</Link> or{" "}
-            <Link href="/judges">judge</Link>.
-        </>
+        "HackIllinois is open to all current college students and recent graduates (within one year of graduation) who are 18 years of age or older by February 26, 2027. You do not need any prior coding experience — we welcome students of all skill levels! Whether you are a beginner or an experienced hacker, there is a place for you at HackIllinois."
     ],
     [
         "Where is HackIllinois located?",
@@ -36,10 +17,26 @@ const questions = [
     [
         "How do I register?",
         <>
-            Head to <Link href="/register/general">registration</Link> to start
-            your application. You can choose the Pro Track if you’d like to take
-            the coding challenge.
+            Head over to our <Link href="/register/general">registration</Link>{" "}
+            to start your application. If you’re looking for an additional
+            challenge, you can also choose to apply for our{" "}
+            <Link href="/challenge">Pro Track</Link> and take the coding
+            challenge. We look forward to seeing your application!
         </>
+    ],
+
+    [
+        "Will there be reimbursement?",
+        <>
+            Yes! HackIllinois will offer only travel reimbursement this year to
+            attendees that submit a qualified project. You can view details on
+            how to qualify for reimbursement and how much you may be eligible
+            for on the <Link href="/travel">travel reimbursements page</Link>.
+        </>
+    ],
+    [
+        "Will overnight hacking space be provided?",
+        "Yes! HackIllinois will provide overnight hacking space for attendees this year. This dedicated space allows you to work on your project throughout the night in a safe environment."
     ],
     [
         "What prizes will be offered this year?",
@@ -49,8 +46,27 @@ const questions = [
                 event’s awards and tracks.
             </>
         ) : (
-            "Prize details will be announced later."
+            "We're excited to bring you a variety of prizes at HackIllinois 2027! Prize details will be announced closer to the event, so make sure to follow our socials!"
         )
+    ],
+    [
+        "How can I get help during the event?",
+        "We will have mentors available during the event to help with anything you need, and there will also be workshops and tech talks for fostering new skillsets! HackIllinois staff will also be available on-site throughout the entire event to answer questions & provide guidance in addition to our online support channels for assistance."
+    ],
+
+    [
+        "How can I get involved without attending as a hacker?",
+        <>
+            You can get involved with HackIllinois as a mentor, judge, or
+            volunteer! If you’re interested in becoming a mentor or judge, email
+            us at{" "}
+            <a href="mailto:judging@hackillinois.org">
+                judging@hackillinois.org
+            </a>
+            . We’ll add you to our mailing list and send the official
+            application once it’s available. Volunteer applications will open
+            closer to the event, so stay tuned!
+        </>
     ]
 ] as const;
 
@@ -87,12 +103,16 @@ export default function MineFaq() {
             </div>
         );
     }
+
+    const indices = questions.map((_, index) => index);
+    const split = Math.ceil(questions.length / 2);
+
     return (
         <div className={styles.questions}>
             <h2>FAQ</h2>
             <div className={styles.columns}>
-                <div>{[0, 1, 2, 3].map(item)}</div>
-                <div>{[4, 5, 6].map(item)}</div>
+                <div>{indices.slice(0, split).map(item)}</div>
+                <div>{indices.slice(split).map(item)}</div>
             </div>
         </div>
     );
