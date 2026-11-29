@@ -1,6 +1,7 @@
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import SelectTextInput from "@/components/SelectTextInputMUI";
 import TextInput from "@/components/TextInputMUI";
+import { NO_REPLAY_CLASS } from "@/util/analytics";
 import {
     countryOptions,
     FIRST_HACKATHON_OPTION,
@@ -43,7 +44,8 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
             />
 
             <Grid container columnSpacing={3} rowSpacing={{ xs: 2, md: 3 }}>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                {/* Session replay must not record these answers. */}
+                <Grid size={{ xs: 12, sm: 6 }} className={NO_REPLAY_CLASS}>
                     <SelectTextInput
                         name="gender"
                         label="Gender"
@@ -56,7 +58,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                         helperText={touched.gender ? errors.gender : ""}
                     />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12, sm: 6 }} className={NO_REPLAY_CLASS}>
                     <SelectTextInput
                         name="race"
                         label="Race / Ethnicity"
@@ -248,7 +250,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                     </Grid>
                 )}
 
-                <Grid size={12}>
+                <Grid size={12} className={NO_REPLAY_CLASS}>
                     <RadioSelectGroup
                         name="underrepresented"
                         label="Do you identify as part of an underrepresented group in the technology industry?"

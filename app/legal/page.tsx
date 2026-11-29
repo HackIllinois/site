@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Typography, Tabs, Tab, Link as MuiLink } from "@mui/material";
 import {
     DEFAULT_LEGAL_TAB,
@@ -12,6 +12,7 @@ import {
     type LegalTabId,
     type Rich
 } from "./content";
+import { track, trackClick } from "@/util/analytics";
 import styles from "./legal.module.scss";
 
 const FONT = "Montserrat, sans-serif";
@@ -56,6 +57,8 @@ function RichText({
                                 target: "_blank",
                                 rel: "noopener noreferrer"
                             })}
+                            {...(!external &&
+                                trackClick("legal_contact_email"))}
                         >
                             {part.text}
                         </MuiLink>
@@ -189,14 +192,23 @@ function LegalDocument({
 const Legal: React.FC = () => {
     const [tab, setTab] = useState<LegalTabId>(DEFAULT_LEGAL_TAB);
 
+    // Analytics: the first tab is sent one time, after `?tab=` is read.
+    const sentInitialTab = useRef(false);
+
     useEffect(() => {
-        setTab(readTabFromUrl());
+        const initial = readTabFromUrl();
+        setTab(initial);
+        if (!sentInitialTab.current) {
+            sentInitialTab.current = true;
+            track("legal_tab_viewed", { tab: initial });
+        }
         const onPopState = () => setTab(readTabFromUrl());
         window.addEventListener("popstate", onPopState);
         return () => window.removeEventListener("popstate", onPopState);
     }, []);
 
     const selectTab = useCallback((next: LegalTabId) => {
+        track("legal_tab_viewed", { tab: next });
         setTab(next);
         const url = new URL(window.location.href);
         url.searchParams.set("tab", next);

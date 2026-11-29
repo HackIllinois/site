@@ -7,6 +7,7 @@ import {
     OTHER_VC_PLEASE_SPECIFY,
     US_COUNTRY_OPTION
 } from "@/util/options";
+import { NO_REPLAY_CLASS, trackClick } from "@/util/analytics";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
 import { Box, Grid, Link as MuiLink, Stack } from "@mui/material";
 import { FormikProps } from "formik";
@@ -259,7 +260,8 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                 description="Check that your responses look correct. You won't be able to make changes once you submit."
             />
 
-            <Stack spacing={{ xs: 2, md: 2.5 }}>
+            {/* The applicant's answers as plain text: keep them out of session replay. */}
+            <Stack spacing={{ xs: 2, md: 2.5 }} className={NO_REPLAY_CLASS}>
                 {sections.map((section, index) => (
                     <ReviewSectionCard
                         key={section.key}
@@ -329,6 +331,9 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                                     I have read and agree to the{" "}
                                     <MuiLink
                                         href={MLH_CODE_OF_CONDUCT_URL}
+                                        {...trackClick(
+                                            "registration_policy_mlh_code_of_conduct"
+                                        )}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         sx={AckLinkStyle}
@@ -353,6 +358,9 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                                     administration in-line with the{" "}
                                     <MuiLink
                                         href={MLH_PRIVACY_POLICY_URL}
+                                        {...trackClick(
+                                            "registration_policy_mlh_privacy"
+                                        )}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         sx={AckLinkStyle}
@@ -362,6 +370,9 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                                     . I further agree to the terms of both the{" "}
                                     <MuiLink
                                         href={MLH_CONTEST_TERMS_URL}
+                                        {...trackClick(
+                                            "registration_policy_mlh_contest_terms"
+                                        )}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         sx={AckLinkStyle}
@@ -397,6 +408,9 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                                             "and "}
                                         <MuiLink
                                             href={legalTabHref(tab)}
+                                            {...trackClick(
+                                                `registration_policy_${tab}`
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             sx={AckLinkStyle}

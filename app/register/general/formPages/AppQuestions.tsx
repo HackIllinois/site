@@ -3,6 +3,7 @@ import CheckboxSelect from "@/components/CheckboxSelectMUI";
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import ResumeUpload from "@/components/ResumeUploadMUI";
 import TextInput from "@/components/TextInputMUI";
+import { track, trackClick } from "@/util/analytics";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
 import { Box, Grid, Link, Typography } from "@mui/material";
 import { FormikProps } from "formik";
@@ -146,6 +147,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                                 href={HARDWARE_INTEREST_FORM_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                {...trackClick("registration_hardware_form")}
                                 sx={{
                                     color: "#ffffff",
                                     fontWeight: 600,
@@ -286,6 +288,9 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                                     href={PRO_TRACK_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    {...trackClick(
+                                        "registration_pro_track_info"
+                                    )}
                                     sx={{
                                         color: "#ffffff",
                                         fontWeight: 600,
@@ -301,6 +306,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         accentColor={accentColor}
                         value={values.pro}
                         onChange={val => {
+                            track("pro_track_toggled", { checked: val });
                             setValues({
                                 ...values,
                                 pro: val,

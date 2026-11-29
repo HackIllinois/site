@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { trackClick, trackSection } from "@/util/analytics";
 import TravelScene from "./scene/TravelScene";
 import Reimbursement from "./reimbursement/Reimbursement";
 import styles from "./styles.module.scss";
@@ -42,6 +43,7 @@ export default function TravelPage() {
                 <ol
                     className={styles.requirements}
                     aria-label="Reimbursement requirements"
+                    {...trackSection("travel_requirements")}
                 >
                     <li>RSVP &quot;Yes&quot; to attend HackIllinois</li>
                     <li>Attend HackIllinois in person</li>
@@ -56,6 +58,7 @@ export default function TravelPage() {
                     <aside
                         className={styles.policy}
                         aria-label="Reimbursement policy"
+                        {...trackSection("travel_policy")}
                     >
                         <p>
                             Disclaimer: The determination of reimbursement
@@ -71,7 +74,10 @@ export default function TravelPage() {
                         </p>
                         <p>
                             For further questions, please reach out to{" "}
-                            <a href="mailto:contact@hackillinois.org">
+                            <a
+                                href="mailto:contact@hackillinois.org"
+                                {...trackClick("travel_contact_email")}
+                            >
                                 contact@hackillinois.org
                             </a>
                             .

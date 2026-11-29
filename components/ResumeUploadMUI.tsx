@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import { track } from "@/util/analytics";
 import { uploadFile } from "@/util/api";
 import { BOX_SHADOW, BOX_SHADOW_HOVER } from "@/theme/shadows";
 
@@ -59,6 +60,10 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
         if (!file) return;
 
         if (file.type !== "application/pdf") {
+            track("resume_upload_failed", {
+                location: "registration",
+                reason: "wrong_type"
+            });
             setLocalError("Please upload a PDF file.");
             setSuccess(false);
             setFileName(null);
@@ -66,6 +71,10 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
         }
 
         if (file.size > MAX_FILE_SIZE) {
+            track("resume_upload_failed", {
+                location: "registration",
+                reason: "too_large"
+            });
             setLocalError("File must be under 2 MB.");
             setSuccess(false);
             setFileName(null);
@@ -79,6 +88,7 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
 
         try {
             await uploadFile(file);
+            track("resume_uploaded", { location: "registration" });
             setSuccess(true);
             onUploadSuccess?.(file.name);
         } catch {

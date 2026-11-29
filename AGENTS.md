@@ -62,6 +62,23 @@ The import alias `@/*` maps to the repo root, for example `@/components/Navbar/N
 - `requestv2` throws the error body on a non-OK response and redirects to GitHub login when the token is missing or invalid.
 - Newsletter list names passed to `subscribe()` are free-form strings. Adonix creates a list for any name it has not seen, so a typo silently creates a new list. The current list names (`hackillinois2026_interest`, `2026_applicants` in `GeneralRegistration.tsx` and `NewsletterSubscription.tsx`) are from last season, but do not rename them until asked.
 
+## Analytics (PostHog)
+
+The site sends product analytics to PostHog: what visitors view, click and complete. It is for visitor behavior only. Do not add events for system health (API errors, load failures, performance).
+
+- Settings come from `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST`, read once in `util/analytics-config.ts`. With an empty token, nothing loads and nothing is sent; that is the default in `.env.development`.
+- `instrumentation-client.ts` starts PostHog. `components/Analytics/Analytics.tsx`, mounted in the root layout, sends the click and section events.
+- Every event is in the `AnalyticsEvents` type in `util/analytics.ts`. To add one, add it to that type, then call `track("event_name", { ... })`. Do not call `posthog.capture` directly.
+- To record clicks on a link or button, spread `{...trackClick("id")}` on it and add the id to `CtaId`. No handler is needed.
+- To record that a visitor scrolled to a section, spread `{...trackSection("id")}` on it and add the id to `SectionId`.
+- Page views and page leaves are automatic, but only when the URL path changes. A step that changes only state, the hash or the query string needs its own event.
+- Never send what a person typed or chose: no names, emails, essays, field values or file names. Field names and counts are fine. The user id is the only identifier (`identifyUser`).
+- Session replay hides typed text in inputs and the value shown in a MUI `Select`. Any other element that shows personal data needs `className={NO_REPLAY_CLASS}`. The registration review step, `/rsvp`, `/profile-setup` and `/profile` already have it.
+- `middleware.ts` sends one event itself, `login_redirected`, because that redirect happens before page code runs.
+- To see events locally, put a token in `.env.local` and open a page with `?__posthog_debug=true`. The console then shows each event.
+- `posthog-js` drops events from automated browsers, so the Playwright suites send nothing.
+- If you change what is collected, update section 2.3 of the privacy policy in `app/legal/content.ts`.
+
 ## Gotchas
 
 - `npm run lint` runs ESLint only on `app/` and `components/` (Next's default `eslint.dirs`). Files in `util/`, `hooks/`, `theme/` and `modules/` are linted only by the pre-commit hook, and only when staged. Prettier and `tsc` do cover the whole repo.
