@@ -16,7 +16,7 @@ interface NavButtonProps {
     color?: string;
     theme?: NavButtonThemeId;
     pointRight?: boolean;
-    /** No arrow plaque (uses default SVG). Prefer for mobile. */
+    /** Keep the artwork in its original orientation. */
     noDirection?: boolean;
     isMobile?: boolean;
     /** Rectangular (non-arrow) plank, used for the final Submit button. */
@@ -41,11 +41,11 @@ const NavigationButton: React.FC<NavButtonProps> = ({
     ...props
 }) => {
     const themeConfig = NAV_BUTTON_THEMES[theme] ?? NAV_BUTTON_THEMES.sunset1;
-    // One right-pointing plaque per theme; mirror for back. Mobile keeps upright.
+    // Mirror the Back artwork while keeping its label upright.
     const bg = submitPlank
         ? SUBMIT_PLANK_ASSET
         : navButtonAsset(themeConfig.id);
-    const mirror = !submitPlank && !noDirection && !isMobile && !pointRight;
+    const mirror = !submitPlank && !noDirection && !pointRight;
     const shadowAlpha = Math.round(themeConfig.shadowOpacity * 255)
         .toString(16)
         .padStart(2, "0");
