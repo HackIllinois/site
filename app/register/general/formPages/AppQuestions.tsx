@@ -8,6 +8,8 @@ import { Box, Grid, Link, Typography } from "@mui/material";
 import { FormikProps } from "formik";
 import SectionHeader from "../components/SectionHeader";
 import {
+    FINAL_DEADLINE,
+    PRIORITY_DEADLINE,
     PRO_LEVEL_NAME,
     PRO_LEVEL_URL,
     RESPONSE_LIMITS
@@ -256,7 +258,10 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                                 sx={{ opacity: 0.85, color: "#ffffff" }}
                             >
                                 You will have to complete a coding challenge to
-                                be eligible. Learn more about {PRO_LEVEL_NAME}{" "}
+                                be eligible. Complete it by {PRIORITY_DEADLINE}{" "}
+                                for priority consideration; the final deadline
+                                is {FINAL_DEADLINE}. Learn more about{" "}
+                                {PRO_LEVEL_NAME}{" "}
                                 <Link
                                     href={PRO_LEVEL_URL}
                                     target="_blank"

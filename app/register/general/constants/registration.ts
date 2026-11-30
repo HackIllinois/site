@@ -96,7 +96,11 @@ export const PRO_LEVEL_URL = "/challenge";
 export const HARDWARE_INTEREST_FORM_URL =
     "https://docs.google.com/forms/d/e/1FAIpQLSdIa_gWdOqxJYPPtwq1R4JE-73zV955AR1f090xjdY6o7i-4Q/viewform";
 
-export const REGISTRATION_DEADLINE = "January 15, 2027 at 11:59 p.m. CT";
+/** Apply (and finish the Pro Level challenge) by this date for priority consideration. */
+export const PRIORITY_DEADLINE = "January 15, 2027 at 11:59 p.m. CT";
+
+/** Registration closes at this date. */
+export const FINAL_DEADLINE = "January 29, 2027 at 11:59 p.m. CT";
 
 export const RESPONSE_LIMITS = {
     firstHackathonReason: 1500,
