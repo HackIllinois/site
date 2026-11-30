@@ -31,6 +31,12 @@ test("landing updates reflow into the viewport with visible, usable controls", a
         "Sign up for the newsletter to get updates!"
     );
     await expect(email).toHaveCSS("font-size", "16px");
+    await expect(email).toHaveAttribute("placeholder", "Email");
+    expect(
+        await email.evaluate(
+            input => getComputedStyle(input, "::placeholder").color
+        )
+    ).toBe("rgb(122, 122, 122)");
     await email.fill("browser-qa@example.com");
     await expect(
         updates.getByRole("button", { name: "Subscribe" })

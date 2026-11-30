@@ -7,11 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./Navbar.module.scss";
 
 const destinations = [
+    ["Sponsors", "/#sponsors"],
+    ["FAQ", "/#faq"],
     ["Job Board", "/job-board"],
     ["Travel", "/travel"],
     ["Prizes", "/prizes"],
-    ["Sponsors", "/#sponsors"],
-    ["FAQ", "/#faq"],
     ["HackOutlaws", "/challenge"]
 ].filter(([, href]) => href !== "/prizes" || prizesEnabled);
 

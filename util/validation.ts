@@ -206,7 +206,8 @@ export const hydrateDraftFormValues = (
     merged.vcInvolvement = vcInvolvement.values;
     merged.otherVcInvolvement = vcInvolvement.custom;
 
-    // Resume uploads are session-scoped; draft reload still requires re-upload.
+    // The draft API does not record resumes; GeneralRegistration restores
+    // one remembered in this browser (util/registration/resumeMemory).
     merged.hasResume = false;
     merged.resumeFileName = "";
     merged.proChallengeAcknowledge = false;
@@ -239,9 +240,10 @@ export const valuesToDraftContent = (
         }
     }
 
-    // Adonix updates existing drafts by field. Send cleared area selections.
-    draftContent.interestSoftware = values.interestSoftware ?? "";
-    draftContent.interestHardware = values.interestHardware ?? "";
+    // Adonix updates existing drafts by field, so send cleared area selections.
+    // It only accepts "0" (unselected), "1" or "2"; the form uses "" for "0".
+    draftContent.interestSoftware = values.interestSoftware || "0";
+    draftContent.interestHardware = values.interestHardware || "0";
 
     if (draftContent.school === OTHER_SCHOOL_OPTION) {
         draftContent.school = (draftContent.otherSchool || "").trim();

@@ -1,4 +1,5 @@
 "use client";
+import { recallResume } from "@/util/registration/resumeMemory";
 import NavigationButton from "@/components/Form/NavigationButton/NavigationButton";
 import {
     draftValidationSchemas,
@@ -40,6 +41,7 @@ import RegistrationStepper from "./components/RegistrationStepper";
 import { steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
+import { scrollToLastInvalidField } from "./scrollToLastInvalidField";
 
 const enrollInApplicantNewsletters = (email?: string) => {
     if (!email) return;
@@ -66,6 +68,7 @@ export const GeneralRegistration = () => {
     const [errorMessage, setErrorMessage] = useState("");
     const [isSaving, setIsSaving] = useState(false);
     const saveTimeoutRef = useRef<NodeJS.Timeout>(null); // stores ten-second-delay autosave
+    const submittingRef = useRef(false);
     const [isLoadingComponent, setIsLoadingComponent] = useState(true);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const registrationAuth = useRegistrationAuth({});
@@ -175,7 +178,11 @@ export const GeneralRegistration = () => {
         try {
             const draft = await loadDraft();
 
-            const values = hydrateDraftFormValues(draft);
+            const hydrated = hydrateDraftFormValues(draft);
+            const savedResume = recallResume(draft.userId);
+            const values = savedResume
+                ? { ...hydrated, hasResume: true, resumeFileName: savedResume }
+                : hydrated;
             formik.setValues(values);
 
             let furthestValidPage = 0;
@@ -212,8 +219,8 @@ export const GeneralRegistration = () => {
     }, [formik, skipToStep, registrationAuth.authenticated]);
 
     const handleSave = useCallback(async () => {
-        // Already submitted
-        if (isSubmitted) return;
+        // trying to save a new draft once the thing is submitted shows an error toasty
+        if (submittingRef.current || isSubmitted) return;
         if (currentStep === steps.length - 1) return;
         if (!loadedDraft || isSaving) return;
         // Ensure that the data is correctly formatted before autosaving.
@@ -257,6 +264,17 @@ export const GeneralRegistration = () => {
         registrationAuth.authenticated
     ]);
 
+    // Bumped after a failed step change. The scroll runs in an effect so it
+    // sees the error states that setTouched rendered.
+    const [invalidFieldScrollRequest, setInvalidFieldScrollRequest] =
+        useState(0);
+    const requestScrollToLastInvalidField = () =>
+        setInvalidFieldScrollRequest(n => n + 1);
+
+    useEffect(() => {
+        if (invalidFieldScrollRequest > 0) scrollToLastInvalidField();
+    }, [invalidFieldScrollRequest]);
+
     const handleNextOrSubmit = async () => {
         try {
             await validationSchemas[currentStep].validate(formik.values, {
@@ -268,23 +286,8 @@ export const GeneralRegistration = () => {
                 error.inner.forEach(err => {
                     if (err.path) touchedFields[err.path] = true;
                 });
-                formik.setTouched(touchedFields);
-
-                // Scroll to the first error field
-                const firstErrorPath = error.inner[0]?.path || error.path;
-                if (firstErrorPath) {
-                    const el = document.querySelector(
-                        `[name="${firstErrorPath}"], [id="${firstErrorPath}"]`
-                    ) as HTMLElement | null;
-
-                    if (el) {
-                        el.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-                        (el as any).focus?.();
-                    }
-                }
+                await formik.setTouched(touchedFields);
+                requestScrollToLastInvalidField();
             }
             return;
         }
@@ -306,7 +309,12 @@ export const GeneralRegistration = () => {
                 }
             }
 
-            // Final step before submission
+            submittingRef.current = true;
+            // clear pending save timer
+            if (saveTimeoutRef.current != null) {
+                clearTimeout(saveTimeoutRef.current);
+                saveTimeoutRef.current = null;
+            }
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
@@ -314,9 +322,6 @@ export const GeneralRegistration = () => {
                 const body = valuesToDraftContent(formik.values);
                 // Optional here, but adonix requires the key on submit.
                 body.vcInvolvement ??= [];
-                // Adonix stores both ranks on submit. Zero is the unselected area.
-                body.interestSoftware ||= "0";
-                body.interestHardware ||= "0";
                 // ponytail: Adonix still requires a nonempty string on submit.
                 // Drop this fallback when the submitted schema makes it optional.
                 body.hardwareInterest ||= "Not collected in registration";
@@ -333,6 +338,7 @@ export const GeneralRegistration = () => {
                     skipToStep(steps.length - 1);
                     return;
                 }
+                submittingRef.current = false;
                 console.error("Failed to submit draft:", error);
                 setErrorMessage(
                     error?.message ||
@@ -414,6 +420,7 @@ export const GeneralRegistration = () => {
             setErrorMessage(
                 "Please complete and correct all required fields before proceeding."
             );
+            requestScrollToLastInvalidField();
         }
     };
 

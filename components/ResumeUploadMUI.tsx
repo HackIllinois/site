@@ -20,7 +20,7 @@ interface ResumeUploadProps {
     accentColor?: string;
     value?: boolean;
     fileName?: string;
-    onUploadSuccess?: (fileName: string) => void;
+    onUploadSuccess?: (fileName: string) => void | Promise<void>;
     error?: boolean;
     helperText?: string;
 }
@@ -70,7 +70,7 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
 
         try {
             await uploadFile(file);
-            onUploadSuccess?.(file.name);
+            await onUploadSuccess?.(file.name);
         } catch {
             setLocalError("Upload failed. Please try again.");
         } finally {

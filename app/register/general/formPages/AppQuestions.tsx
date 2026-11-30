@@ -2,6 +2,8 @@ import CheckboxGroup from "@/components/CheckboxGroupMUI";
 import CheckboxSelect from "@/components/CheckboxSelectMUI";
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import ResumeUpload from "@/components/ResumeUploadMUI";
+import { loadDraft } from "@/util/api";
+import { rememberResume } from "@/util/registration/resumeMemory";
 import TextInput from "@/components/TextInputMUI";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
 import { Box, Grid, Link, Typography } from "@mui/material";
@@ -142,13 +144,22 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         accentColor={accentColor}
                         value={values.hasResume || false}
                         fileName={values.resumeFileName}
-                        onUploadSuccess={fileName =>
+                        onUploadSuccess={async fileName => {
                             setValues(current => ({
                                 ...current,
                                 hasResume: true,
                                 resumeFileName: fileName
-                            }))
-                        }
+                            }));
+                            try {
+                                const draft = await loadDraft();
+                                rememberResume(draft.userId, fileName);
+                            } catch (error) {
+                                console.warn(
+                                    "[resume] Could not load the applicant id:",
+                                    error
+                                );
+                            }
+                        }}
                         error={!!touched.hasResume && Boolean(errors.hasResume)}
                         helperText={
                             touched.hasResume
