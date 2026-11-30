@@ -421,7 +421,9 @@ export const validationSchemas = [
             then: schema => schema.trim().required("Please specify your major"),
             otherwise: schema => schema.notRequired()
         }),
-        country: Yup.string().required("Country is required"),
+        country: Yup.string()
+            .notOneOf(["Yugoslavia"], "Choose a current country of residence")
+            .required("Country is required"),
         state: Yup.string().when("country", {
             is: US_COUNTRY_OPTION,
             then: schema => schema.required("State/Territory is required"),
