@@ -116,6 +116,13 @@ test("application questions follow the final spec order and limits", async ({
     ).toHaveCSS("text-shadow", "rgba(0, 0, 0, 0.35) 0px 4px 0px");
     const essays = page.locator("textarea[name^=application]");
     await expect(essays.first()).toHaveAttribute("name", "application3");
+    const questionGap = await essays
+        .first()
+        .evaluate(
+            el => getComputedStyle(el.closest(".MuiGrid-container")!).rowGap
+        );
+    const isMobile = testInfo.project.name === "mobile";
+    expect(questionGap).toBe(isMobile ? "32px" : "44px");
     // The opening essay comes before the ranking and the resume, too.
     const order = await page.evaluate(() => {
         const at = (sel: string) => document.querySelector(sel)!;
@@ -135,20 +142,18 @@ test("application questions follow the final spec order and limits", async ({
         )
     ).toBeVisible();
     await expect(
-        page.getByText("max 500 characters", { exact: true })
-    ).toBeVisible();
-    await expect(
         page.getByText(
             "Upload any supplemental materials that you think might provide more context"
         )
     ).toBeVisible();
-    for (const [field, limit] of [
-        ["application3", 500],
-        ["application1", 1500],
-        ["application2", 1500],
-        ["applicationOptional", 2000]
+    for (const [field, limit, guidance] of [
+        ["application3", 500, "~50 words"],
+        ["application1", 1500, "~150 words"],
+        ["application2", 1500, "~150 words"],
+        ["applicationOptional", 2000, "Optional, ~200 words"]
     ] as const) {
         const essay = page.locator(`textarea[name=${field}]`);
+        await expect(essay).toHaveAccessibleName(new RegExp(guidance + "$"));
         await expect(essay).toHaveAttribute("maxlength", String(limit));
         await essay.fill("");
         await expect(essay).toHaveAccessibleDescription(
@@ -185,6 +190,24 @@ test("application questions follow the final spec order and limits", async ({
     await essays.first().fill(words(51));
     await next(page, testInfo, "ATTENDING");
     await expect(page).toHaveURL(/#attending-hackillinois$/);
+    const reviewButton = page.getByRole("button", {
+        name: isMobile ? "NEXT" : "REVIEW",
+        exact: true
+    });
+    const plankLabel = reviewButton.getByText(isMobile ? "NEXT" : "REVIEW", {
+        exact: true
+    });
+    await expect(plankLabel).toHaveCSS("font-size", isMobile ? "18px" : "24px");
+    await expect(plankLabel).toHaveCSS("font-weight", "400");
+    await expect(plankLabel).toHaveCSS("-webkit-text-stroke-width", "1px");
+    await expect(plankLabel).toHaveCSS(
+        "text-shadow",
+        "rgba(0, 0, 0, 0.7) 0px 2px 1px"
+    );
+    await expect(reviewButton.locator("[aria-hidden]")).toHaveCSS(
+        "background-image",
+        /right-sunset7\.svg/
+    );
     await expect(
         page.getByText("In what ways would you like to get involved with VCs?")
     ).toBeVisible();
@@ -194,7 +217,11 @@ test("application questions follow the final spec order and limits", async ({
     const suggestions = page.getByRole("textbox", {
         name: /^What new activities/
     });
+    await expect(suggestions).toHaveAccessibleName(/Optional, ~100 words$/);
     await expect(suggestions).toHaveAttribute("maxlength", "1500");
+    await suggestions.fill("x".repeat(1501));
+    await expect(suggestions).toHaveValue("x".repeat(1500));
+    await expect(suggestions).toHaveAccessibleDescription("0 characters left");
     await suggestions.fill("More hardware workshops");
     await expect(suggestions).toHaveAccessibleDescription(
         "1477 characters left"
@@ -205,7 +232,7 @@ test("application questions follow the final spec order and limits", async ({
     const survey = page.getByRole("link", { name: "brief interest form" });
     const hardware = survey.locator("..");
     await expect(hardware).toHaveText(
-        "Interested in building a hardware project during the hackathon? Fill out this brief interest form to let us know what hardware and components you’d like to use! Your responses will help us determine what hardware to source and make available during the event."
+        "Interested in building a hardware project during the hackathon? Fill out this brief interest form to let us know what components you’d like to use! Your responses will help us determine what hardware to source and make available during the event."
     );
     const hardwareFollowsSuggestions = await hardware.evaluate(el =>
         Boolean(
@@ -273,6 +300,7 @@ test("conditional first-hackathon response uses its character cap", async ({
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#background-information$/);
     const response = page.locator("textarea[name=firstHackathonReason]");
+    await expect(response).toHaveAccessibleName(/~150 words$/);
     await expect(response).toHaveAttribute("maxlength", "1500");
     await expect(response).toHaveAccessibleDescription("1500 characters left");
     await response.fill(" ".repeat(10));

@@ -87,7 +87,12 @@ export default function Navbar() {
     }, [open]);
 
     return (
-        <header ref={header} className={styles.header} data-home={path === "/"}>
+        <header
+            ref={header}
+            className={styles.header}
+            data-home={path === "/"}
+            data-registration={path === "/register/general"}
+        >
             <div className={styles.bar}>
                 <Link
                     href="/"

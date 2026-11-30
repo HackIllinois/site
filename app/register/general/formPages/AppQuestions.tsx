@@ -71,12 +71,12 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                 description="Your responses in this section will help us decide who will be accepted to HackIllinois. We do not consider any other section of this form when making admissions decisions."
             />
 
-            <Grid container columnSpacing={3} rowSpacing={{ xs: 3, md: 4 }}>
+            <Grid container columnSpacing={3} rowSpacing={{ xs: 4, md: 5.5 }}>
                 <Grid size={12}>
                     <TextInput
                         name="application3"
                         label="Why are you interested in attending hackathons, and what do you hope to gain out of HackIllinois?"
-                        sublabel={`max ${RESPONSE_LIMITS.application3} characters`}
+                        sublabel="~50 words"
                         accentColor={accentColor}
                         multiline
                         required
@@ -161,7 +161,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                     <TextInput
                         name="application1"
                         label="Tell us about a project you have enjoyed working on, technical or non-technical."
-                        sublabel={`max ${RESPONSE_LIMITS.application1} characters`}
+                        sublabel="~150 words"
                         accentColor={accentColor}
                         multiline
                         required
@@ -183,7 +183,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                     <TextInput
                         name="application2"
                         label="Pick a product you like: what's one thing you'd change to make it better and why?"
-                        sublabel={`max ${RESPONSE_LIMITS.application2} characters`}
+                        sublabel="~150 words"
                         accentColor={accentColor}
                         multiline
                         required
@@ -205,7 +205,7 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                     <TextInput
                         name="applicationOptional"
                         label="If you feel as though an essential aspect of your experience/background has not been included in your application, please use this space to elaborate on it. Your application will not be negatively impacted if you choose not to answer this question."
-                        sublabel={`Optional, max ${RESPONSE_LIMITS.applicationOptional} characters`}
+                        sublabel="Optional, ~200 words"
                         accentColor={accentColor}
                         multiline
                         minRows={4}

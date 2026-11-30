@@ -99,7 +99,7 @@ test("age and background placeholders align with text fields", async ({
     }
 });
 
-test("registration art is darker and the stepper sits closer to the navbar", async ({
+test("registration art stays dark and the raised stepper clears the navbar", async ({
     page
 }, testInfo) => {
     await mockApi(page, {}, testInfo);
@@ -115,15 +115,24 @@ test("registration art is darker and the stepper sits closer to the navbar", asy
     const shade = page.locator(
         'picture:has(img[src$="/personal_info-1280.webp"]) ~ div[aria-hidden]'
     );
-    await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+    await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
 
-    const navbar = (await page.getByRole("banner").boundingBox())!;
+    const isMobile = testInfo.project.name === "mobile";
+    const headerControl = isMobile
+        ? page.getByRole("button", { name: "Open menu" })
+        : page.getByRole("link", { name: "HackOutlaws", exact: true });
+    const navbar = (await headerControl.boundingBox())!;
     const firstHorse = (await page
         .getByRole("button", { name: "Personal Details (reached)" })
         .boundingBox())!;
     const gap = firstHorse.y - (navbar.y + navbar.height);
-    expect(gap).toBeGreaterThan(0);
-    expect(gap).toBeLessThan(80);
+    expect(gap).toBeGreaterThan(isMobile ? 80 : 64);
+    expect(firstHorse.y).toBeLessThan(isMobile ? 136 : 152);
+    const stepper = (await page.locator(".MuiStepper-root").boundingBox())!;
+    const title = (await heading.boundingBox())!;
+    expect(title.y - (stepper.y + stepper.height)).toBeGreaterThanOrEqual(
+        isMobile ? 40 : 56
+    );
     const lastHorse = (await page
         .locator('.MuiStepper-root [aria-label="Confirmation"] svg')
         .boundingBox())!;

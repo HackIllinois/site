@@ -483,7 +483,7 @@ export const GeneralRegistration = () => {
                     the stage sunset, crossfaded between steps. */}
                 <RegistrationBackground
                     background={steps[currentStep]}
-                    shadeOpacity={0.3}
+                    shadeOpacity={0.45}
                     next={steps[currentStep + 1] ?? null}
                 />
                 <Paper
@@ -502,6 +502,7 @@ export const GeneralRegistration = () => {
                     />
                     <Box
                         sx={{
+                            pt: { xs: 3, md: 5 },
                             mb: 4,
                             fontFamily: "Montserrat"
                         }}

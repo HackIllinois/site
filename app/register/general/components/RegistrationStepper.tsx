@@ -59,7 +59,11 @@ const RegistrationStepper = ({
                     />
                 }
                 sx={{
-                    pt: { xs: 17, md: 18, lg: "max(152px, 7.5vw)" },
+                    pt: {
+                        xs: 16.5,
+                        md: 17,
+                        lg: "max(140px, calc(7.5vw - 12px))"
+                    },
                     width: "100%",
                     "& .MuiStepLabel-root": {
                         zIndex: 1,

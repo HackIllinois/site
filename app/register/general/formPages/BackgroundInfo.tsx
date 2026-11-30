@@ -309,7 +309,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                         <TextInput
                             name="firstHackathonReason"
                             label="Why would you like to participate in HackIllinois as your first hackathon?"
-                            sublabel={`max ${RESPONSE_LIMITS.firstHackathonReason} characters`}
+                            sublabel="~150 words"
                             accentColor={accentColor}
                             multiline
                             required

@@ -244,7 +244,7 @@ const AttendingHack = ({ formik, accentColor }: AttendingHackProps) => {
                     <TextInput
                         name="eventSuggestions"
                         label="What new activities, entertainment, workshops, or other additions would you like to see at future events? We welcome any suggestions that could help improve your experience."
-                        sublabel={`Optional, max ${RESPONSE_LIMITS.eventSuggestions} characters`}
+                        sublabel="Optional, ~100 words"
                         placeholder="Share your ideas or suggestions with us!"
                         accentColor={accentColor}
                         multiline
@@ -280,9 +280,9 @@ const AttendingHack = ({ formik, accentColor }: AttendingHackProps) => {
                         >
                             brief interest form
                         </Link>{" "}
-                        to let us know what hardware and components you’d like
-                        to use! Your responses will help us determine what
-                        hardware to source and make available during the event.
+                        to let us know what components you’d like to use! Your
+                        responses will help us determine what hardware to source
+                        and make available during the event.
                     </FormLabel>
                 </Grid>
             </Grid>
