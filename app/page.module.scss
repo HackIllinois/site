@@ -709,7 +709,7 @@
     top: 0.16cqw;
     margin: 0;
     color: #ffefdb;
-    font: 400 3.33cqw/1 var(--display);
+    font: 400 max(1.5rem, 3.33cqw) / 1 var(--display);
     -webkit-text-stroke: 0.07cqw #381d09;
     paint-order: stroke fill;
     text-shadow: 0 0.28cqw 0 #381d09;
@@ -720,6 +720,13 @@
     grid-template-columns: 1fr 1fr;
     gap: 1.11cqw;
     margin-top: 2.2cqw;
+}
+
+@media (width < 768px) {
+    .columns {
+        grid-template-columns: 1fr;
+        gap: max(0.5rem, 0.55cqw);
+    }
 }
 
 .columns > div {
@@ -785,7 +792,8 @@
     min-height: 0;
     overflow: hidden;
     color: #381f0c;
-    font: 400 1.39cqw/1.35 var(--body);
+    font: 400 max(1rem, 1.39cqw) / 1.35 var(--body);
+    overflow-wrap: anywhere;
 }
 
 .answerBoard {
@@ -1142,6 +1150,9 @@
     .hangingLight img,
     .cartCharacter {
         animation: none;
+    }
+    .tumbleweedLane {
+        display: none;
     }
     .answerReveal {
         transition: none;

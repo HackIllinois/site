@@ -206,10 +206,15 @@ export default function SaloonEntrance({
     const inY = useTransform(shot, c => c.inY);
     const inS = useTransform(shot, c => c.inS);
 
+    const fadeStart = reduceMotion ? 0.3 : FADE_START;
     const exteriorOpacity = useTransform(
         pin,
-        reduceMotion ? [0.3, 0.6] : [FADE_START, FADE_END],
+        [fadeStart, reduceMotion ? 0.6 : FADE_END],
         [1, 0]
+    );
+    // The stationary room extends above the facade until the crossfade.
+    const wallVisibility = useTransform(pin, progress =>
+        reduceMotion && progress < fadeStart ? "hidden" : "inherit"
     );
     const doorFrame = useTransform(
         pin,
@@ -303,7 +308,10 @@ export default function SaloonEntrance({
                         }}
                         aria-hidden="true"
                     >
-                        <div className={styles.interiorFill} />
+                        <motion.div
+                            className={styles.interiorFill}
+                            style={{ visibility: wallVisibility }}
+                        />
                         <div
                             className={`${styles.interiorEdge} ${styles.interiorEdgeLeft}`}
                         />

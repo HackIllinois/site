@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     motion,
     useMotionValue,
@@ -49,7 +49,13 @@ export default function FrontierExperience() {
     const sceneRef = useRef<HTMLDivElement>(null);
     const metrics = useRef<SaloonMetrics | null>(null);
     const metricsVersion = useMotionValue(0);
-    const reduceMotion = useReducedMotion() ?? false;
+    const prefersReducedMotion = useReducedMotion();
+    const [reduceMotion, setReduceMotion] = useState(false);
+
+    // Match the server render before changing the landing's artwork and camera.
+    useEffect(() => {
+        setReduceMotion(prefersReducedMotion ?? false);
+    }, [prefersReducedMotion]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
