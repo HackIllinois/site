@@ -34,15 +34,15 @@
 }
 .logo {
     display: block;
-    width: 10vw;
+    width: 9rem;
     height: auto;
 }
 .links {
     font-family: var(--font-oswald), sans-serif;
     display: flex;
     align-items: center;
-    gap: 3.5vw;
-    font-size: 1.667vw;
+    gap: min(3.5vw, 3.15rem);
+    font-size: 1.5rem;
     a {
         font-family: inherit;
         text-shadow: 0 1px 5px #1b0b0a;

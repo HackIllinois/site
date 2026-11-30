@@ -55,11 +55,9 @@ test("Back restores the saloon after following the hero plaque", async ({
     await expect(page).toHaveURL(/#about-outlaws$/);
     await page
         .getByRole("navigation")
-        .getByRole("link", { name: "Prizes" })
+        .getByRole("link", { name: "Travel" })
         .click();
-    await expect(
-        page.getByRole("heading", { name: "Prizes", exact: true })
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/travel$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/challenge#about-outlaws$/);
     await expect(
