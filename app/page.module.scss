@@ -478,7 +478,12 @@
     pointer-events: auto;
 }
 
-.hangingLight {
+// The wrapper stays out of the stacking order (no z-index) so the glow can
+// blend with the wall: a stacking context here would blend it with the lamp
+// alone. Its pieces take the layer instead.
+.hangingLight::before,
+.hangingLight img,
+.lightGlow {
     z-index: 6;
 }
 
@@ -502,8 +507,47 @@
 
 // The sway lives on the image so a wrapper transform can't override it.
 .hangingLight img {
+    position: relative;
     transform-origin: 50% 0;
     animation: light-sway 5.8s ease-in-out infinite;
+}
+
+// The design's glow: three soft-light circles around the bulb, placed in the
+// 240 x 504 lantern frame. Each sways itself (a transformed wrapper would
+// isolate the blend), pivoting on the top of the chain like the lamp.
+.lightGlow {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(235 233 208 / 25%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+    animation: light-sway 5.8s ease-in-out infinite;
+}
+
+// Circle at (0, 264), 240 across.
+.lightGlowOuter {
+    top: 52.381%;
+    left: 0;
+    width: 100%;
+    transform-origin: 50% -110%;
+}
+
+// Circle at (51.88, 308.47), 133.97 across.
+.lightGlowMiddle {
+    top: 61.204%;
+    left: 21.617%;
+    width: 55.82%;
+    transform-origin: 50.85% -230.25%;
+}
+
+// Circle at (81.52, 336.97), 77.53 across.
+.lightGlowInner {
+    top: 66.859%;
+    left: 33.967%;
+    width: 32.304%;
+    background: rgb(235 233 208 / 47%);
+    transform-origin: 49.63% -434.6%;
 }
 
 // Sized so the top of each chain meets the top of the wall (239.2cqw, where
@@ -530,7 +574,9 @@
 }
 
 .lightTwo img,
-.interiorLightTwo img {
+.lightTwo .lightGlow,
+.interiorLightTwo img,
+.interiorLightTwo .lightGlow {
     animation-delay: -2.7s;
 }
 
@@ -580,6 +626,38 @@
     top: calc(265cqw + var(--door-shift));
     left: 2.2%;
     width: 62.4%;
+}
+
+// "Last year we had..." on the stair rail, leading into the stat frames.
+// Ultra 48 / 44 on the 1440px design, cream with a thin dark brown outline
+// and a 4px hard drop.
+.lastYear {
+    position: absolute;
+    z-index: 7;
+    top: calc(274.6cqw + var(--door-shift));
+    left: 7.1%;
+    width: 23cqw;
+    margin: 0;
+    pointer-events: none;
+    color: #ffefdb;
+    font: 400 3.333cqw/3.056cqw var(--display);
+    text-shadow:
+        0.07cqw 0 0 #381d09,
+        -0.07cqw 0 0 #381d09,
+        0 0.07cqw 0 #381d09,
+        0 -0.07cqw 0 #381d09,
+        0.05cqw 0.05cqw 0 #381d09,
+        -0.05cqw 0.05cqw 0 #381d09,
+        0.05cqw -0.05cqw 0 #381d09,
+        -0.05cqw -0.05cqw 0 #381d09,
+        0 0.14cqw 0 #381d09,
+        0 0.21cqw 0 #381d09,
+        0 0.278cqw 0 #381d09;
+}
+
+// The same spot in the door's interior coordinates (0 = 231.597cqw).
+.lastYear.interiorLastYear {
+    top: 43.003cqw;
 }
 
 // Cream lettering with a dark brown outline and a hard drop, per the design.
@@ -1137,6 +1215,7 @@
     }
     .cloudTrack,
     .hangingLight img,
+    .lightGlow,
     .cartCharacter {
         animation: none;
     }
