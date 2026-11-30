@@ -19,6 +19,8 @@ interface ResumeUploadProps {
     required?: boolean;
     accentColor?: string;
     value?: boolean;
+    /** Name of a resume uploaded earlier, shown until a new one is picked. */
+    uploadedFileName?: string;
     onUploadSuccess?: (fileName: string) => void;
     error?: boolean;
     helperText?: string;
@@ -32,12 +34,14 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
     required = false,
     accentColor = "#2c2540",
     value = false,
+    uploadedFileName,
     onUploadSuccess,
     error: formikError = false,
     helperText = ""
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [fileName, setFileName] = useState<string | null>(null);
+    const [pickedFileName, setFileName] = useState<string | null>(null);
+    const fileName = pickedFileName || uploadedFileName || null;
     const [uploading, setUploading] = useState(false);
     const [localError, setLocalError] = useState<string | null>(null);
     const [success, setSuccess] = useState(value);

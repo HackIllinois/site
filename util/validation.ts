@@ -209,7 +209,8 @@ export const hydrateDraftFormValues = (
     merged.vcInvolvement = vcInvolvement.values;
     merged.otherVcInvolvement = vcInvolvement.custom;
 
-    // Resume uploads are session-scoped; draft reload still requires re-upload.
+    // The draft API does not record resumes; GeneralRegistration restores
+    // one remembered in this browser (util/registration/resumeMemory).
     merged.hasResume = false;
     merged.resumeFileName = "";
     merged.proChallengeAcknowledge = false;

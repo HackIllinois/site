@@ -1,4 +1,5 @@
 "use client";
+import { recallResume } from "@/util/registration/resumeMemory";
 import NavigationButton from "@/components/Form/NavigationButton/NavigationButton";
 import {
     draftValidationSchemas,
@@ -157,7 +158,11 @@ export const GeneralRegistration = () => {
         try {
             const draft = await loadDraft();
 
-            const values = hydrateDraftFormValues(draft);
+            const hydrated = hydrateDraftFormValues(draft);
+            const savedResume = draft.email ? recallResume(draft.email) : null;
+            const values = savedResume
+                ? { ...hydrated, hasResume: true, resumeFileName: savedResume }
+                : hydrated;
             formik.setValues(values);
 
             let furthestValidPage = 0;

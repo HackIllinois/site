@@ -2,6 +2,7 @@ import CheckboxGroup from "@/components/CheckboxGroupMUI";
 import CheckboxSelect from "@/components/CheckboxSelectMUI";
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import ResumeUpload from "@/components/ResumeUploadMUI";
+import { rememberResume } from "@/util/registration/resumeMemory";
 import TextInput from "@/components/TextInputMUI";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
 import { Box, Grid, Link, Typography } from "@mui/material";
@@ -166,13 +167,17 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         required
                         accentColor={accentColor}
                         value={values.hasResume || false}
-                        onUploadSuccess={fileName =>
+                        uploadedFileName={values.resumeFileName}
+                        onUploadSuccess={fileName => {
+                            if (values.email) {
+                                rememberResume(values.email, fileName);
+                            }
                             setValues({
                                 ...values,
                                 hasResume: true,
                                 resumeFileName: fileName
-                            })
-                        }
+                            });
+                        }}
                         error={!!touched.hasResume && Boolean(errors.hasResume)}
                         helperText={
                             touched.hasResume
