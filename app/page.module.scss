@@ -685,13 +685,23 @@
     box-shadow: none;
 }
 
+.questions h2 {
+    position: relative;
+    left: 0.22cqw;
+    top: 0.16cqw;
+    margin: 0;
+    color: #ffefdb;
+    font: 400 3.33cqw/1 var(--display);
+    -webkit-text-stroke: 0.07cqw #381d09;
+    paint-order: stroke fill;
+    text-shadow: 0 0.28cqw 0 #381d09;
+}
+
 .columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.11cqw;
-    // Reserve the same space the old visible 3.33cqw title plus its 2.2cqw
-    // margin occupied. The painted title remains part of the background art.
-    margin-top: 5.53cqw;
+    margin-top: 2.2cqw;
 }
 
 .columns > div {
