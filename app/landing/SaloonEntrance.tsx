@@ -100,7 +100,7 @@ const ROOM_VIEW_AT_DOOR = 50;
 // the picture wall.
 const ROOM_FOCUS_Y = 50;
 // The building rises this far (cqw) while it scrolls in before the pin.
-export const APPROACH_RISE = 14;
+export const APPROACH_RISE = 5;
 
 /**
  * One camera drives both layers. The exterior is scaled by `zoom` around the
@@ -245,7 +245,7 @@ export default function SaloonEntrance({
     const buildingScale = useTransform(
         approach,
         [0, 1],
-        reduceMotion ? [1, 1] : [0.9, 1]
+        reduceMotion ? [1, 1] : [0.96, 1]
     );
 
     // The backdrop moves with the building (so the doorway hole in its

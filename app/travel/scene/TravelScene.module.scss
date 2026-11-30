@@ -31,6 +31,20 @@
 .drift {
     position: relative;
 }
+.station {
+    // Station bounds in the desktop and mobile background artwork.
+    position: absolute;
+    left: 68.4%;
+    top: 31.15vw;
+    width: 10vw;
+    height: 5.6vw;
+    min-width: 44px;
+    min-height: 44px;
+    transform: translate(-50%, -50%);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
 .train {
     position: absolute;
     left: var(--train-left);
@@ -46,11 +60,20 @@
     .train {
         top: 21.4876033%;
     }
+    .station {
+        left: 81%;
+        top: 132vw;
+        width: 23vw;
+        height: 13vw;
+    }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
     // CSS also handles preference changes immediately and protects the first paint.
     .movingLayer,
     .drift {
         transform: none !important;
+    }
+    .station {
+        display: none;
     }
 }

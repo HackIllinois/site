@@ -24,7 +24,10 @@ import {
     MLH_CONTEST_TERMS_URL,
     MLH_PRIVACY_POLICY_URL,
     OTHER_SCHOOL_OPTION,
-    PRO_TRACK_NAME
+    DEADLINES_SENTENCE,
+    GENERAL_DEADLINE,
+    PRIORITY_DEADLINE,
+    PRO_LEVEL_NAME
 } from "../constants/registration";
 
 type ReviewRow = {
@@ -167,7 +170,7 @@ const buildSections = (
                 value: values.portfolioLink
             },
             {
-                label: `Considered for ${PRO_TRACK_NAME}`,
+                label: `Considered for ${PRO_LEVEL_NAME}`,
                 value: values.pro ? "Yes" : "No"
             }
         ]
@@ -209,8 +212,9 @@ const buildSections = (
                 )
             },
             {
-                label: "Hardware interest",
+                label: "Previous hardware response",
                 value: values.hardwareInterest,
+                hidden: !values.hardwareInterest,
                 wide: true
             },
             {
@@ -256,7 +260,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
         <Box sx={{ px: { xs: 3, md: 6 }, width: "100%" }}>
             <SectionHeader
                 title="REVIEW & SUBMIT"
-                description="Check that your responses look correct. You won't be able to make changes once you submit."
+                description={`Review your responses before submitting, as changes cannot be made afterward. ${DEADLINES_SENTENCE}`}
             />
 
             <Stack spacing={{ xs: 2, md: 2.5 }}>
@@ -300,7 +304,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                     <CheckboxSelect
                         {...ack("reviewedAcknowledge")}
                         label="Please review the above information. Once you submit you will not be able to make changes."
-                        optionLabel="I reviewed my information to ensure it is correct."
+                        optionLabel="I have reviewed my information to ensure it is correct."
                         required
                     />
                 </Grid>
@@ -309,7 +313,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                     <Grid size={12}>
                         <CheckboxSelect
                             {...ack("proChallengeAcknowledge")}
-                            label={`I understand that in order to be considered for ${PRO_TRACK_NAME}, I must complete the challenge I receive after submitting this form before registration closes.`}
+                            label={`I understand that in order to be considered for ${PRO_LEVEL_NAME}, I must complete the challenge I receive after submitting this form by the general deadline, ${GENERAL_DEADLINE}. To receive priority consideration, I must complete the challenge by the priority deadline, ${PRIORITY_DEADLINE}.`}
                             optionLabel="I understand"
                             required
                         />

@@ -22,7 +22,8 @@
     background-color: #a53b20;
     position: relative;
     isolation: isolate;
-    padding-bottom: 2vw;
+    overflow: clip;
+    padding-bottom: clamp(12px, 1.25vw, 20px);
     min-height: 100vh;
     color-scheme: light;
     container-type: inline-size;
@@ -214,9 +215,6 @@
     }
 }
 @media (max-width: 700px) {
-    .page {
-        padding-bottom: 24px;
-    }
     .hero {
         height: 222vw;
         max-height: none;

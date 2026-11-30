@@ -130,7 +130,7 @@ export default function FrontierExperience() {
     const mountainY = useTransform(
         progress,
         [0.06, 0.23],
-        reduceMotion ? ["0cqw", "0cqw"] : ["5cqw", "-8cqw"]
+        reduceMotion ? ["0cqw", "0cqw"] : ["3cqw", "-2cqw"]
     );
     const mountainScale = useTransform(
         progress,
@@ -165,33 +165,18 @@ export default function FrontierExperience() {
 
     const storyOneY = useTransform(
         progress,
-        [0.39, 0.53],
-        reduceMotion ? ["0cqw", "0cqw"] : ["9cqw", "-7cqw"]
-    );
-    const storyOneOpacity = useTransform(
-        progress,
-        [0.36, 0.38, 0.45, 0.47],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
+        [0.34, 0.405],
+        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
     );
     const storyTwoY = useTransform(
         progress,
-        [0.45, 0.59],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "-7cqw"]
-    );
-    const storyTwoOpacity = useTransform(
-        progress,
-        [0.44, 0.46, 0.53, 0.55],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
+        [0.39, 0.455],
+        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
     );
     const storyThreeY = useTransform(
         progress,
-        [0.51, 0.66],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "-8cqw"]
-    );
-    const storyThreeOpacity = useTransform(
-        progress,
-        [0.49, 0.51, 0.565, 0.595],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
+        [0.44, 0.485],
+        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
     );
 
     const firstCartX = useTransform(
@@ -334,7 +319,7 @@ export default function FrontierExperience() {
                     </h2>
                     <motion.div
                         className={`${styles.testimonial} ${styles.testimonialOne}`}
-                        style={{ y: storyOneY, opacity: storyOneOpacity }}
+                        style={{ y: storyOneY }}
                     >
                         <SequenceImage
                             name="testimonial-1"
@@ -344,7 +329,7 @@ export default function FrontierExperience() {
                     </motion.div>
                     <motion.div
                         className={`${styles.testimonial} ${styles.testimonialTwo}`}
-                        style={{ y: storyTwoY, opacity: storyTwoOpacity }}
+                        style={{ y: storyTwoY }}
                     >
                         <SequenceImage
                             name="testimonial-2"
@@ -354,7 +339,7 @@ export default function FrontierExperience() {
                     </motion.div>
                     <motion.div
                         className={`${styles.testimonial} ${styles.testimonialThree}`}
-                        style={{ y: storyThreeY, opacity: storyThreeOpacity }}
+                        style={{ y: storyThreeY }}
                     >
                         <SequenceImage
                             name="testimonial-3"
@@ -455,16 +440,27 @@ export default function FrontierExperience() {
                             className={styles.cartFront}
                         />
                     </motion.div>
+                </section>
 
+                <section
+                    className={styles.updates}
+                    aria-labelledby="updates-title"
+                >
+                    <h2 id="updates-title">
+                        Stay up-to-date with HackIllinois!
+                    </h2>
                     <nav
-                        className={styles.socialHotspots}
+                        className={styles.socialLinks}
                         aria-label="HackIllinois social links"
                     >
-                        {orderedSocials.map(({ name, url }) => (
-                            <a key={name} href={url} aria-label={name} />
+                        {orderedSocials.map(({ name, url, image }) => (
+                            <a key={name} href={url} aria-label={name}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={image} alt="" />
+                            </a>
                         ))}
                     </nav>
-                    <div className={styles.newsletterOverlay} id="newsletter">
+                    <div id="newsletter">
                         <FrontierNewsletter />
                     </div>
                 </section>
