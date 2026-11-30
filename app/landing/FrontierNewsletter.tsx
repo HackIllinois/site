@@ -26,7 +26,9 @@ export default function FrontierNewsletter() {
     }
     return (
         <form className={styles.newsletter} onSubmit={submit}>
-            <label htmlFor="frontier-email">Get event updates</label>
+            <label htmlFor="frontier-email">
+                Sign up for the newsletter to get updates!
+            </label>
             <input
                 id="frontier-email"
                 name="email"

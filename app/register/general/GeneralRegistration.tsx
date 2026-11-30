@@ -41,6 +41,24 @@ import { steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
 
+const enrollInApplicantNewsletters = (email?: string) => {
+    if (!email) return;
+
+    const lists = ["hackillinois2027_interest", "2027_applicants"];
+    void Promise.allSettled(lists.map(list => subscribe(list, email))).then(
+        results => {
+            results.forEach((result, i) => {
+                if (result.status === "rejected") {
+                    console.error(
+                        `[newsletter] Failed to add applicant to ${lists[i]}:`,
+                        result.reason
+                    );
+                }
+            });
+        }
+    );
+};
+
 export const GeneralRegistration = () => {
     const [showSaveAlert, setShowSaveAlert] = useState(false);
     const [showErrorAlert, setShowErrorAlert] = useState(false);
@@ -292,34 +310,25 @@ export const GeneralRegistration = () => {
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
-            // Newsletter enrollment must never block an application. A failed
-            // list is logged so staff can add the applicant by hand later.
-            const email = formik.values.email;
-            if (email) {
-                const lists = ["hackillinois2027_interest", "2027_applicants"];
-                const results = await Promise.allSettled(
-                    lists.map(list => subscribe(list, email))
-                );
-                results.forEach((result, i) => {
-                    if (result.status === "rejected") {
-                        console.error(
-                            `[newsletter] Failed to add ${email} to ${lists[i]}:`,
-                            result.reason
-                        );
-                    }
-                });
-            }
             try {
                 const body = valuesToDraftContent(formik.values);
                 // Optional here, but adonix requires the key on submit.
                 body.vcInvolvement ??= [];
+                // Adonix stores both ranks on submit. Zero is the unselected area.
+                body.interestSoftware ||= "0";
+                body.interestHardware ||= "0";
+                // ponytail: Adonix still requires a nonempty string on submit.
+                // Drop this fallback when the submitted schema makes it optional.
+                body.hardwareInterest ||= "Not collected in registration";
                 await submitDraft(body);
+                enrollInApplicantNewsletters(formik.values.email);
                 setIsSubmitted(true);
             } catch (error: any) {
                 // The API can persist the application before email delivery fails.
                 const submission = await loadSubmission().catch(() => null);
                 if (submission) {
                     formik.setValues(hydrateDraftFormValues(submission));
+                    enrollInApplicantNewsletters(formik.values.email);
                     setIsSubmitted(true);
                     skipToStep(steps.length - 1);
                     return;
@@ -473,6 +482,7 @@ export const GeneralRegistration = () => {
                     the stage sunset, crossfaded between steps. */}
                 <RegistrationBackground
                     background={steps[currentStep]}
+                    shadeOpacity={0.45}
                     next={steps[currentStep + 1] ?? null}
                 />
                 <Paper
@@ -489,7 +499,13 @@ export const GeneralRegistration = () => {
                         maxStep={maxStep}
                         onGoToStep={handleGoToStepViaStepper}
                     />
-                    <Box sx={{ mb: 4, fontFamily: "Montserrat" }}>
+                    <Box
+                        sx={{
+                            pt: { xs: 3, md: 5 },
+                            mb: 4,
+                            fontFamily: "Montserrat"
+                        }}
+                    >
                         {renderStepContent(currentStep, formik)}
                     </Box>
 
