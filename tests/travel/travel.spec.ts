@@ -4,6 +4,13 @@ import { join } from "node:path";
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/travel");
+    // The map loads just after the page does, replacing an empty placeholder.
+    // Wait for it so no test measures or clicks the placeholder mid-swap.
+    await expect(
+        page
+            .getByLabel("United States reimbursement map", { exact: true })
+            .locator("path[aria-label]")
+    ).toHaveCount(51, { timeout: 15000 });
 });
 
 test("the site navbar stays at the top past the travel scene", async ({
