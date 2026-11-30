@@ -11,7 +11,7 @@ import {
     schoolOptions,
     US_COUNTRY_OPTION
 } from "@/util/options";
-import { isValidPhoneNumber } from "@/util/helpers";
+import { isValidEmail, isValidPhoneNumber } from "@/util/helpers";
 import {
     ProfileFormInfo,
     RegistrationApplicationDraftBodyForm
@@ -300,7 +300,11 @@ export const draftValidationSchemas = [
         lastName: Yup.string(),
         preferredName: Yup.string().nullable(),
         age: Yup.string(),
-        email: Yup.string().email("Invalid email address"),
+        email: Yup.string().test(
+            "email-format",
+            "Enter a valid email address",
+            value => !value || isValidEmail(value)
+        ),
         phoneNumber: Yup.string()
     }),
 
@@ -396,8 +400,12 @@ export const validationSchemas = [
         preferredName: Yup.string().nullable(),
         age: Yup.string().required("Age is required"),
         email: Yup.string()
-            .email("Invalid email address")
-            .required("Email is required"),
+            .required("Email is required")
+            .test(
+                "email-format",
+                "Enter a valid email address",
+                value => !value || isValidEmail(value)
+            ),
         phoneNumber: Yup.string()
             .required("Phone number is required")
             .test(
@@ -437,7 +445,7 @@ export const validationSchemas = [
         hackathonsParticipated: Yup.string().required("This field is required"),
         firstHackathonReason: Yup.string().when("hackathonsParticipated", {
             is: FIRST_HACKATHON_OPTION,
-            then: schema =>
+            then: _schema =>
                 maxCharacters("firstHackathonReason").test(
                     "nonblank",
                     "This field is required",
