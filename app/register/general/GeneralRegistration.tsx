@@ -159,7 +159,7 @@ export const GeneralRegistration = () => {
             const draft = await loadDraft();
 
             const hydrated = hydrateDraftFormValues(draft);
-            const savedResume = draft.email ? recallResume(draft.email) : null;
+            const savedResume = recallResume(draft.userId);
             const values = savedResume
                 ? { ...hydrated, hasResume: true, resumeFileName: savedResume }
                 : hydrated;
@@ -322,6 +322,12 @@ export const GeneralRegistration = () => {
                 const body = valuesToDraftContent(formik.values);
                 // Optional here, but adonix requires the key on submit.
                 body.vcInvolvement ??= [];
+                // Adonix stores both ranks on submit. Zero is the unselected area.
+                body.interestSoftware ||= "0";
+                body.interestHardware ||= "0";
+                // ponytail: Adonix still requires a nonempty string on submit.
+                // Drop this fallback when the submitted schema makes it optional.
+                body.hardwareInterest ||= "Not collected in registration";
                 await submitDraft(body);
                 setIsSubmitted(true);
             } catch (error: any) {
@@ -482,6 +488,7 @@ export const GeneralRegistration = () => {
                     the stage sunset, crossfaded between steps. */}
                 <RegistrationBackground
                     background={steps[currentStep]}
+                    shadeOpacity={0.45}
                     next={steps[currentStep + 1] ?? null}
                 />
                 <Paper
@@ -498,7 +505,13 @@ export const GeneralRegistration = () => {
                         maxStep={maxStep}
                         onGoToStep={handleGoToStepViaStepper}
                     />
-                    <Box sx={{ mb: 4, fontFamily: "Montserrat" }}>
+                    <Box
+                        sx={{
+                            pt: { xs: 3, md: 5 },
+                            mb: 4,
+                            fontFamily: "Montserrat"
+                        }}
+                    >
                         {renderStepContent(currentStep, formik)}
                     </Box>
 
