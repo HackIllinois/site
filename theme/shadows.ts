@@ -15,7 +15,8 @@ export const BOX_SHADOW_FILTER = `drop-shadow(0 6px 0 ${SHADOW_COLOR})`;
 export const BOX_SHADOW = `0 4px 0 ${SHADOW_COLOR}`;
 
 /** Solid offset shadow under the page titles (Ultra headings). */
-export const TITLE_TEXT_SHADOW = `0 4px 0 rgba(0, 0, 0, 0.35)`;
+export const TITLE_SHADOW_COLOR = "rgba(0, 0, 0, 0.35)";
+export const TITLE_TEXT_SHADOW = `0 4px 0 ${TITLE_SHADOW_COLOR}`;
 
 /** Hover glow layered on top of the shadow. */
 export const BOX_SHADOW_HOVER = `${BOX_SHADOW}, 0 0 4px 2px #ffffff40`;

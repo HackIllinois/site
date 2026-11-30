@@ -40,10 +40,13 @@
         var(--door-top) + var(--door-pin) - 231.597cqw - var(--door-overlap)
     );
     --saloon-wall: #491e2a;
+    // End above the social heading and buttons baked into the last slice.
+    --art-end: 776cqw;
     position: relative;
     width: 100%;
     min-width: 0;
-    height: calc(819.375cqw + var(--door-shift));
+    display: flow-root;
+    min-height: calc(var(--art-end) + var(--door-shift));
     // clip, not hidden: hidden would break the sticky entrance scene.
     overflow: clip;
     isolation: isolate;
@@ -80,7 +83,7 @@
 .backgroundBottom {
     z-index: 0;
     top: calc(231.597cqw + var(--door-shift));
-    bottom: 0;
+    height: calc(var(--art-end) - 231.597cqw);
 }
 
 // The first 120px of the 1440px-wide saloon art contain a purple band.
@@ -461,6 +464,24 @@
     z-index: 6;
 }
 
+// Center the wall mount on the first link of the 240 × 504 lantern art.
+.hangingLight::before {
+    content: "";
+    position: absolute;
+    top: 1.8%;
+    left: 50%;
+    width: 8%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 40% 35%,
+        #bd9157,
+        #674523 55%,
+        #2c1a10 77%
+    );
+    transform: translate(-50%, -50%);
+}
+
 // The sway lives on the image so a wrapper transform can't override it.
 .hangingLight img {
     transform-origin: 50% 0;
@@ -606,7 +627,7 @@
     top: calc(489cqw + var(--door-shift));
     left: 11.5%;
     width: 77%;
-    height: 69cqw;
+    min-height: 69cqw;
     padding-top: 7cqw;
     display: grid;
     place-items: center;
@@ -614,7 +635,7 @@
 
 .sponsorsCard {
     box-sizing: border-box;
-    width: 78%;
+    width: max(78%, min(100%, 19rem));
     padding: 5.5cqw 6.5cqw;
     background: url("/landing/frontier/parchment.webp") center / 100% 100%
         no-repeat;
@@ -626,7 +647,7 @@
 .sponsorsCardTitle {
     margin: 0;
     color: #4a2311;
-    font: 400 3.4cqw/1.1 var(--display);
+    font: 400 clamp(1.5rem, 1.5rem + 1.73cqw, 3.25rem) / 1.1 var(--display);
     letter-spacing: 0.01em;
 }
 
@@ -634,7 +655,8 @@
     margin: 1.5cqw auto 0;
     max-width: 34ch;
     color: #4a2e1a;
-    font: 500 1.65cqw/1.45 var(--body);
+    font: 500 clamp(1rem, 0.75rem + 0.82cqw, 1.5rem) / 1.45 var(--body);
+    overflow-wrap: anywhere;
 }
 
 .sponsorsCardCopy a {
@@ -645,11 +667,11 @@
 }
 
 .questions {
-    position: absolute;
+    position: relative;
     z-index: 10;
-    top: calc(580cqw + var(--door-shift));
-    left: 8.6%;
+    margin: calc(580cqw + var(--door-shift)) auto 0;
     width: 82.8%;
+    padding-bottom: 1.5rem;
 }
 
 .sponsorsComingSoon,
@@ -703,12 +725,12 @@
 }
 
 .faqItem + .faqItem {
-    margin-top: 0.55cqw;
+    margin-top: max(0.5rem, 0.55cqw);
 }
 
 .columns h3 {
     margin: 0;
-    font: 400 1.667cqw/1.25 var(--condensed);
+    font: 400 clamp(1rem, 0.75rem + 0.833cqw, 1.5rem) / 1.25 var(--condensed);
 }
 
 .columns button {
@@ -717,7 +739,7 @@
     isolation: isolate;
     display: block;
     width: 100%;
-    min-height: 4.93cqw;
+    min-height: max(2.75rem, 4.93cqw);
     padding: 0.7em 1.1em;
     border: 0;
     color: #fff2d8;
@@ -741,11 +763,6 @@
 
 .columns button:hover::before {
     filter: drop-shadow(0 0.42cqw 0 #261305) brightness(1.08);
-}
-
-.columns button:focus-visible {
-    outline: 0.16cqw solid #fff9ed;
-    outline-offset: -0.2cqw;
 }
 
 .answerReveal {
@@ -923,84 +940,130 @@
     width: 40%;
 }
 
-.socialHotspots {
-    position: absolute;
-    z-index: 12;
-    // Match the six 98px faces and 35px gaps on the 1440px-wide saloon art.
-    top: calc(786.04cqw + var(--door-shift));
-    left: 23.47%;
-    width: 52.99%;
+.updates {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 2.43cqw;
+    justify-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1rem clamp(3rem, 6cqw, 6rem);
+    text-align: center;
+
+    // Blend the existing text-free mine art into the painted scene above.
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -3cqw 0 auto;
+        height: 35cqw;
+        background: url("/landing/frontier/frontier.webp") center -87cqw / 100%
+            auto no-repeat;
+        mask-image: linear-gradient(
+            transparent,
+            #000 3cqw,
+            #000 78%,
+            transparent
+        );
+        pointer-events: none;
+    }
+
+    h2 {
+        font: 400 clamp(1.5rem, 1rem + 2.35cqw, 3.125rem) / 1.15 var(--display);
+        text-shadow: 0.1em 0.1em #54270f;
+    }
 }
 
-.socialHotspots a {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 50%;
+.socialLinks {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(0.75rem, 0.5rem + 1.875cqw, 2.1875rem);
+
+    a {
+        display: grid;
+        place-items: center;
+        width: clamp(2.75rem, 2rem + 4.584cqw, 6.125rem);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #684326;
+
+        &:hover {
+            background: #825530;
+        }
+    }
+
+    img {
+        width: 45%;
+        height: 55%;
+        object-fit: contain;
+    }
 }
 
-.socialHotspots a:hover,
-.socialHotspots a:focus-visible {
-    background: #fff2;
-    box-shadow: 0 0 0.9cqw #ffe2b0aa;
+@container (max-width: 37rem) {
+    // Keep the note and cart below the reflowed FAQ, including open answers.
+    .motionCanvas {
+        padding-bottom: 64cqw;
+    }
+    .howdyNote,
+    .characterCart {
+        top: auto;
+        bottom: 4cqw;
+        transform: none !important;
+    }
 }
 
-.newsletterOverlay {
-    position: absolute;
-    z-index: 12;
-    top: calc(800.2cqw + var(--door-shift));
-    left: 24.45%;
-    width: 51.05%;
+@container (max-width: 32rem) {
+    .socialLinks {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+    }
 }
 
 .newsletter {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 33%;
-    align-items: stretch;
-}
+    display: flex;
+    flex-wrap: wrap;
+    width: min(46rem, 100%);
+    margin-inline: auto;
+    justify-content: center;
+    font: 500 clamp(1rem, 0.75rem + 0.87cqw, 1.5rem) / 1.3 var(--condensed);
 
-.newsletter label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
+    label,
+    p {
+        width: 100%;
+    }
 
-.newsletter input,
-.newsletter button {
-    height: 5cqw;
-    border: 0.23cqw solid #543018;
-    font: 500 1.7cqw/1 var(--condensed);
-}
+    label {
+        margin-bottom: 0.35em;
+    }
 
-.newsletter input {
-    min-width: 0;
-    padding: 0.5cqw 1cqw;
-    color: #321e10;
-    background: #fff1d9;
-    border-radius: 1cqw 0 0 1cqw;
-}
+    input,
+    button {
+        min-height: 2.75rem;
+        padding: 0.5em 0.75em;
+        border: 2px solid #543018;
+        border-radius: 0.4em;
+        font: inherit;
+    }
 
-.newsletter button {
-    cursor: pointer;
-    color: #fff2dc;
-    border-radius: 0 1cqw 1cqw 0;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
-    text-shadow: 0 0.12cqw #2a1509;
-}
+    input {
+        flex: 1 1 12rem;
+        min-width: 0;
+        color: #321e10;
+        background: #fff1d9;
+    }
 
-.newsletter p {
-    position: absolute;
-    top: calc(100% + 0.5cqw);
-    left: 0;
-    width: 100%;
-    text-align: center;
-    font-size: 1.2cqw;
+    button {
+        flex: 0 1 auto;
+        cursor: pointer;
+        color: #fff2dc;
+        background: url("/landing/frontier/plank.webp") center / 100% 100%
+            no-repeat;
+        text-shadow: 0 0.08em #2a1509;
+    }
+
+    p:not(:empty) {
+        margin-top: 0.5em;
+    }
 }
 
 @media (max-width: 850px) {
@@ -1012,11 +1075,6 @@
     }
     .clock {
         font-size: 3.8cqw;
-    }
-    .newsletter input,
-    .newsletter button {
-        height: 5cqw;
-        font-size: 2cqw;
     }
 }
 
