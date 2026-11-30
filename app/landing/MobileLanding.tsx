@@ -150,18 +150,13 @@ export default function MobileLanding({ className }: { className?: string }) {
         reduce ? [1, 1, 1, 1] : [0, 1, 1, 0]
     );
 
-    // The note slides up into place.
+    // The note slides up into place (no fade, so the cart never shows through it).
     const noteRef = useRef<HTMLDivElement>(null);
     const noteP = usePassage(noteRef);
     const noteY = useTransform(
         noteP,
         [0.05, 0.35],
         still(reduce, [cq(50), "0cqw"])
-    );
-    const noteOpacity = useTransform(
-        noteP,
-        [0.05, 0.25],
-        reduce ? [1, 1] : [0, 1]
     );
 
     // The characters' minecart rolls in from the top left.
@@ -321,40 +316,42 @@ export default function MobileLanding({ className }: { className?: string }) {
 
                 <MineFaq styles={styles} />
 
-                <div className={styles.closing}>
-                    <div
-                        ref={firstCartRef}
-                        className={styles.firstCart}
-                        aria-hidden="true"
+                {/* Anchored to the cave area, not the closing section, so opening an
+                    FAQ answer (which grows the FAQ) does not push the cart down. */}
+                <div
+                    ref={firstCartRef}
+                    className={styles.firstCart}
+                    aria-hidden="true"
+                >
+                    <motion.div
+                        className={styles.fill}
+                        style={{
+                            x: firstCartX,
+                            y: firstCartY,
+                            opacity: firstCartOpacity
+                        }}
                     >
-                        <motion.div
-                            className={styles.fill}
-                            style={{
-                                x: firstCartX,
-                                y: firstCartY,
-                                opacity: firstCartOpacity
-                            }}
-                        >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src="/landing/frontier/sequence/minecart-1.webp"
-                                width={607}
-                                height={574}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                draggable={false}
-                            />
-                        </motion.div>
-                    </div>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src="/landing/frontier/sequence/minecart-1.webp"
+                            width={607}
+                            height={574}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                        />
+                    </motion.div>
+                </div>
 
+                <div className={styles.closing}>
                     <div
                         ref={noteRef}
                         style={layerBox("closing-howdy", CLOSING_TOP)}
                     >
                         <motion.div
                             className={styles.fill}
-                            style={{ y: noteY, opacity: noteOpacity }}
+                            style={{ y: noteY }}
                         >
                             <MobileLayer
                                 name="closing-howdy"

@@ -531,8 +531,9 @@ $plank-text: 0 d(2) 0 $ink;
 .firstCart {
     view-timeline-name: --first-cart;
     position: absolute;
-    // The size of the mobile Figma cart (Figma x 94 on, y 5150-5530).
-    top: d(-205);
+    // The size of the mobile Figma cart (Figma x 94 on, y 5150-5530). Placed
+    // from the top of .lower (Figma y 4660) so a growing FAQ does not move it.
+    top: d(475);
     left: d(80);
     width: d(425);
     aspect-ratio: 607 / 574;
