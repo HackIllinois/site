@@ -2,30 +2,33 @@ import { ChallengeTierStatus } from "@/util/types";
 import clsx from "clsx";
 import styles from "./Saloon.module.scss";
 
-const percent = (ratio: number) => `${Math.round(ratio * 100)}%`;
-
 /** The applicant's challenge status, styled as a wanted poster. */
 export default function WantedPoster({
     status,
+    target,
     passRatio
 }: {
     status: ChallengeTierStatus;
+    target: string;
     passRatio: number;
 }) {
-    const { normalizedScore, passed } = status;
-    const calibrated = normalizedScore !== null;
-    const fill = calibrated ? Math.min(normalizedScore, 1) : 0;
+    const { bestScore, passPoints, normalizedScore, passed } = status;
+    const progress =
+        passPoints !== undefined
+            ? bestScore / passPoints
+            : normalizedScore === null
+              ? null
+              : normalizedScore / passRatio;
+    const fillPercent = Math.min(progress ?? 0, 1) * 100;
 
     let note: string;
     if (passed) {
         note = `You passed Tier ${status.tier}. Your best score is saved.`;
-    } else if (!calibrated) {
+    } else if (progress === null) {
         note =
             "The house score for your floor plan isn’t posted yet. Your scores are saved; once it’s posted, upload again to be checked against the bar.";
-    } else if (status.attempts === 0) {
-        note = `Reach ${percent(passRatio)} of the house score to pass.`;
     } else {
-        note = `You’re at ${percent(normalizedScore)} of the house score. Reach ${percent(passRatio)} to pass.`;
+        note = `Reach ${target} to pass Tier ${status.tier}.`;
     }
 
     return (
@@ -52,26 +55,21 @@ export default function WantedPoster({
                 </div>
             </dl>
 
-            {calibrated && (
+            {progress !== null && (
                 <div
                     className={styles.meter}
                     role="meter"
-                    aria-label="Best score as a share of the house score"
+                    aria-label="Progress toward the tier point target"
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-valuenow={Math.round(normalizedScore * 100)}
+                    aria-valuenow={Math.round(fillPercent)}
                 >
                     <div
                         className={clsx(
                             styles.meterFill,
                             passed && styles.meterFillPassed
                         )}
-                        style={{ width: `${fill * 100}%` }}
-                    />
-                    <div
-                        className={styles.meterMark}
-                        style={{ left: `${passRatio * 100}%` }}
-                        data-label={`pass ${percent(passRatio)}`}
+                        style={{ width: `${fillPercent}%` }}
                     />
                 </div>
             )}
