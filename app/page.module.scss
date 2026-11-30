@@ -930,32 +930,42 @@
     position: relative;
     isolation: isolate;
     display: grid;
+    align-content: start;
     justify-items: center;
-    gap: 1.5rem;
-    padding: 1rem 1rem clamp(3rem, 6cqw, 6rem);
+    // Figma: 625px (11174 to 11799 in the 1440px frame), heading 38px down,
+    // 45px between heading, icons and the form.
+    gap: clamp(1.5rem, 3.125cqw, 2.8125rem);
+    min-height: 43.403cqw;
+    padding: 2.64cqw 1rem clamp(3rem, 14.44cqw, 13rem);
     text-align: center;
+    // Fallback while the art loads.
+    background: #19130c;
 
-    // Blend the existing text-free mine art into the painted scene above.
+    // One image for the whole cave: this is the same file as the last
+    // background slice (bg-saloon-4-clean, art rows 9683-11799, the old
+    // baked-in heading replaced by clean art), at the same 100% width, placed
+    // so art row 11174 (--art-end) sits at this section's top. It starts 2cqw
+    // higher so the sub-pixel edge where the slice ends is covered by
+    // identical pixels. When content runs taller (narrow screens), the art's
+    // last row is stretched below it.
     &::before {
         content: "";
         position: absolute;
         z-index: -1;
-        inset: -3cqw 0 auto;
-        height: 35cqw;
-        background: url("/landing/frontier/frontier.webp") center -87cqw / 100%
-            auto no-repeat;
-        mask-image: linear-gradient(
-            transparent,
-            #000 3cqw,
-            #000 78%,
-            transparent
-        );
+        inset: -2cqw 0 0;
+        background:
+            url("/landing/frontier/sequence/bg-saloon-4-clean.webp") center
+                calc(2cqw - (11174 - 9683) / 14.4 * 1cqw) / 100% auto no-repeat,
+            url("/landing/updates/cave-edge.png") center / 100% 100% no-repeat;
         pointer-events: none;
     }
 
     h2 {
         font: 400 clamp(1.5rem, 1rem + 2.35cqw, 3.125rem) / 1.15 var(--display);
-        text-shadow: 0.1em 0.1em #54270f;
+        // Figma: 1px outside stroke and a 0 4px hard shadow at 48px.
+        -webkit-text-stroke: 2px #381d09;
+        paint-order: stroke fill;
+        text-shadow: 0 0.0833em #381d09;
     }
 }
 
@@ -971,16 +981,18 @@
         width: clamp(2.75rem, 2rem + 4.584cqw, 6.125rem);
         aspect-ratio: 1;
         border-radius: 50%;
-        background: #684326;
+        background: #6c4528;
+        box-shadow: 0 clamp(2px, 0.28cqw, 4px) #381d09;
 
         &:hover {
             background: #825530;
         }
     }
 
+    // The Figma icons carry their own drop shadow.
     img {
-        width: 45%;
-        height: 55%;
+        width: 48%;
+        height: 48%;
         object-fit: contain;
     }
 }
@@ -1008,7 +1020,7 @@
 .newsletter {
     display: flex;
     flex-wrap: wrap;
-    width: min(46rem, 100%);
+    width: min(46.875rem, 100%);
     margin-inline: auto;
     justify-content: center;
     font: 500 clamp(1rem, 0.75rem + 0.87cqw, 1.5rem) / 1.3 var(--condensed);
@@ -1020,35 +1032,80 @@
 
     label {
         margin-bottom: 0.35em;
-    }
-
-    input,
-    button {
-        min-height: 2.75rem;
-        padding: 0.5em 0.75em;
-        border: 2px solid #543018;
-        border-radius: 0.4em;
-        font: inherit;
-    }
-
-    input {
-        flex: 1 1 12rem;
-        min-width: 0;
-        color: #321e10;
-        background: #fff1d9;
-    }
-
-    button {
-        flex: 0 1 auto;
-        cursor: pointer;
-        color: #fff2dc;
-        background: url("/landing/frontier/plank.webp") center / 100% 100%
-            no-repeat;
-        text-shadow: 0 0.08em #2a1509;
+        // Figma: 1px outside stroke and a 0 4px hard shadow at 32px.
+        -webkit-text-stroke: 2px #381d09;
+        paint-order: stroke fill;
+        text-shadow: 0 0.125em #381d09;
     }
 
     p:not(:empty) {
         margin-top: 0.5em;
+    }
+}
+
+// Figma: a 631x68 brown frame holding a 706x51 cream input, with a 238x67
+// plank button over the input's right end (750px wide in all).
+.newsletterField {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: clamp(3rem, 2.25rem + 2.5cqw, 4.25rem);
+    font-size: clamp(1rem, 0.6rem + 1.6cqw, 2rem);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 84.13%;
+        border-radius: 15px;
+        background: #6c4528;
+        box-shadow: 0 4px #381d09;
+    }
+
+    input,
+    button {
+        position: relative;
+        font: inherit;
+    }
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        align-self: stretch;
+        margin: 0.5rem -26.93% 0.5rem 0.5rem;
+        padding: 0 calc(26.93% + 0.5em) 0 0.6em;
+        border: 1px solid #422707;
+        border-radius: 15px;
+        color: #321e10;
+        background: #ffefdb;
+        box-shadow: inset 0 4px rgba(56, 29, 9, 0.2);
+
+        &::placeholder {
+            color: #7a7a7a;
+            opacity: 1;
+        }
+    }
+
+    button {
+        z-index: 1;
+        flex: 0 0 31.73%;
+        align-self: stretch;
+        min-width: max-content;
+        padding: 0 0.6em 0.1em;
+        border: 0;
+        cursor: pointer;
+        color: #fff0db;
+        background: url("/landing/updates/plank.svg") center / 100% 100%
+            no-repeat;
+        // Figma: 1px outside stroke and a 0 4px hard shadow at 32px.
+        -webkit-text-stroke: 2px #381d09;
+        paint-order: stroke fill;
+        text-shadow: 0 0.125em #381d09;
+
+        &:disabled {
+            cursor: default;
+        }
     }
 }
 

@@ -9,7 +9,7 @@ export const sequenceAssets = {
     "bg-saloon-1": { width: 1440, height: 2118, small: 720, y: 3335 },
     "bg-saloon-2": { width: 1440, height: 2118, small: 720, y: 5451 },
     "bg-saloon-3": { width: 1440, height: 2118, small: 720, y: 7567 },
-    "bg-saloon-4": { width: 1440, height: 2116, small: 720, y: 9683 },
+    "bg-saloon-4-clean": { width: 1440, height: 2116, small: 720, y: 9683 },
     "saloon-facade": { width: 1969, height: 1561, small: 985 },
     "saloon-doors-closed": { width: 225, height: 293 },
     "saloon-doors-opening": { width: 225, height: 293 },
