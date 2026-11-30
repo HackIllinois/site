@@ -704,14 +704,22 @@
 }
 
 .sponsorsComingSoon {
+    --sponsors-heading-space: 7cqw;
+    --sponsors-anchor-gap: 8px;
+    --sponsors-grid-space: calc(
+        100svh - var(--navbar-clearance) - var(--sponsors-anchor-gap) - var(
+                --sponsors-heading-space
+            )
+    );
     position: absolute;
     z-index: 10;
-    // Start at the painted Sponsors heading and keep the card centered below it.
+    // Center below the painted heading within the visible part of the grid.
     top: calc(489cqw + var(--door-shift));
     left: 11.5%;
     width: 77%;
-    min-height: 69cqw;
-    padding-top: 7cqw;
+    min-height: min(69cqw, var(--sponsors-grid-space));
+    padding-top: var(--sponsors-heading-space);
+    scroll-margin-top: var(--sponsors-anchor-gap);
     display: grid;
     place-items: center;
 }
@@ -719,7 +727,9 @@
 .sponsorsCard {
     box-sizing: border-box;
     width: max(78%, min(100%, 19rem));
-    padding: 5.5cqw 6.5cqw;
+    // Keep the artwork's padding when it fits and leave room for copy on short screens.
+    padding: clamp(1rem, (var(--sponsors-grid-space) - 13rem) / 2, 5.5cqw)
+        6.5cqw;
     background: url("/landing/frontier/parchment.webp") center / 100% 100%
         no-repeat;
     color: #372514;
@@ -755,10 +765,6 @@
     margin: calc(580cqw + var(--door-shift)) auto 0;
     width: 82.8%;
     padding-bottom: 1.5rem;
-}
-
-.sponsorsComingSoon,
-.questions {
     scroll-margin-top: 8px;
 }
 
