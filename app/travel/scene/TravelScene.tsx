@@ -23,9 +23,6 @@ function SceneLayerArt({ name }: { name: "foreground" | "branch" }) {
     );
 }
 
-// Speeds measured from the reference video, relative to the board (page scroll).
-const BACKDROP_SPEED = 0.5;
-const BRANCH_SPEED = 2;
 // The reference train moves at a constant 43% of the desktop width each second.
 const TRAIN_SECONDS = 3.4;
 
@@ -36,23 +33,6 @@ export default function TravelScene({
     hero: ReactNode;
     children: ReactNode;
 }) {
-    const scrollY = useMotionValue(0);
-    useEffect(() => {
-        // Keep every input method native and let the art follow the page.
-        const sync = () => scrollY.set(window.scrollY);
-        sync();
-        window.addEventListener("scroll", sync, { passive: true });
-        return () => window.removeEventListener("scroll", sync);
-    }, [scrollY]);
-    const backdropY = useTransform(
-        scrollY,
-        y => Math.max(0, y) * (1 - BACKDROP_SPEED)
-    );
-    const branchY = useTransform(
-        scrollY,
-        y => -Math.max(0, y) * (BRANCH_SPEED - 1)
-    );
-
     // The train crosses on page load and restarts whenever the station is activated.
     const [trainRun, setTrainRun] = useState(0);
     const trainImage = useRef<HTMLImageElement>(null);
@@ -104,15 +84,14 @@ export default function TravelScene({
     }, [trainProgress, trainRun]);
 
     return (
-        <main className={pageStyles.page}>
+        <main className={`${pageStyles.page} ${styles.travelPage}`}>
             <div
                 className={styles.scene}
                 aria-hidden="true"
                 data-testid="travel-scene"
             >
-                <motion.div
-                    className={styles.movingLayer}
-                    style={{ y: backdropY }}
+                <div
+                    className={`${styles.movingLayer} ${styles.backdrop}`}
                     data-scene-layer="backdrop"
                 >
                     <picture className={styles.background}>
@@ -155,17 +134,16 @@ export default function TravelScene({
                     >
                         <SceneLayerArt name="foreground" />
                     </div>
-                </motion.div>
-                <motion.div
-                    className={styles.movingLayer}
-                    style={{ y: branchY }}
+                </div>
+                <div
+                    className={`${styles.movingLayer} ${styles.branch}`}
                     data-scene-layer="branch"
                 >
                     <SceneLayerArt name="branch" />
-                </motion.div>
+                </div>
             </div>
             {/* The title and station control drift with the scene. */}
-            <motion.div className={styles.drift} style={{ y: backdropY }}>
+            <div className={styles.drift}>
                 {hero}
                 <button
                     type="button"
@@ -173,7 +151,7 @@ export default function TravelScene({
                     aria-label="Replay train animation"
                     onClick={() => setTrainRun(run => run + 1)}
                 />
-            </motion.div>
+            </div>
             {children}
         </main>
     );

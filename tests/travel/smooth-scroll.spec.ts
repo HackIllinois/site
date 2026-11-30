@@ -32,6 +32,8 @@ test("desktop wheel input scrolls natively and the branch follows", async ({
     );
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(100);
     const branch = page.locator('[data-scene-layer="branch"]');
+    // A passive scroll listener still lets the art lag a frame in WebKit.
+    await expect(branch).toHaveCSS("animation-timeline", "scroll(root)");
     await expect
         .poll(() =>
             branch.evaluate(
