@@ -12,11 +12,8 @@ $base: #1e0431;
     background-color: transparent;
 }
 
-// Footer palette for this page. Inline vars set by /register take precedence
-// and are cleared by the root layout when leaving it.
+// Footer link colors on the legal sunset page (bar stays glass).
 :global(html):has(.page) {
-    --footer-bg-from: #{$base};
-    --footer-bg-to: #13021f;
     --footer-link: #ffb3dd;
     --footer-link-hover: #ffd6ee;
 }

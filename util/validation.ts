@@ -14,6 +14,7 @@ import {
 import { isValidPhoneNumber } from "@/util/helpers";
 import {
     ProfileFormInfo,
+    RegistrationApplicationDraftBody,
     RegistrationApplicationDraftBodyForm
 } from "@/util/types";
 import * as Yup from "yup";
@@ -35,7 +36,6 @@ export const initialValues: RegistrationApplicationDraftBodyForm = {
     lastName: "",
     preferredName: "",
     age: "",
-    email: "",
     phoneNumber: "",
 
     // 2. Background Information
@@ -83,8 +83,7 @@ export const initialValues: RegistrationApplicationDraftBodyForm = {
     codeOfConductAcknowledge: false,
     mlhDataSharingAcknowledge: false,
     mlhNewsletter: false,
-    legalAcknowledge: false,
-    optInHackNewsletter: true
+    legalAcknowledge: false
 };
 
 const FRONTEND_ONLY_KEYS: (keyof RegistrationApplicationDraftBodyForm)[] = [
@@ -92,7 +91,6 @@ const FRONTEND_ONLY_KEYS: (keyof RegistrationApplicationDraftBodyForm)[] = [
     "reviewedAcknowledge",
     "codeOfConductAcknowledge",
     "mlhDataSharingAcknowledge",
-    "optInHackNewsletter",
     "otherSchool",
     "otherMajor",
     "otherAttribution",
@@ -151,9 +149,10 @@ const hydrateSpecifyArray = (
 /**
  * Expand API draft values into form-only fields (otherSchool, please-specify, etc.).
  */
-export const hydrateDraftFormValues = (
-    draft: RegistrationApplicationDraftBodyForm
-): RegistrationApplicationDraftBodyForm => {
+export const hydrateDraftFormValues = ({
+    email: _email,
+    ...draft
+}: RegistrationApplicationDraftBody): RegistrationApplicationDraftBodyForm => {
     const merged: RegistrationApplicationDraftBodyForm = {
         ...initialValues,
         ...draft
@@ -208,7 +207,8 @@ export const hydrateDraftFormValues = (
     merged.vcInvolvement = vcInvolvement.values;
     merged.otherVcInvolvement = vcInvolvement.custom;
 
-    // Resume uploads are session-scoped; draft reload still requires re-upload.
+    // The draft API does not record resumes; GeneralRegistration restores
+    // one remembered in this browser (util/registration/resumeMemory).
     merged.hasResume = false;
     merged.resumeFileName = "";
     merged.proChallengeAcknowledge = false;
@@ -241,9 +241,10 @@ export const valuesToDraftContent = (
         }
     }
 
-    // Adonix updates existing drafts by field. Send cleared area selections.
-    draftContent.interestSoftware = values.interestSoftware ?? "";
-    draftContent.interestHardware = values.interestHardware ?? "";
+    // Adonix updates existing drafts by field, so send cleared area selections.
+    // It only accepts "0" (unselected), "1" or "2"; the form uses "" for "0".
+    draftContent.interestSoftware = values.interestSoftware || "0";
+    draftContent.interestHardware = values.interestHardware || "0";
 
     if (draftContent.school === OTHER_SCHOOL_OPTION) {
         draftContent.school = (draftContent.otherSchool || "").trim();
@@ -300,7 +301,6 @@ export const draftValidationSchemas = [
         lastName: Yup.string(),
         preferredName: Yup.string().nullable(),
         age: Yup.string(),
-        email: Yup.string().email("Invalid email address"),
         phoneNumber: Yup.string()
     }),
 
@@ -395,9 +395,6 @@ export const validationSchemas = [
         lastName: Yup.string().required("Last name is required"),
         preferredName: Yup.string().nullable(),
         age: Yup.string().required("Age is required"),
-        email: Yup.string()
-            .email("Invalid email address")
-            .required("Email is required"),
         phoneNumber: Yup.string()
             .required("Phone number is required")
             .test(
@@ -437,7 +434,7 @@ export const validationSchemas = [
         hackathonsParticipated: Yup.string().required("This field is required"),
         firstHackathonReason: Yup.string().when("hackathonsParticipated", {
             is: FIRST_HACKATHON_OPTION,
-            then: schema =>
+            then: _schema =>
                 maxCharacters("firstHackathonReason").test(
                     "nonblank",
                     "This field is required",

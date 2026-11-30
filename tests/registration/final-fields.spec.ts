@@ -2,6 +2,8 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const words = (n: number) => Array(n).fill("word").join(" ");
 
+const signInEmail = "sign-in@example.com";
+
 const personal = {
     firstName: "Test",
     lastName: "Applicant",
@@ -33,8 +35,27 @@ const draft = {
     requestTravelReimbursement: false
 };
 
-async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
+async function mockApi(
+    page: Page,
+    saved: object,
+    testInfo: TestInfo,
+    newsletterStatus = 200,
+    submitOutcome:
+        | "success"
+        | "saved-response-lost"
+        | "rejected"
+        | "already-submitted"
+        | "different-account" = "success",
+    accountEmail = signInEmail,
+    savedEmail = signInEmail
+) {
     const submitted: Record<string, unknown>[] = [];
+    const newsletterSubs: Record<string, unknown>[] = [];
+    let savedSubmission: Record<string, unknown> | undefined;
+    const submissionReads: string[] = [];
+    const draftSaves: Record<string, unknown>[] = [];
+    // Draft saves Adonix received after the application was submitted.
+    const lateDraftSaves: Record<string, unknown>[] = [];
     await page.route("https://upload.test/**", route =>
         route.fulfill({
             status: 204,
@@ -42,14 +63,10 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
         })
     );
     await page.route(
-        /^https?:\/\/[^/]+\/(auth|registration|resume|newsletter)(\/|$)/,
+        /^https?:\/\/[^/]+\/(?:(auth|resume|newsletter)(\/|$)|user\/?$|registration(\/(status\/?|draft|submit))?$)/,
         async route => {
             const request = route.request();
             const path = new URL(request.url()).pathname;
-            if (path.startsWith("/registration/backgrounds/")) {
-                await route.continue();
-                return;
-            }
             const headers = {
                 "Access-Control-Allow-Origin": request.headers().origin || "*",
                 "Access-Control-Allow-Credentials": "true"
@@ -61,16 +78,68 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
             let status = 200;
             let data: object = {};
             if (path === "/auth/token") data = { jwt: "browser-test-token" };
+            else if (path === "/user")
+                data = { userId: "test-user", email: accountEmail };
             else if (path === "/registration/status/") data = { alive: true };
             else if (path === "/resume/upload") {
                 data = { url: "https://upload.test/", fields: {} };
             } else if (path === "/registration/draft") {
                 data = request.method() === "GET" ? saved : {};
+                const body =
+                    request.method() === "PUT" ? request.postDataJSON() : {};
+                if (request.method() === "PUT") draftSaves.push(body);
+                // Like Adonix, area interest ranks must be "0", "1" or "2".
+                const badRank = ["interestSoftware", "interestHardware"].some(
+                    key => key in body && !/^[012]$/.test(body[key])
+                );
+                if (badRank) {
+                    status = 400;
+                    data = { error: "BadRequest" };
+                }
+                // Like Adonix, refuse draft saves once the application exists.
+                else if (request.method() === "PUT" && submitted.length > 0) {
+                    lateDraftSaves.push(request.postDataJSON());
+                    status = 400;
+                    data = {
+                        error: "AlreadySubmitted",
+                        message: "You've already submitted your registration!"
+                    };
+                }
             } else if (path === "/registration/submit") {
-                submitted.push(request.postDataJSON());
+                const body = request.postDataJSON();
+                submitted.push(body);
+                if (submitOutcome !== "rejected") {
+                    savedSubmission = {
+                        ...body,
+                        userId:
+                            submitOutcome === "different-account"
+                                ? "other-user"
+                                : "test-user",
+                        email: savedEmail
+                    };
+                }
+                if (submitOutcome === "success") {
+                    data = savedSubmission!;
+                } else if (submitOutcome === "already-submitted") {
+                    status = 400;
+                    data = { error: "AlreadySubmitted" };
+                } else {
+                    status = 500;
+                    data = {
+                        error: "SubmitFailed",
+                        message: "Could not submit your application"
+                    };
+                }
+            } else if (path === "/newsletter/subscribe/") {
+                newsletterSubs.push(request.postDataJSON());
+                status = newsletterStatus;
             } else if (path === "/registration") {
-                status = 404;
-                data = { error: "NotFound" };
+                submissionReads.push(path);
+                if (savedSubmission) data = savedSubmission;
+                else {
+                    status = 404;
+                    data = { error: "NotFound" };
+                }
             }
             await route.fulfill({ status, headers, json: data });
         }
@@ -82,13 +151,19 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
             url: testInfo.project.use.baseURL || "http://127.0.0.1:3018"
         }
     ]);
-    return submitted;
+    return {
+        submitted,
+        newsletterSubs,
+        lateDraftSaves,
+        draftSaves,
+        submissionReads
+    };
 }
 
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
     page
         .getByRole("button", {
-            name: testInfo.project.name === "mobile" ? "NEXT" : desktopLabel,
+            name: testInfo.project.use.isMobile ? "NEXT" : desktopLabel,
             exact: true
         })
         .click();
@@ -126,6 +201,79 @@ const uploadResume = async (page: Page) => {
     await expect(page.getByText("Uploading...")).toHaveCount(0);
     await expect(page.getByText("Upload failed")).toHaveCount(0);
 };
+
+test("progress fits the viewport and each Back plaque points left", async ({
+    page
+}, testInfo) => {
+    await mockApi(page, { ...draft, application3: words(50) }, testInfo);
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+
+    const mobile = testInfo.project.use.isMobile;
+    const progress = page.getByRole("navigation", {
+        name: "Registration progress"
+    });
+    const checkStep = async (number: number, name: string) => {
+        await expect(progress.locator('[aria-current="step"]')).toHaveText(
+            name
+        );
+        await expect(progress.getByText(`Step ${number} of 6 · ${name}`))[
+            mobile ? "toBeVisible" : "toBeHidden"
+        ]();
+        const markers = progress.locator("svg");
+        await expect(markers).toHaveCount(6);
+        expect(
+            await markers.evaluateAll(nodes =>
+                nodes.every(node => {
+                    const { left, right, width } = node.getBoundingClientRect();
+                    return left >= 0 && right <= window.innerWidth && width > 0;
+                })
+            )
+        ).toBe(true);
+    };
+    const checkPlaque = async (name: string, transform: string) => {
+        const button = page.getByRole("button", { name, exact: true });
+        const artwork = button.locator("[aria-hidden=true]");
+        await expect(artwork).toHaveCSS("transform", transform);
+        await artwork.evaluate(async el => {
+            const image = new Image();
+            image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+            await image.decode();
+        });
+        return button;
+    };
+    const back = "matrix(-1, 0, 0, 1, 0, 0)";
+
+    await checkStep(3, "Application Questions");
+    await (await checkPlaque(mobile ? "BACK" : "BACKGROUND", back)).click();
+    await expect(page).toHaveURL(/#background-information$/);
+    await checkStep(2, "Background Information");
+    await (await checkPlaque(mobile ? "BACK" : "PERSONAL", back)).click();
+    await expect(page).toHaveURL(/#personal-information$/);
+    await checkStep(1, "Personal Details");
+
+    await (await checkPlaque(mobile ? "NEXT" : "BACKGROUND", "none")).click();
+    await expect(page).toHaveURL(/#background-information$/);
+    await progress
+        .getByRole("button", { name: "Application Questions" })
+        .press("Enter");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await expect(
+        progress.getByRole("button", { name: "Review & Submit" })
+    ).toHaveCount(0);
+
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+    await checkStep(4, "Attending HackIllinois");
+    await checkPlaque(mobile ? "BACK" : "APPLICATION", back);
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    await checkStep(5, "Review & Submit");
+    await checkPlaque(mobile ? "BACK" : "ATTENDING", back);
+    await checkPlaque("SUBMIT FORM", "none");
+});
 
 test("application questions follow the final spec order and limits", async ({
     page
@@ -426,6 +574,35 @@ test("a ranked draft shows both areas with its preference", async ({
     ).toBeChecked();
 });
 
+test("unchecking an area saves it to the draft as 0", async ({
+    page
+}, testInfo) => {
+    const { draftSaves } = await mockApi(
+        page,
+        {
+            ...draft,
+            interestSoftware: "1",
+            interestHardware: "2",
+            application3: words(50)
+        },
+        testInfo
+    );
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await page
+        .locator("[name=interestAreas]")
+        .getByRole("checkbox", { name: "Hardware", exact: true })
+        .uncheck();
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+    // Adonix only updates the fields it is sent, so the cleared area must be
+    // sent as "0" (it rejects "") or the stored "2" would come back on reload.
+    await expect
+        .poll(() => draftSaves.at(-1))
+        .toMatchObject({ interestSoftware: "1", interestHardware: "0" });
+});
+
 test("race options match the final spec", async ({ page }, testInfo) => {
     await mockApi(page, personal, testInfo);
     await page.goto("/register/general");
@@ -484,7 +661,7 @@ test("a draft with a retired race option asks again", async ({
 test("one area suffices to submit with optional answers blank", async ({
     page
 }, testInfo) => {
-    const submitted = await mockApi(
+    const { submitted, newsletterSubs } = await mockApi(
         page,
         { ...draft, interestHardware: "0", application3: words(50) },
         testInfo
@@ -532,7 +709,7 @@ test("one area suffices to submit with optional answers blank", async ({
     ).toBeVisible();
     await expect(
         page.getByText(
-            /^Check that your responses.*Registration closes on January 15, 2027 at 11:59 p\.m\. CT\.$/
+            /^Review your responses before submitting, as changes cannot be made afterward\. The priority deadline is January 15, 2027, and the general deadline is January 29, 2027, both at 11:59 p\.m\. CT\.$/
         )
     ).toBeVisible();
     await page
@@ -568,6 +745,7 @@ test("one area suffices to submit with optional answers blank", async ({
         );
     }
 
+    await expect(page.getByText("Newsletter Opt-In")).toHaveCount(0);
     await expect(
         page.getByText(/in order to be considered for HackOutlaws Pro Level/)
     ).toBeVisible();
@@ -586,11 +764,23 @@ test("one area suffices to submit with optional answers blank", async ({
         .last()
         .click();
     await expect.poll(() => submitted.length).toBe(1);
+    await expect.poll(() => newsletterSubs.length).toBe(2);
+    expect(newsletterSubs).toEqual([
+        {
+            listName: "hackillinois2027_interest",
+            emailAddress: signInEmail
+        },
+        {
+            listName: "2027_applicants",
+            emailAddress: signInEmail
+        }
+    ]);
     await expect(page).toHaveURL(/#confirmation$/);
     await expect(
         page.getByRole("link", { name: "Go to Pro Level Challenge" })
     ).toBeVisible();
     expect(submitted[0]).toMatchObject({
+        email: signInEmail,
         race: ["Hispanic or Latinx", "White"],
         vcInvolvement: [],
         hardwareInterest: "Not collected in registration",
@@ -630,4 +820,238 @@ test("one area suffices to submit with optional answers blank", async ({
     ]) {
         expect(submitted[0], key).toHaveProperty(key);
     }
+    await expect(page).toHaveURL(/#confirmation$/);
+    await expect(
+        page
+            .getByRole("navigation", { name: "Registration progress" })
+            .getByRole("button")
+    ).toHaveCount(0);
+});
+
+test("an uploaded resume is still there after the tab is reopened", async ({
+    page
+}, testInfo) => {
+    await mockApi(page, { ...draft, userId: "test-user" }, testInfo);
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+
+    // Closing the tab and reopening it loads the draft from scratch.
+    await page.goto("about:blank");
+    await page.goto("/register/general");
+    await expect(page.getByText("resume.pdf")).toBeVisible();
+    await page.locator("textarea[name=application3]").fill(words(20));
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+
+    // Another applicant on the same browser still has to upload their own.
+    await page.goto("about:blank");
+    await page.route(/\/registration\/draft$/, route =>
+        route.fulfill({
+            headers: {
+                "Access-Control-Allow-Origin":
+                    route.request().headers().origin || "*",
+                "Access-Control-Allow-Credentials": "true"
+            },
+            json:
+                route.request().method() === "GET"
+                    ? {
+                          ...draft,
+                          userId: "other-user",
+                          email: personal.email
+                      }
+                    : {}
+        })
+    );
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await expect(page.getByText("resume.pdf")).toHaveCount(0);
+});
+
+test("a newsletter failure is logged and does not block submit", async ({
+    page
+}, testInfo) => {
+    const { submitted, newsletterSubs } = await mockApi(
+        page,
+        { ...draft, application3: words(50) },
+        testInfo,
+        500
+    );
+    const errors: string[] = [];
+    const dialogs: string[] = [];
+    page.on("dialog", dialog => {
+        dialogs.push(dialog.message());
+        void dialog.dismiss();
+    });
+    page.on("console", msg => {
+        if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+
+    await expect.poll(() => submitted.length).toBe(1);
+    // Both lists are tried even when the first one fails.
+    await expect.poll(() => newsletterSubs.length).toBe(2);
+    expect(newsletterSubs.map(s => s.listName)).toEqual([
+        "hackillinois2027_interest",
+        "2027_applicants"
+    ]);
+    await expect(page.getByText(/newsletter/i)).toHaveCount(0);
+    expect(dialogs).toEqual([]);
+    await expect
+        .poll(() => errors.some(e => e.includes("[newsletter]")))
+        .toBe(true);
+    expect(errors.some(e => e.includes(signInEmail))).toBe(false);
+});
+
+for (const scenario of [
+    {
+        name: "saved response lost",
+        outcome: "saved-response-lost",
+        email: signInEmail
+    },
+    { name: "successful response", outcome: "success", email: signInEmail },
+    { name: "submission rejected", outcome: "rejected", email: signInEmail },
+    {
+        name: "already submitted",
+        outcome: "already-submitted",
+        email: signInEmail
+    },
+    {
+        name: "different account response",
+        outcome: "different-account",
+        email: signInEmail
+    },
+    { name: "account email missing", outcome: "success", email: "" }
+] as const) {
+    test(`registration email follows the saved account address: ${scenario.name}`, async ({
+        page
+    }, testInfo) => {
+        const savedEmail = "verified-session@example.com";
+        const { submitted, newsletterSubs, draftSaves, submissionReads } =
+            await mockApi(
+                page,
+                { ...draft, email: undefined, application3: words(50) },
+                testInfo,
+                200,
+                scenario.outcome,
+                scenario.email,
+                savedEmail
+            );
+        await page.goto("/register/general");
+        await expect(page).toHaveURL(/#application-questions$/);
+        await uploadResume(page);
+        await next(page, testInfo, "ATTENDING");
+        await page.getByText("I understand", { exact: true }).click();
+        await next(page, testInfo, "REVIEW");
+        await expect(page).toHaveURL(/#review-and-submit$/);
+        for (const field of [
+            "reviewedAcknowledge",
+            "codeOfConductAcknowledge",
+            "mlhDataSharingAcknowledge",
+            "legalAcknowledge"
+        ]) {
+            await page.locator(`#${field} input[type=checkbox]`).check();
+        }
+        await page
+            .getByRole("button", { name: /submit/i })
+            .last()
+            .click();
+        expect(draftSaves.length).toBeGreaterThan(0);
+        expect(draftSaves.every(body => !("email" in body))).toBe(true);
+
+        if (!scenario.email) {
+            await expect(
+                page.getByText(/sign-in account needs a valid email/)
+            ).toBeVisible();
+            expect(submitted).toEqual([]);
+            expect(newsletterSubs).toEqual([]);
+            expect(submissionReads).toHaveLength(1);
+        } else if (
+            scenario.outcome === "rejected" ||
+            scenario.outcome === "different-account"
+        ) {
+            await expect(
+                page.getByText("Could not submit your application")
+            ).toBeVisible();
+            await expect(page).toHaveURL(/#review-and-submit$/);
+            expect(submitted).toHaveLength(1);
+            expect(newsletterSubs).toEqual([]);
+        } else if (scenario.outcome === "already-submitted") {
+            await expect(page).toHaveURL(/#confirmation$/);
+            expect(submitted).toHaveLength(1);
+            expect(newsletterSubs).toEqual([]);
+        } else {
+            await expect(page).toHaveURL(/#confirmation$/);
+            expect(submitted).toHaveLength(1);
+            expect(submitted[0].email).toBe(signInEmail);
+            await expect.poll(() => newsletterSubs.length).toBe(2);
+            expect(newsletterSubs).toEqual([
+                {
+                    listName: "hackillinois2027_interest",
+                    emailAddress: savedEmail
+                },
+                { listName: "2027_applicants", emailAddress: savedEmail }
+            ]);
+            await page.reload();
+            await expect(
+                page.getByText("Status updates will be sent to your email.")
+            ).toBeVisible();
+            expect(newsletterSubs).toHaveLength(2);
+        }
+    });
+}
+
+test("a pending autosave does not fire after submit", async ({
+    page
+}, testInfo) => {
+    const { submitted, lateDraftSaves } = await mockApi(
+        page,
+        { ...draft, application3: words(50) },
+        testInfo
+    );
+    await page.clock.install();
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    // Ticking these starts the ten-second autosave timer.
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+    await expect.poll(() => submitted.length).toBe(1);
+    await expect(page).toHaveURL(/#confirmation$/);
+
+    await page.clock.runFor(11_000);
+    await expect(page.getByText(/already submitted/i)).toHaveCount(0);
+    expect(lateDraftSaves).toEqual([]);
 });

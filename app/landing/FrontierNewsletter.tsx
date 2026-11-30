@@ -5,7 +5,14 @@ import { track } from "@/util/analytics";
 import { subscribe } from "@/util/api";
 import styles from "../page.module.scss";
 
-export default function FrontierNewsletter() {
+export default function FrontierNewsletter({
+    className = styles.newsletter,
+    fieldClassName = styles.newsletterField
+}: {
+    className?: string;
+    /** The box around the email input and button. */
+    fieldClassName?: string;
+}) {
     const [sending, setSending] = useState(false);
     const [status, setStatus] = useState("");
     async function submit(event: FormEvent<HTMLFormElement>) {
@@ -16,7 +23,7 @@ export default function FrontierNewsletter() {
         setSending(true);
         setStatus("");
         try {
-            await subscribe("hackillinois2026_interest", email);
+            await subscribe("hackillinois2027_interest", email);
             track("newsletter_submitted", {
                 location: "landing",
                 outcome: "success"
@@ -34,20 +41,23 @@ export default function FrontierNewsletter() {
         }
     }
     return (
-        <form className={styles.newsletter} onSubmit={submit}>
+        <form className={className} onSubmit={submit}>
             <label htmlFor="frontier-email">
                 Sign up for the newsletter to get updates!
             </label>
-            <input
-                id="frontier-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-            />
-            <button disabled={sending}>
-                {sending ? "SUBSCRIBING…" : "SUBSCRIBE"}
-            </button>
+            <div className={fieldClassName}>
+                <input
+                    id="frontier-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Email"
+                    required
+                />
+                <button disabled={sending}>
+                    {sending ? "SUBSCRIBING…" : "SUBSCRIBE"}
+                </button>
+            </div>
             <p role="status">{status}</p>
         </form>
     );

@@ -49,7 +49,7 @@ export function useRegistrationSteps(
     const handleNext = useCallback(
         async (
             values: RegistrationApplicationDraftBody,
-            setTouched: (t: any) => void
+            setTouched: (t: any) => Promise<unknown> | void
         ) => {
             const currentSchema = validationSchemas[currentStep];
 
@@ -77,7 +77,7 @@ export function useRegistrationSteps(
     const handleGoToStep = async (
         values: RegistrationApplicationDraftBody,
         step: number,
-        setTouched: (t: any) => void
+        setTouched: (t: any) => Promise<unknown> | void
     ) => {
         if (currentStep === page_slugs.length - 1) {
             // Already at the confirmation page; can't navigate anymore.
@@ -112,7 +112,7 @@ export function useRegistrationSteps(
                     error.inner.forEach(err => {
                         if (err.path) touchedFields[err.path] = true;
                     });
-                    setTouched(touchedFields);
+                    await setTouched(touchedFields);
                 }
                 throw error;
             }

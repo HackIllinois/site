@@ -24,6 +24,7 @@ import {
     trackClick
 } from "@/util/analytics";
 import Loading from "@/components/Loading/Loading";
+import { handleError } from "@/util/helpers";
 import ErrorSnackbar from "@/components/ErrorSnackbar/ErrorSnackbar";
 import { AvatarCarousel, type AvatarItem } from "./AvatarCarousel";
 import { QRCodeSVG } from "qrcode.react";
@@ -121,7 +122,7 @@ export default function Profile() {
     useEffect(() => {
         const loadUserInfo = async () => {
             try {
-                const userInfo = await getUserInfo();
+                const userInfo = await getUserInfo().catch(handleError);
                 identifyUser(userInfo.userId);
 
                 // if (

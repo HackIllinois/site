@@ -60,7 +60,7 @@ The import alias `@/*` maps to the repo root, for example `@/components/Navbar/N
 - The value is inlined at build time, so restart the dev server or rebuild after changing it. If it is unset, `util/api-config.ts` throws on import.
 - Make API calls through `util/api.ts`. Add a function there for a new endpoint instead of calling `fetch` from a component, and put request and response types in `util/types.ts`.
 - `requestv2` throws the error body on a non-OK response and redirects to GitHub login when the token is missing or invalid.
-- Newsletter list names passed to `subscribe()` are free-form strings. Adonix creates a list for any name it has not seen, so a typo silently creates a new list. The current list names (`hackillinois2026_interest`, `2026_applicants` in `GeneralRegistration.tsx` and `NewsletterSubscription.tsx`) are from last season, but do not rename them until asked.
+- Newsletter list names passed to `subscribe()` are free-form strings. Adonix creates a list for any name it has not seen, so a typo silently creates a new list. The current lists are `hackillinois2027_interest` and `2027_applicants` (`GeneralRegistration.tsx`, `NewsletterSubscription.tsx`, `FrontierNewsletter.tsx`). Change the year each season.
 
 ## Analytics (PostHog)
 
@@ -73,6 +73,7 @@ The site sends product analytics to PostHog: what visitors view, click and compl
 - Every event is in the `AnalyticsEvents` type in `util/analytics.ts`. To add one, add it to that type, then call `track("event_name", { ... })`. Do not call `posthog.capture` directly.
 - To record clicks on a link or button, spread `{...trackClick("id")}` on it and add the id to `CtaId`. No handler is needed.
 - To record that a visitor scrolled to a section, spread `{...trackSection("id")}` on it and add the id to `SectionId`.
+- The landing page has two layouts: desktop (`app/landing/FrontierExperience.tsx`) and phone (`app/landing/MobileLanding.tsx`, `MobileSaloon.tsx`). Give the same section and click ids to both. PostHog adds the device type to each event, so the ids do not need a suffix.
 - Page views and page leaves are automatic, but only when the URL path changes. A step that changes only state, the hash or the query string needs its own event.
 - Never send what a person typed or chose: no names, emails, essays, field values or file names. Field names and counts are fine. The user id is the only identifier (`identifyUser`).
 - PostHog also records clicks by itself (autocapture: the clicked element, its text and attributes) and click positions (heatmaps). Autocapture is on for the public pages and off for the pages in `SIGNED_IN_PAGES` in `util/analytics.ts`, because there the text of a clicked option is an answer. Add each new page that has a form or shows personal data to that list. These settings are in the `posthog.init` call; do not leave them to the PostHog project settings.

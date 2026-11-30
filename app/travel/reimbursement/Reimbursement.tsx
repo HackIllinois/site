@@ -1,10 +1,33 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ComposableMap, Geographies, Geography } from "react-simple-maps";
+import dynamic from "next/dynamic";
 import { track, trackSection } from "@/util/analytics";
-import { STATE_REIMBURSEMENT, REIMBURSEMENT_TIERS } from "../constants";
+import {
+    MAP_HEIGHT,
+    MAP_WIDTH,
+    STATE_REIMBURSEMENT,
+    REIMBURSEMENT_TIERS
+} from "../constants";
 import styles from "./Reimbursement.module.scss";
+
+/** An empty map of the same size, shown until the real one has loaded. */
+function MapPlaceholder() {
+    return (
+        <svg
+            viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+            className={styles.map}
+            aria-label="United States reimbursement map"
+        />
+    );
+}
+
+// The map's code (react-simple-maps + d3) and its data stay out of the first
+// load; they are fetched once the page has loaded (see the effect below).
+const StatesMap = dynamic(() => import("./StatesMap"), {
+    ssr: false,
+    loading: () => <MapPlaceholder />
+});
 
 const internationalRates = [
     ["Waterloo (Canada)", 350],
@@ -16,8 +39,6 @@ const internationalRates = [
 ] as const;
 const tiers = REIMBURSEMENT_TIERS;
 
-const mapWidth = 800;
-const mapHeight = 520;
 // Both the map and legend use the existing cap amounts, from light to dark olive.
 function colorFor(amount: number) {
     const lowest = tiers[0];
@@ -46,6 +67,7 @@ export default function Reimbursement() {
     const area = useRef<HTMLDivElement>(null);
     const ticket = useRef<HTMLButtonElement>(null);
     const popup = useRef<HTMLElement>(null);
+    const [showMap, setShowMap] = useState(false);
     const activeState = hoveredState ?? pinnedState;
     const activeAmount = activeState
         ? STATE_REIMBURSEMENT[activeState]
@@ -103,6 +125,46 @@ export default function Reimbursement() {
             y: box.top + box.height / 2 - sectionRect.top
         });
     };
+
+    // Load the map right after the page has finished loading, while the
+    // browser is idle, so it is ready before the visitor scrolls to it and
+    // never loads mid-scroll. If they reach it sooner, load it right away.
+    useEffect(() => {
+        let idleId: number | undefined;
+        let timerId: number | undefined;
+        let observer: IntersectionObserver | undefined;
+        const show = () => {
+            setShowMap(true);
+            observer?.disconnect();
+        };
+        const whenIdle = () => {
+            // Safari has no requestIdleCallback.
+            if (typeof window.requestIdleCallback === "function") {
+                idleId = window.requestIdleCallback(show, { timeout: 2000 });
+            } else {
+                timerId = window.setTimeout(show, 200);
+            }
+        };
+        if (document.readyState === "complete") whenIdle();
+        else window.addEventListener("load", whenIdle, { once: true });
+
+        const canvas = mapCanvasRef.current;
+        if (canvas && typeof IntersectionObserver !== "undefined") {
+            observer = new IntersectionObserver(
+                entries => {
+                    if (entries.some(entry => entry.isIntersecting)) show();
+                },
+                { rootMargin: "100% 0px" }
+            );
+            observer.observe(canvas);
+        }
+        return () => {
+            window.removeEventListener("load", whenIdle);
+            if (idleId !== undefined) window.cancelIdleCallback(idleId);
+            if (timerId !== undefined) window.clearTimeout(timerId);
+            observer?.disconnect();
+        };
+    }, []);
 
     // Keep the state tooltip inside the reimbursement section and below the fixed navbar.
     useLayoutEffect(() => {
@@ -210,108 +272,20 @@ export default function Reimbursement() {
                     className={styles.mapCanvas}
                     onMouseLeave={() => setHoveredState(null)}
                 >
-                    <ComposableMap
-                        projection="geoAlbersUsa"
-                        width={mapWidth}
-                        height={mapHeight}
-                        projectionConfig={{ scale: 1000 }}
-                        className={styles.map}
-                        aria-label="United States reimbursement map"
-                    >
-                        <Geographies geography="/us-atlas.json">
-                            {({ geographies }) =>
-                                geographies
-                                    .filter(
-                                        geo =>
-                                            geo.properties.name in
-                                            STATE_REIMBURSEMENT
-                                    )
-                                    .map(geo => {
-                                        const name = geo.properties.name;
-                                        const amount =
-                                            STATE_REIMBURSEMENT[name];
-                                        const isActive = activeState === name;
-                                        const isDimmed = Boolean(
-                                            activeState && !isActive
-                                        );
-                                        return (
-                                            <Geography
-                                                key={geo.rsmKey}
-                                                geography={geo}
-                                                tabIndex={0}
-                                                role="img"
-                                                aria-label={`${name}: $${amount} reimbursement cap`}
-                                                fill={colorFor(amount)}
-                                                className={
-                                                    isActive
-                                                        ? `${styles.state} ${styles.stateActive}`
-                                                        : isDimmed
-                                                          ? `${styles.state} ${styles.stateDimmed}`
-                                                          : styles.state
-                                                }
-                                                onMouseEnter={event => {
-                                                    setHoveredState(name);
-                                                    setAnchorFromClientPoint(
-                                                        event.clientX,
-                                                        event.clientY
-                                                    );
-                                                }}
-                                                onMouseMove={event => {
-                                                    if (
-                                                        pinnedState &&
-                                                        (event.movementX !==
-                                                            0 ||
-                                                            event.movementY !==
-                                                                0)
-                                                    ) {
-                                                        setPinnedState(null);
-                                                    }
-                                                    if (hoveredState !== name) {
-                                                        setHoveredState(name);
-                                                    }
-                                                    setAnchorFromClientPoint(
-                                                        event.clientX,
-                                                        event.clientY
-                                                    );
-                                                }}
-                                                onMouseLeave={() => {
-                                                    setHoveredState(prev =>
-                                                        prev === name
-                                                            ? null
-                                                            : prev
-                                                    );
-                                                }}
-                                                onFocus={event => {
-                                                    setHoveredState(name);
-                                                    setAnchorFromElement(
-                                                        event.currentTarget
-                                                    );
-                                                }}
-                                                onBlur={() => {
-                                                    setHoveredState(prev =>
-                                                        prev === name
-                                                            ? null
-                                                            : prev
-                                                    );
-                                                }}
-                                                onClick={event => {
-                                                    event.stopPropagation();
-                                                    setHoveredState(null);
-                                                    setPinnedState(prev =>
-                                                        prev === name
-                                                            ? null
-                                                            : name
-                                                    );
-                                                    setAnchorFromElement(
-                                                        event.currentTarget
-                                                    );
-                                                }}
-                                            />
-                                        );
-                                    })
-                            }
-                        </Geographies>
-                    </ComposableMap>
+                    {showMap ? (
+                        <StatesMap
+                            activeState={activeState}
+                            hoveredState={hoveredState}
+                            pinnedState={pinnedState}
+                            setHoveredState={setHoveredState}
+                            setPinnedState={setPinnedState}
+                            colorFor={colorFor}
+                            anchorAtPoint={setAnchorFromClientPoint}
+                            anchorAtElement={setAnchorFromElement}
+                        />
+                    ) : (
+                        <MapPlaceholder />
+                    )}
                 </div>
             </div>
             {activeState && activeAmount !== undefined && popupAnchor && (

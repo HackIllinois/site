@@ -31,13 +31,16 @@ export const NewsletterSubscription = () => {
         }
 
         try {
-            await subscribe("hackillinois2026_interest", trimmed);
-        } catch (error) {
+            await subscribe("hackillinois2027_interest", trimmed);
+        } catch {
             track("newsletter_submitted", {
                 location: "rsvp_declined",
                 outcome: "error"
             });
-            throw error;
+            setSnackbarSeverity("error");
+            setSnackbarMessage("We couldn't subscribe you. Please try again.");
+            setSnackbarOpen(true);
+            return;
         }
         track("newsletter_submitted", {
             location: "rsvp_declined",

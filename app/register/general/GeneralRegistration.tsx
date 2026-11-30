@@ -1,4 +1,5 @@
 "use client";
+import { recallResume } from "@/util/registration/resumeMemory";
 import NavigationButton from "@/components/Form/NavigationButton/NavigationButton";
 import {
     draftValidationSchemas,
@@ -36,16 +37,37 @@ import {
     track
 } from "@/util/analytics";
 import {
+    getUserInfo,
     loadSubmission,
     loadDraft,
     saveDraft,
     submitDraft,
     subscribe
 } from "@/util/api";
+import { isValidEmail } from "@/util/helpers";
 import RegistrationStepper from "./components/RegistrationStepper";
 import { page_slugs, steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
+import { scrollToLastInvalidField } from "./scrollToLastInvalidField";
+
+const enrollInApplicantNewsletters = (email?: string) => {
+    if (!email) return;
+
+    const lists = ["hackillinois2027_interest", "2027_applicants"];
+    void Promise.allSettled(lists.map(list => subscribe(list, email))).then(
+        results => {
+            results.forEach((result, i) => {
+                if (result.status === "rejected") {
+                    console.error(
+                        `[newsletter] Failed to add applicant to ${lists[i]}:`,
+                        result.reason
+                    );
+                }
+            });
+        }
+    );
+};
 
 type StepVia = AnalyticsEvents["registration_step_viewed"]["via"];
 
@@ -56,6 +78,7 @@ export const GeneralRegistration = () => {
     const [errorMessage, setErrorMessage] = useState("");
     const [isSaving, setIsSaving] = useState(false);
     const saveTimeoutRef = useRef<NodeJS.Timeout>(null); // stores ten-second-delay autosave
+    const submittingRef = useRef(false);
     const [isLoadingComponent, setIsLoadingComponent] = useState(true);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const registrationAuth = useRegistrationAuth({});
@@ -207,7 +230,11 @@ export const GeneralRegistration = () => {
         try {
             const draft = await loadDraft();
 
-            const values = hydrateDraftFormValues(draft);
+            const hydrated = hydrateDraftFormValues(draft);
+            const savedResume = recallResume(draft.userId);
+            const values = savedResume
+                ? { ...hydrated, hasResume: true, resumeFileName: savedResume }
+                : hydrated;
             formik.setValues(values);
 
             let furthestValidPage = 0;
@@ -246,8 +273,8 @@ export const GeneralRegistration = () => {
     }, [formik, skipToStep, registrationAuth.authenticated]);
 
     const handleSave = useCallback(async () => {
-        // Already submitted
-        if (isSubmitted) return;
+        // trying to save a new draft once the thing is submitted shows an error toasty
+        if (submittingRef.current || isSubmitted) return;
         if (currentStep === steps.length - 1) return;
         if (!loadedDraft || isSaving) return;
         // Ensure that the data is correctly formatted before autosaving.
@@ -291,6 +318,17 @@ export const GeneralRegistration = () => {
         registrationAuth.authenticated
     ]);
 
+    // Bumped after a failed step change. The scroll runs in an effect so it
+    // sees the error states that setTouched rendered.
+    const [invalidFieldScrollRequest, setInvalidFieldScrollRequest] =
+        useState(0);
+    const requestScrollToLastInvalidField = () =>
+        setInvalidFieldScrollRequest(n => n + 1);
+
+    useEffect(() => {
+        if (invalidFieldScrollRequest > 0) scrollToLastInvalidField();
+    }, [invalidFieldScrollRequest]);
+
     const handleNextOrSubmit = async () => {
         const isSubmitStep = currentStep === steps.length - 2;
         stepAttemptsRef.current += 1;
@@ -311,23 +349,8 @@ export const GeneralRegistration = () => {
                 error.inner.forEach(err => {
                     if (err.path) touchedFields[err.path] = true;
                 });
-                formik.setTouched(touchedFields);
-
-                // Scroll to the first error field
-                const firstErrorPath = error.inner[0]?.path || error.path;
-                if (firstErrorPath) {
-                    const el = document.querySelector(
-                        `[name="${firstErrorPath}"], [id="${firstErrorPath}"]`
-                    ) as HTMLElement | null;
-
-                    if (el) {
-                        el.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-                        (el as any).focus?.();
-                    }
-                }
+                await formik.setTouched(touchedFields);
+                requestScrollToLastInvalidField();
             }
             return;
         }
@@ -353,55 +376,53 @@ export const GeneralRegistration = () => {
                 }
             }
 
-            // Final step before submission
+            submittingRef.current = true;
+            // clear pending save timer
+            if (saveTimeoutRef.current != null) {
+                clearTimeout(saveTimeoutRef.current);
+                saveTimeoutRef.current = null;
+            }
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
-            if (formik.values.optInHackNewsletter) {
-                try {
-                    if (!formik.values.email) {
-                        return; // This should not happen; email is a required field.
-                    }
-                    await subscribe(
-                        "hackillinois2026_interest",
-                        formik.values.email
-                    );
-                    await subscribe("2026_applicants", formik.values.email);
-                } catch (error: any) {
-                    console.error("Failed to save draft:", error);
-                    setErrorMessage(
-                        error?.message ||
-                            "Failed to subscribe to HackIllinois newsletters. Please try again."
-                    );
-                    setShowErrorAlert(true);
-                    setIsLoadingComponent(false);
-                    return;
-                }
-            }
+            let submittingUserId: string | undefined;
             try {
                 const body = valuesToDraftContent(formik.values);
                 // Optional here, but adonix requires the key on submit.
                 body.vcInvolvement ??= [];
-                // Adonix stores both ranks on submit. Zero is the unselected area.
-                body.interestSoftware ||= "0";
-                body.interestHardware ||= "0";
                 // ponytail: Adonix still requires a nonempty string on submit.
                 // Drop this fallback when the submitted schema makes it optional.
                 body.hardwareInterest ||= "Not collected in registration";
-                await submitDraft(body);
+                // ponytail: Older Adonix releases still require email in the submit body.
+                // Drop the profile lookup when those releases are out of service.
+                const { email, userId } = await getUserInfo();
+                if (!email || !isValidEmail(email)) {
+                    throw new Error(
+                        "Your sign-in account needs a valid email address to submit your application."
+                    );
+                }
+                submittingUserId = userId;
+                const submission = await submitDraft({ ...body, email });
+                enrollInApplicantNewsletters(submission.email);
                 setIsSubmitted(true);
                 trackSubmitted();
             } catch (error: any) {
-                // The API can persist the application before email delivery fails.
-                const submission = await loadSubmission().catch(() => null);
-                if (submission) {
+                // A failed response can arrive after the application has been saved.
+                const submission = submittingUserId
+                    ? await loadSubmission().catch(() => null)
+                    : null;
+                if (submission && submission.userId === submittingUserId) {
                     formik.setValues(hydrateDraftFormValues(submission));
+                    if (error?.error !== "AlreadySubmitted") {
+                        enrollInApplicantNewsletters(submission.email);
+                    }
                     setIsSubmitted(true);
                     trackSubmitted();
                     stepViaRef.current = "next";
                     skipToStep(steps.length - 1);
                     return;
                 }
+                submittingRef.current = false;
                 console.error("Failed to submit draft:", error);
                 setErrorMessage(
                     error?.message ||
@@ -422,7 +443,6 @@ export const GeneralRegistration = () => {
         trackStepCompleted();
         track("registration_submitted", {
             pro: Boolean(formik.values.pro),
-            newsletter_opt_in: Boolean(formik.values.optInHackNewsletter),
             resumed: resumedRef.current
         });
     };
@@ -528,6 +548,7 @@ export const GeneralRegistration = () => {
     }, [showClickOffAlert, registrationAuth.authenticated]);
 
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+    const isConfirmation = currentStep === steps.length - 1;
 
     const handleGoToStepViaStepper = async (step: number) => {
         stepViaRef.current = "stepper";
@@ -555,6 +576,7 @@ export const GeneralRegistration = () => {
             setErrorMessage(
                 "Please complete and correct all required fields before proceeding."
             );
+            requestScrollToLastInvalidField();
         }
     };
 
@@ -614,7 +636,8 @@ export const GeneralRegistration = () => {
             <Box
                 sx={{
                     position: "relative",
-                    minHeight: "100dvh",
+                    // Keep the footer position steady as Safari’s toolbar changes.
+                    minHeight: isConfirmation ? "100lvh" : "100dvh",
                     width: "100%",
                     pb: "50px"
                 }}
@@ -624,6 +647,7 @@ export const GeneralRegistration = () => {
                 <RegistrationBackground
                     background={steps[currentStep]}
                     shadeOpacity={0.45}
+                    stableViewport={isConfirmation}
                     next={steps[currentStep + 1] ?? null}
                 />
                 <Paper

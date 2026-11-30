@@ -15,6 +15,7 @@ import BackgroundSlices, {
     desertSlices,
     saloonSlices
 } from "./BackgroundSlices";
+import HangingLight from "./HangingLight";
 import SequenceImage from "./SequenceImage";
 import usePausedOffscreen from "./usePausedOffscreen";
 
@@ -69,17 +70,22 @@ export type SaloonMetrics = {
 // Pin timeline (fraction of the pinned scroll).
 const DOORS_START = 0.08;
 const DOORS_END = 0.3;
-const DOLLY_END = 0.32;
-const ZOOM_END = 0.86;
 const FADE_START = 0.72;
 const FADE_END = 0.84;
-const DOLLY_ZOOM = 1.7;
-// By here the building fills the screen, so the scenery behind it is hidden.
-const BACKDROP_HIDDEN = 0.6;
+const ZOOM_LEAD = 0.2; // Fraction of a viewport before the scene pins.
+const ZOOM_EASE = 0.15; // Fraction of the zoom used to ease at each end.
+const SCROLL_EASE = 0.06;
 
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (t: number) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// Distance with a linear speed ramp at each end and constant speed between.
+function zoomProgress(t: number) {
+    if (t > 1 - ZOOM_EASE) {
+        return 1 - (1 - t) ** 2 / (2 * ZOOM_EASE * (1 - ZOOM_EASE));
+    }
+    const distance =
+        t < ZOOM_EASE ? (t * t) / (2 * ZOOM_EASE) : t - ZOOM_EASE / 2;
+    return distance / (1 - ZOOM_EASE);
+}
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 type Camera = {
@@ -112,9 +118,14 @@ export const APPROACH_RISE = 5;
  * their end state together: the interior at scale 1, exactly where it sits in
  * the page below.
  */
-function camera(q: number, rise: number, m: SaloonMetrics | null): Camera {
+function camera(q: number, approach: number, m: SaloonMetrics | null): Camera {
     if (!m) return { ...identity, inS: 0.2 };
-    const { cq, vh, top, roomOffset } = m;
+    const { cq, vh, top, roomOffset, pin, viewport } = m;
+    const lead = viewport * ZOOM_LEAD;
+    const progress = clamp01(
+        (q * pin + (approach - 1) * viewport + lead) / (pin + lead)
+    );
+    const rise = (1 - approach) * APPROACH_RISE * cq;
     const doorX = DOOR_CENTER_X * cq;
     const doorY = DOOR_CENTER_Y * cq - top;
     // Big enough that the doorway clears the viewport on both axes.
@@ -129,31 +140,21 @@ function camera(q: number, rise: number, m: SaloonMetrics | null): Camera {
         (half - 4) * cq,
         Math.max(vh - (half - 4) * cq, ROOM_FOCUS_Y * cq + roomOffset)
     );
-    const midX = 50 * cq;
-    const midY = vh * 0.55;
-
-    let zoom: number;
-    let cx: number;
-    let cy: number;
-    if (q <= DOLLY_END) {
-        const t = ease(clamp01(q / DOLLY_END));
-        zoom = lerp(1, DOLLY_ZOOM, t);
-        cx = lerp(doorX, midX, t);
-        cy = lerp(doorY + rise * cq, midY, t);
-    } else {
-        const t = ease(clamp01((q - DOLLY_END) / (ZOOM_END - DOLLY_END)));
-        zoom = DOLLY_ZOOM * Math.pow(zoomEnd / DOLLY_ZOOM, t);
-        // Follow the zoom rather than time, so the doorway stays centred
-        // until it is large enough to fill the screen.
-        const u = (zoom - DOLLY_ZOOM) / (zoomEnd - DOLLY_ZOOM);
-        cx = lerp(midX, anchorX, u);
-        cy = lerp(midY, anchorY, u);
-    }
+    // Equal scroll increments give equal proportional zoom through the middle.
+    const zoom = Math.pow(zoomEnd, zoomProgress(progress));
     const inS = Math.pow(zoom / zoomEnd, depth);
+    const centering = (1 - 1 / zoom) / (1 - 1 / zoomEnd);
+    const cx = lerp(doorX, anchorX, centering);
+
+    // The lead approaches zero at one pixel per scroll pixel at release,
+    // matching the upward speed of the room in the normal page flow.
+    const exitLead = pin * SCROLL_EASE * (1 - Math.exp(-(1 - q) / SCROLL_EASE));
+    const roomGrowth = (inS - roomStart) / (1 - roomStart);
+    const cy = lerp(doorY + rise, anchorY + exitLead, roomGrowth);
     return {
         // The exterior's own approach rise is applied by the building itself.
         exX: cx - zoom * doorX,
-        exY: cy - rise * cq - zoom * doorY,
+        exY: cy - zoom * (doorY + rise),
         exS: zoom,
         inX: cx - inS * anchorX,
         inY: cy - inS * (anchorY - roomOffset),
@@ -191,8 +192,8 @@ export default function SaloonEntrance({
     const cam = () => {
         metricsVersion.get();
         const q = pin.get();
-        const rise = (1 - approach.get()) * APPROACH_RISE;
-        return reduceMotion ? identity : camera(q, rise, metrics.current);
+        const arrival = approach.get();
+        return reduceMotion ? identity : camera(q, arrival, metrics.current);
     };
     // Rolls only while it is near the screen.
     const tumbleweed = usePausedOffscreen<HTMLDivElement>();
@@ -233,8 +234,9 @@ export default function SaloonEntrance({
     const exteriorVisibility = useTransform(pin, q =>
         q >= FADE_END ? "hidden" : "visible"
     );
+    // At fade start the zoomed facade covers the scenery behind it.
     const backdropVisibility = useTransform(pin, q =>
-        q >= BACKDROP_HIDDEN ? "hidden" : "visible"
+        q >= FADE_START ? "hidden" : "visible"
     );
 
     const buildingShift = useTransform(
@@ -317,16 +319,13 @@ export default function SaloonEntrance({
                                 decodeEarly
                             />
                         </div>
-                        <div
-                            className={`${styles.hangingLight} ${styles.interiorLightOne}`}
+                        <HangingLight className={styles.interiorLightOne} />
+                        <HangingLight className={styles.interiorLightTwo} />
+                        <p
+                            className={`${styles.lastYear} ${styles.interiorLastYear}`}
                         >
-                            <SequenceImage name="hanging-light" />
-                        </div>
-                        <div
-                            className={`${styles.hangingLight} ${styles.interiorLightTwo}`}
-                        >
-                            <SequenceImage name="hanging-light" />
-                        </div>
+                            Last year we had...
+                        </p>
                         <motion.div
                             className={`${styles.bartender} ${styles.interiorBartender}`}
                             style={{ y: bartenderY }}
