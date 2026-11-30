@@ -99,9 +99,17 @@ test("age and background placeholders align with text fields", async ({
     }
 });
 
-test("registration art stays dark and the raised stepper clears the navbar", async ({
+test("registration keeps the shared navbar position and spacing below the horses", async ({
     page
 }, testInfo) => {
+    const isMobile = testInfo.project.name === "mobile";
+    const headerControl = isMobile
+        ? page.getByRole("button", { name: "Open menu" })
+        : page.getByRole("link", { name: "HackOutlaws", exact: true });
+    await page.goto("/challenge/description");
+    await page.evaluate(() => document.fonts.ready);
+    const sharedNavbar = (await headerControl.boundingBox())!;
+
     await mockApi(page, {}, testInfo);
     await page.goto("/register/general");
     const heading = page.getByRole("heading", { name: "Personal Details" });
@@ -117,21 +125,20 @@ test("registration art stays dark and the raised stepper clears the navbar", asy
     );
     await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
 
-    const isMobile = testInfo.project.name === "mobile";
-    const headerControl = isMobile
-        ? page.getByRole("button", { name: "Open menu" })
-        : page.getByRole("link", { name: "HackOutlaws", exact: true });
+    await page.evaluate(() => document.fonts.ready);
     const navbar = (await headerControl.boundingBox())!;
+    expect(navbar).toEqual(sharedNavbar);
     const firstHorse = (await page
         .getByRole("button", { name: "Personal Details (reached)" })
         .boundingBox())!;
-    const gap = firstHorse.y - (navbar.y + navbar.height);
-    expect(gap).toBeGreaterThan(isMobile ? 80 : 64);
+    const header = (await page.getByRole("banner").boundingBox())!;
+    expect(firstHorse.y).toBeGreaterThan(header.y + header.height);
     expect(firstHorse.y).toBeLessThan(isMobile ? 136 : 152);
     const stepper = (await page.locator(".MuiStepper-root").boundingBox())!;
     const title = (await heading.boundingBox())!;
-    expect(title.y - (stepper.y + stepper.height)).toBeGreaterThanOrEqual(
-        isMobile ? 40 : 56
+    expect(title.y - (stepper.y + stepper.height)).toBeCloseTo(
+        isMobile ? 40 : 56,
+        1
     );
     const lastHorse = (await page
         .locator('.MuiStepper-root [aria-label="Confirmation"] svg')
