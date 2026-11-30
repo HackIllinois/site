@@ -8,16 +8,17 @@ import { sequenceAssets } from "./sequenceAssets";
 
 const PX_PER_CQW = 14.4;
 
-// The middle desert's planes, back to front. `depth` is how far (cqw) each
-// one travels either side of where the art places it. `window` is the part
-// of the desert's scroll stretch (0 to 1) it travels in: each plane sets off
-// a little after the one behind it, so the scene comes apart back to front.
+// The middle desert's planes, back to front. Each one sinks against the sky
+// by `lag` cqw over the desert's scroll stretch (half above where the art
+// places it at the start, half below at the end), so on screen it moves
+// slower than the page. Farther planes lag more, as real depth does; the
+// rock wall and saloon in front scroll at page speed.
 const planes = [
-    { name: "desert-sun", depth: 5, window: [0, 0.6] },
-    { name: "desert-clouds", depth: 3, window: [0.1, 0.7] },
-    { name: "desert-rocks-far", depth: 4, window: [0.2, 0.8] },
-    { name: "desert-floor", depth: 9, window: [0.3, 0.9] },
-    { name: "desert-rocks-near", depth: 12, window: [0.4, 1] }
+    { name: "desert-sun", lag: 24 },
+    { name: "desert-clouds", lag: 19 },
+    { name: "desert-rocks-far", lag: 14 },
+    { name: "desert-floor", lag: 8 },
+    { name: "desert-rocks-near", lag: 3 }
 ] as const;
 
 type Plane = (typeof planes)[number];
@@ -34,11 +35,12 @@ function DesertPlane({
     still: boolean;
 }) {
     const asset = sequenceAssets[plane.name];
-    // Low (+depth) before its window, high (-depth) after it.
     const y = useTransform(
         time,
-        [...plane.window],
-        still ? ["0cqw", "0cqw"] : [`${plane.depth}cqw`, `${-plane.depth}cqw`]
+        [0, 1],
+        still
+            ? ["0cqw", "0cqw"]
+            : [`${-plane.lag / 2}cqw`, `${plane.lag / 2}cqw`]
     );
     return (
         <motion.div
@@ -61,9 +63,9 @@ function DesertPlane({
 
 /**
  * The desert above the saloon: the sky slices, with the middle desert's sun,
- * clouds, rocks and ground on planes that drift apart as the page scrolls.
- * `time` runs from 0 to 1 over the desert's scroll stretch; `still` (reduced
- * motion) keeps every plane where the art places it.
+ * clouds, rocks and ground on planes that fall behind the page as it scrolls,
+ * the farthest most. `time` runs from 0 to 1 over the desert's scroll stretch;
+ * `still` (reduced motion) keeps every plane where the art places it.
  */
 export default function DesertBackground({
     origin,

@@ -1,15 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Back to front.
+// Back to front. The rock wall in front of them ("mountains") is the nearest.
 const planes = [
     "desert-sun",
     "desert-clouds",
     "desert-rocks-far",
     "desert-floor",
-    "desert-rocks-near"
+    "desert-rocks-near",
+    "rocks-behind-building"
 ];
 // The copy of the desert the visitor sees: the one behind the saloon.
-const scene = '[class*="_exteriorDesert__"]';
+const scene = '[class*="_exteriorBackdrop__"]';
 
 /** Furthest scroll before the saloon entrance pins (and its camera zooms). */
 const beforePin = (page: Page) =>
@@ -50,7 +51,7 @@ async function planeOffsets(page: Page, scrollTop: number) {
     }
 }
 
-test("the middle desert scrolls as separate depth planes", async ({ page }) => {
+test("farther planes lag further behind the scroll", async ({ page }) => {
     await page.goto("/");
     for (const name of [...planes, "bg-desert-2"]) {
         await expect(
@@ -60,47 +61,58 @@ test("the middle desert scrolls as separate depth planes", async ({ page }) => {
 
     const before = await planeOffsets(page, 0);
     const after = await planeOffsets(page, await beforePin(page));
-    const moved = before.map((v, i) => after[i] - v);
+    // How far each plane sank against the sky (which scrolls with the page).
+    const lag = before.map((v, i) => after[i] - v);
 
-    // Nearer planes rise faster than the sky as the page scrolls down, by
-    // enough to read as depth: the near rock gains over an eighth of the
-    // screen width on the sky before the saloon pins.
-    for (const shift of moved) expect(shift).toBeLessThan(-5);
+    // Real depth: the farther back, the slower on screen. Each plane lags
+    // more than the one in front of it.
+    for (let i = 1; i < lag.length; i++) {
+        expect(
+            lag[i - 1],
+            `${planes[i - 1]} lags more than ${planes[i]}`
+        ).toBeGreaterThan(lag[i] + 2);
+    }
+    // By enough to read as depth: the sun falls behind the near rock by over
+    // an eighth of the screen width before the saloon pins.
     const cq = await page.evaluate(() => window.innerWidth / 100);
-    const [, , far, floor, near] = moved;
-    expect(-near / cq).toBeGreaterThan(12);
-    expect(Math.abs(far)).toBeLessThan(Math.abs(floor));
-    expect(Math.abs(floor)).toBeLessThan(Math.abs(near));
+    expect((lag[0] - lag[4]) / cq).toBeGreaterThan(12);
 });
 
-test("the planes set off one after another, back to front", async ({
-    page
-}) => {
+/** Each desert plane's own vertical move (its translateY), settled. Unlike
+ * the on-screen offsets, this ignores the camera scaling the backdrop. */
+async function ownMoves(page: Page, scrollTop: number) {
+    await planeOffsets(page, scrollTop);
+    return page.evaluate(
+        ({ scene, planes }) => {
+            const root = document.querySelector(scene)!;
+            return planes.map(
+                name =>
+                    new DOMMatrix(
+                        getComputedStyle(
+                            root.querySelector(`img[src$="/${name}.webp"]`)!
+                                .parentElement!
+                        ).transform
+                    ).m42
+            );
+        },
+        { scene, planes: planes.slice(0, 5) }
+    );
+}
+
+test("the planes move together, steadily with the scroll", async ({ page }) => {
     await page.goto("/");
     const end = await beforePin(page);
-    const rest = await planeOffsets(page, 0);
-    // The first scroll position (in thirtieths of the way to the pin, since
-    // phones reach it after only a few hundred px) at which each plane has
-    // left its starting place.
-    const start: (number | undefined)[] = planes.map(() => undefined);
-    for (
-        let k = 1, top = end / 30;
-        k <= 30 && start.includes(undefined);
-        k++, top = (end * k) / 30
-    ) {
-        const now = await planeOffsets(page, top);
-        now.forEach((v, i) => {
-            if (start[i] === undefined && Math.abs(v - rest[i]) > 2)
-                start[i] = top;
-        });
-    }
-    expect(start).not.toContain(undefined);
-    const at = start as number[];
-    for (let i = 1; i < at.length; i++) {
+    const rest = await ownMoves(page, 0);
+    const last = await ownMoves(page, end);
+    // The five desert planes are always the same share of the way through
+    // their travel: none starts or stops before the others.
+    for (const f of [0.5, 0.65, 0.8]) {
+        const now = await ownMoves(page, end * f);
+        const share = now.map((v, i) => (v - rest[i]) / (last[i] - rest[i]));
         expect(
-            at[i],
-            `${planes[i]} starts after ${planes[i - 1]}`
-        ).toBeGreaterThan(at[i - 1]);
+            Math.max(...share) - Math.min(...share),
+            `shares at ${f}: ${share.map(v => v.toFixed(2)).join(" ")}`
+        ).toBeLessThan(0.05);
     }
 });
 

@@ -140,7 +140,7 @@ export default function FrontierExperience() {
         reduceMotion ? [1, 1] : [1.03, 1]
     );
     // The middle desert's timeline: 0 where the mountains start to move, 1
-    // when the saloon entrance pins, so its staggered planes all finish
+    // when the saloon entrance pins, so its planes finish their travel
     // while the desert is still on screen. Phones reach the pin much earlier
     // in the legacy progress than desktops do.
     const desertTime = useTransform(() => {
