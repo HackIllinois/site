@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { track } from "@/util/analytics";
 import { subscribe } from "@/util/api";
 import styles from "../page.module.scss";
 
@@ -16,9 +17,17 @@ export default function FrontierNewsletter() {
         setStatus("");
         try {
             await subscribe("hackillinois2026_interest", email);
+            track("newsletter_submitted", {
+                location: "landing",
+                outcome: "success"
+            });
             form.reset();
             setStatus("You’re on the list!");
         } catch {
+            track("newsletter_submitted", {
+                location: "landing",
+                outcome: "error"
+            });
             setStatus("We couldn’t subscribe you. Please try again.");
         } finally {
             setSending(false);

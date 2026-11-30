@@ -9,6 +9,10 @@
 // - Never send what a person typed or chose: no names, emails, essays, field
 //   values or file names. Field *names* and counts are fine.
 //
+// One event is not in the list, because the browser cannot send it:
+// middleware.ts sends `login_redirected { path }` from the server when it
+// sends a signed-out visitor to Google before any page loads.
+//
 // Analytics must never slow or break a page:
 // - posthog-js is not in the page bundle. It loads as a separate file, after
 //   the browser is idle. Import only its types here, never its code.

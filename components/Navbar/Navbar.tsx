@@ -1,6 +1,7 @@
 "use client";
 
 import { prizesEnabled } from "@/app/prizes/availability";
+import { trackClick } from "@/util/analytics";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -94,6 +95,7 @@ export default function Navbar() {
                     aria-label="HackIllinois home"
                     prefetch={false}
                     onClick={() => setOpen(false)}
+                    {...trackClick("nav_home")}
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -112,6 +114,7 @@ export default function Navbar() {
                     aria-controls="frontier-nav"
                     aria-expanded={open}
                     onClick={() => setOpen(!open)}
+                    {...trackClick("nav_menu_toggle")}
                 >
                     <span />
                     <span />
@@ -163,6 +166,11 @@ export default function Navbar() {
                                         : "smooth"
                                 });
                             }}
+                            // Analytics id from the destination:
+                            // "/job-board" is nav_job_board, "/#faq" is nav_faq.
+                            {...trackClick(
+                                `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
+                            )}
                         >
                             {label}
                         </Link>

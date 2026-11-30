@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
+import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
 import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
@@ -245,7 +246,11 @@ export default function FrontierExperience() {
                 >
                     {/* The desert above the saloon, and the saloon onward
                         (shifted down by the pinned entrance). */}
-                    <div className={styles.backgroundTop} aria-hidden="true">
+                    <div
+                        className={styles.backgroundTop}
+                        aria-hidden="true"
+                        {...trackSection("landing_marquee")}
+                    >
                         <BackgroundSlices
                             slices={desertSlices}
                             origin={0}
@@ -269,6 +274,7 @@ export default function FrontierExperience() {
                             href="/register/general"
                             className={styles.registerHotspot}
                             aria-label="Register for HackIllinois 2027"
+                            {...trackClick("landing_register")}
                         />
                     </MarqueeSign>
 
@@ -321,6 +327,7 @@ export default function FrontierExperience() {
                     <motion.div
                         className={styles.bartender}
                         style={{ y: bartenderY }}
+                        {...trackSection("landing_saloon_interior")}
                     >
                         <SequenceImage
                             name="bartender"
@@ -329,7 +336,10 @@ export default function FrontierExperience() {
                         />
                     </motion.div>
 
-                    <h2 className={styles.hackersHeading}>
+                    <h2
+                        className={styles.hackersHeading}
+                        {...trackSection("landing_stories")}
+                    >
                         Hear from the Hackers
                     </h2>
                     <motion.div
@@ -377,6 +387,7 @@ export default function FrontierExperience() {
                         className={styles.sponsorsComingSoon}
                         aria-label="Sponsors"
                         tabIndex={-1}
+                        {...trackSection("landing_sponsors")}
                     >
                         <div className={styles.sponsorsCard}>
                             <p className={styles.sponsorsCardTitle}>
@@ -385,7 +396,12 @@ export default function FrontierExperience() {
                             <p className={styles.sponsorsCardCopy}>
                                 Our 2027 sponsors will be announced soon.
                                 Interested in sponsoring? Reach out at{" "}
-                                <a href="mailto:contact@hackillinois.org">
+                                <a
+                                    href="mailto:contact@hackillinois.org"
+                                    {...trackClick(
+                                        "landing_sponsor_contact_email"
+                                    )}
+                                >
                                     contact@hackillinois.org
                                 </a>
                                 .
@@ -413,6 +429,7 @@ export default function FrontierExperience() {
                             y: noteY,
                             opacity: noteOpacity
                         }}
+                        {...trackSection("landing_howdy_note")}
                     >
                         <SequenceImage
                             name="howdy-note"
@@ -467,15 +484,26 @@ export default function FrontierExperience() {
                     <nav
                         className={styles.socialLinks}
                         aria-label="HackIllinois social links"
+                        {...trackSection("landing_socials")}
                     >
                         {orderedSocials.map(({ name, url, image }) => (
-                            <a key={name} href={url} aria-label={name}>
+                            <a
+                                key={name}
+                                href={url}
+                                aria-label={name}
+                                {...trackClick(
+                                    `social_landing_${name.toLowerCase()}`
+                                )}
+                            >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={image} alt="" />
                             </a>
                         ))}
                     </nav>
-                    <div id="newsletter">
+                    <div
+                        id="newsletter"
+                        {...trackSection("landing_newsletter")}
+                    >
                         <FrontierNewsletter />
                     </div>
                 </section>

@@ -11,6 +11,7 @@ import {
 import { FormikProps } from "formik";
 import { montserrat, tsukimi } from "@/theme/fonts";
 import { useEffect, useState } from "react";
+import { trackClick } from "@/util/analytics";
 import { loadChallengeStatus } from "@/util/api";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
@@ -31,10 +32,13 @@ const SOCIAL_LINKS = {
 const SocialIconButton = ({
     href,
     label,
+    network,
     children
 }: {
     href: string;
     label: string;
+    /** Short name for analytics, for example "instagram". */
+    network: string;
     children: React.ReactNode;
 }) => (
     <IconButton
@@ -43,6 +47,7 @@ const SocialIconButton = ({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
+        {...trackClick(`social_confirmation_${network}`)}
         sx={{
             width: 48,
             height: 48,
@@ -193,6 +198,7 @@ const Confirmation = ({
                                 <Button
                                     component="a"
                                     href="/challenge/description"
+                                    {...trackClick("confirmation_challenge")}
                                     variant="contained"
                                     sx={{
                                         fontFamily: `${montserrat.style.fontFamily}, sans-serif`,
@@ -234,18 +240,21 @@ const Confirmation = ({
                         <SocialIconButton
                             href={SOCIAL_LINKS.instagram}
                             label="Instagram"
+                            network="instagram"
                         >
                             <InstagramIcon />
                         </SocialIconButton>
                         <SocialIconButton
                             href={SOCIAL_LINKS.twitter}
                             label="X / Twitter"
+                            network="x"
                         >
                             <XIcon />
                         </SocialIconButton>
                         <SocialIconButton
                             href={SOCIAL_LINKS.linkedin}
                             label="LinkedIn"
+                            network="linkedin"
                         >
                             <LinkedInIcon />
                         </SocialIconButton>

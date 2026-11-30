@@ -75,7 +75,8 @@ The site sends product analytics to PostHog: what visitors view, click and compl
 - To record that a visitor scrolled to a section, spread `{...trackSection("id")}` on it and add the id to `SectionId`.
 - Page views and page leaves are automatic, but only when the URL path changes. A step that changes only state, the hash or the query string needs its own event.
 - Never send what a person typed or chose: no names, emails, essays, field values or file names. Field names and counts are fine. The user id is the only identifier (`identifyUser`).
-- Session replay hides typed text in inputs and the value shown in a MUI `Select`. Any other element that shows personal data needs `className={NO_REPLAY_CLASS}`.
+- Session replay hides typed text in inputs and the value shown in a MUI `Select`. Any other element that shows personal data needs `className={NO_REPLAY_CLASS}`. The registration review step, `/rsvp`, `/profile-setup` and `/profile` already have it.
+- `middleware.ts` sends one event itself, `login_redirected`, because that redirect happens before page code runs.
 - To see events locally, put a token in `.env.local` and open a page with `?__posthog_debug=true`. The console then shows each event.
 - `posthog-js` drops events from automated browsers, so the Playwright suites send nothing.
 - If you change what is collected, update section 2.3 of the privacy policy in `app/legal/content.ts`.
