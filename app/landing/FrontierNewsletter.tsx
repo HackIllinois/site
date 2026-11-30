@@ -5,9 +5,12 @@ import { subscribe } from "@/util/api";
 import styles from "../page.module.scss";
 
 export default function FrontierNewsletter({
-    className = styles.newsletter
+    className = styles.newsletter,
+    fieldClassName = styles.newsletterField
 }: {
     className?: string;
+    /** The box around the email input and button. */
+    fieldClassName?: string;
 }) {
     const [sending, setSending] = useState(false);
     const [status, setStatus] = useState("");
@@ -33,7 +36,7 @@ export default function FrontierNewsletter({
             <label htmlFor="frontier-email">
                 Sign up for the newsletter to get updates!
             </label>
-            <div className={styles.newsletterField}>
+            <div className={fieldClassName}>
                 <input
                     id="frontier-email"
                     name="email"

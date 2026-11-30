@@ -1,24 +1,29 @@
-import Link from "next/link";
+"use client";
+
+import { type RefObject, useRef } from "react";
+import {
+    motion,
+    type MotionValue,
+    useMotionValue,
+    useReducedMotion,
+    useScroll,
+    useTransform
+} from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
-import MarqueeClock from "./MarqueeClock";
 import MineFaq from "./MineFaq";
+import MobileLayer, { cq, layerBox } from "./MobileLayer";
+import MobileSaloon, { ROOM_TOP } from "./MobileSaloon";
 import styles from "./MobileLanding.module.scss";
+import useMobilePaused from "./useMobilePaused";
 
-// The art was flattened from the 402px-wide mobile frame in Figma. The top
-// bands are 901px wide and the cave bands 1206px wide; `y` is each band's
-// first row in its own image, so y / width * 100 is its top in cqw.
 const base = "/landing/mobile/";
-const TOP_WIDTH = 901;
-const topBands = [
-    { file: "top-1.webp", y: 0, h: 1750 },
-    { file: "top-2.webp", y: 1748, h: 1750 },
-    { file: "top-3.webp", y: 3496, h: 1750 },
-    { file: "top-4.webp", y: 5244, h: 1750 },
-    { file: "top-5.webp", y: 6992, h: 1750 },
-    { file: "top-6.webp", y: 8740, h: 1703 }
-];
+// The note, the minecarts and the updates start here (see .closing).
+const CLOSING_TOP = 5340;
+// The character minecart's pieces, in Figma y.
+const CART_TOP = 5903;
+const CART_BOTTOM = 6521;
 const CAVE_WIDTH = 1206;
 const caveBands = [
     { file: "cave-1.webp", y: 0, h: 2653 },
@@ -54,71 +59,210 @@ const orderedSocials = socialOrder.flatMap(name =>
     socials.filter(social => social.name === name)
 );
 
-function Band({
-    file,
-    y,
-    h,
-    width
+/** Scroll progress of an element across the screen: 0 entering, 1 leaving. */
+function usePassage(ref: RefObject<HTMLElement | null>) {
+    return useScroll({ target: ref, offset: ["start end", "end start"] })
+        .scrollYProgress;
+}
+
+const still = (reduce: boolean, values: string[]) =>
+    reduce ? values.map(() => values[1] ?? values[0]) : values;
+
+/**
+ * A testimonial board: rises into place as it comes up the screen and fades
+ * out as it leaves, like the desktop stories.
+ */
+function Board({
+    name,
+    reduce
 }: {
-    file: string;
-    y: number;
-    h: number;
-    width: number;
+    name: "room-board-1" | "room-board-2" | "room-board-3";
+    reduce: boolean;
 }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const p = usePassage(ref);
+    const y = useTransform(
+        p,
+        [0.05, 0.32, 0.72, 1],
+        reduce
+            ? ["0cqw", "0cqw", "0cqw", "0cqw"]
+            : [cq(46), "0cqw", "0cqw", cq(-26)]
+    );
+    const opacity = useTransform(
+        p,
+        [0.05, 0.25, 0.8, 0.97],
+        reduce ? [1, 1, 1, 1] : [0, 1, 1, 0]
+    );
     return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-            src={`${base}${file}`}
-            width={width}
-            height={h}
-            alt=""
-            aria-hidden="true"
-            className={styles.band}
-            style={{ top: `${(y / width) * 100}cqw` }}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-        />
+        <div ref={ref} style={layerBox(name, ROOM_TOP)}>
+            <motion.div className={styles.fill} style={{ y, opacity }}>
+                <MobileLayer name={name} fill />
+            </motion.div>
+        </div>
     );
 }
 
 /**
- * The phone layout of the landing page (Figma: Landing / Mobile). A static
- * stack of the same art as the desktop scroll scene, with the live pieces
- * (register and challenge links, countdown, sponsors, FAQ, socials and
- * newsletter) laid over it.
+ * The phone layout of the landing page (Figma: Landing / Mobile), animated
+ * like the desktop scene: the pinned saloon entrance, the rising bartender
+ * and boards, the saloon lighting, the minecarts and the note.
  */
 export default function MobileLanding({ className }: { className?: string }) {
+    const reduce = useReducedMotion() ?? false;
+
+    // The bartender rises as he comes up the screen (also used for his copy
+    // in the doorway during the entrance).
+    const bartenderRef = useRef<HTMLDivElement>(null);
+    const bartenderP = usePassage(bartenderRef);
+    const bartenderY = useTransform(
+        bartenderP,
+        [0.05, 0.5],
+        still(reduce, [cq(70), "0cqw"])
+    ) as MotionValue<string>;
+
+    // Saloon lighting: in as the boards come up, out as the floor leaves.
+    const shaderRef = useRef<HTMLDivElement>(null);
+    const shaderP = usePassage(shaderRef);
+    const shaderOpacity = useTransform(
+        shaderP,
+        [0.1, 0.3, 0.75, 0.92],
+        reduce ? [0.8, 0.8, 0.8, 0.8] : [0, 0.8, 0.8, 0]
+    );
+
+    // The first minecart rolls down the rails toward the bottom left, as on
+    // desktop: in from the upper right, through its spot, out at the lower
+    // left. It uses the desktop's complete cart art.
+    const firstCartRef = useRef<HTMLDivElement>(null);
+    const firstCartP = usePassage(firstCartRef);
+    const firstCartX = useTransform(
+        firstCartP,
+        [0.05, 0.45, 0.9],
+        reduce ? ["0cqw", "0cqw", "0cqw"] : [cq(250), "0cqw", cq(-470)]
+    );
+    const firstCartY = useTransform(
+        firstCartP,
+        [0.05, 0.45, 0.9],
+        reduce ? ["0cqw", "0cqw", "0cqw"] : [cq(-150), "0cqw", cq(290)]
+    );
+    const firstCartOpacity = useTransform(
+        firstCartP,
+        [0.05, 0.15, 0.72, 0.88],
+        reduce ? [1, 1, 1, 1] : [0, 1, 1, 0]
+    );
+
+    // The note slides up into place.
+    const noteRef = useRef<HTMLDivElement>(null);
+    const noteP = usePassage(noteRef);
+    const noteY = useTransform(
+        noteP,
+        [0.05, 0.35],
+        still(reduce, [cq(50), "0cqw"])
+    );
+    const noteOpacity = useTransform(
+        noteP,
+        [0.05, 0.25],
+        reduce ? [1, 1] : [0, 1]
+    );
+
+    // The characters' minecart rolls in from the top left.
+    const cartRef = useRef<HTMLDivElement>(null);
+    const cartP = usePassage(cartRef);
+    const cartX = useTransform(
+        cartP,
+        [0.05, 0.42],
+        still(reduce, [cq(-300), "0cqw"])
+    );
+    const cartY = useTransform(
+        cartP,
+        [0.05, 0.42],
+        still(reduce, [cq(-170), "0cqw"])
+    );
+    const cartOpacity = useTransform(
+        cartP,
+        [0.05, 0.18],
+        reduce ? [1, 1] : [0, 1]
+    );
+
+    // Hidden while the entrance is pinned (see MobileSaloon).
+    const roomOpacity = useMotionValue(1);
+
+    const lamps = useMobilePaused<HTMLDivElement>();
+    const cartLoop = useMobilePaused<HTMLDivElement>();
+
     return (
         <main
-            className={
-                className ? `${styles.landing} ${className}` : styles.landing
-            }
+            className={[
+                styles.landing,
+                reduce ? styles.reduced : "",
+                className ?? ""
+            ].join(" ")}
         >
-            <section className={styles.top} aria-labelledby="event-name">
-                {topBands.map(band => (
-                    <Band key={band.file} {...band} width={TOP_WIDTH} />
-                ))}
+            <MobileSaloon
+                reduceMotion={reduce}
+                bartenderY={bartenderY}
+                roomOpacity={roomOpacity}
+            />
 
-                <h1 id="event-name" className={shared.hidden}>
-                    HackIllinois 2027: Forge Your Frontier
-                </h1>
-                <p className={shared.hidden}>
-                    February 26th–28th, University of Illinois Urbana-Champaign
-                </p>
-                <Link
-                    href="/register/general"
-                    className={`${styles.hotspot} ${styles.register}`}
-                    aria-label="Register for HackIllinois 2027"
-                />
-                <MarqueeClock className={styles.clock} />
-
-                <h2 className={shared.hidden}>Introducing HackOutlaws</h2>
-                <Link
-                    href="/challenge"
-                    className={`${styles.hotspot} ${styles.learnMore}`}
-                    aria-label="Learn more about HackOutlaws"
-                />
+            {/* The saloon room (Figma y 1569 to the FAQ). The entrance hands
+                over to it with its top at the top of the screen. */}
+            <motion.section
+                className={styles.room}
+                style={{ opacity: roomOpacity }}
+                aria-label="The HackOutlaws saloon"
+            >
+                <MobileLayer name="room-base" originY={ROOM_TOP} />
+                <Board name="room-board-1" reduce={reduce} />
+                <motion.div
+                    ref={shaderRef}
+                    className={styles.shader}
+                    style={{
+                        ...layerBox("room-shader", ROOM_TOP),
+                        opacity: shaderOpacity
+                    }}
+                >
+                    <MobileLayer name="room-shader" fill />
+                </motion.div>
+                <MobileLayer name="room-mid" originY={ROOM_TOP} />
+                <Board name="room-board-2" reduce={reduce} />
+                <Board name="room-board-3" reduce={reduce} />
+                <div
+                    ref={bartenderRef}
+                    style={layerBox("room-bartender", ROOM_TOP)}
+                >
+                    <motion.div
+                        className={styles.fill}
+                        style={{ y: bartenderY }}
+                    >
+                        <MobileLayer
+                            name="room-bartender"
+                            fill
+                            alt="The HackOutlaws bartender"
+                        />
+                    </motion.div>
+                </div>
+                <MobileLayer name="room-upper" originY={ROOM_TOP} />
+                <div ref={lamps} className={styles.fill}>
+                    <MobileLayer
+                        name="room-glow-1"
+                        originY={ROOM_TOP}
+                        className={styles.glow}
+                    />
+                    <MobileLayer
+                        name="room-glow-2"
+                        originY={ROOM_TOP}
+                        className={styles.glow}
+                    />
+                    <MobileLayer
+                        name="room-lamp-1"
+                        originY={ROOM_TOP}
+                        className={`${styles.lamp} ${styles.lampOne}`}
+                    />
+                    <MobileLayer
+                        name="room-lamp-2"
+                        originY={ROOM_TOP}
+                        className={`${styles.lamp} ${styles.lampTwo}`}
+                    />
+                </div>
 
                 <h2 className={shared.hidden}>Last year we had…</h2>
                 <ul className={shared.hidden}>
@@ -126,7 +270,6 @@ export default function MobileLanding({ className }: { className?: string }) {
                         <li key={stat}>{stat}</li>
                     ))}
                 </ul>
-
                 <h2 className={shared.hidden}>Hear from the Hackers</h2>
                 {testimonials.map(({ quote, author }) => (
                     <figure key={author} className={shared.hidden}>
@@ -156,38 +299,105 @@ export default function MobileLanding({ className }: { className?: string }) {
                         </p>
                     </div>
                 </section>
-            </section>
+            </motion.section>
 
             <div className={styles.lower}>
                 {caveBands.map(band => (
-                    <Band key={band.file} {...band} width={CAVE_WIDTH} />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        key={band.file}
+                        src={`${base}${band.file}`}
+                        width={CAVE_WIDTH}
+                        height={band.h}
+                        alt=""
+                        aria-hidden="true"
+                        className={styles.band}
+                        style={{ top: `${(band.y / CAVE_WIDTH) * 100}cqw` }}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                    />
                 ))}
 
                 <MineFaq styles={styles} />
 
                 <div className={styles.closing}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        src={`${base}howdy-note.webp`}
-                        width={1191}
-                        height={1497}
-                        alt="Howdy Hackers! HackIllinois has always been powered by passionate people who love creating, problem solving, and making a lasting impact on the community around them. Behind the scenes, our team has been pouring months of creativity and dedication into making this an unforgettable weekend for y’all. We’ve got a whole lot of Midwest heart and plenty of surprises in store. We can’t wait to see y’all build incredible projects and even better memories this February. Saddle up, it’s time to forge your frontier! — The HackIllinois Team"
-                        className={styles.howdyNote}
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        src={`${base}minecart.webp`}
-                        width={1206}
-                        height={1998}
-                        alt="Three HackIllinois characters riding in a minecart"
-                        className={styles.minecart}
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                    />
+                    <div
+                        ref={firstCartRef}
+                        className={styles.firstCart}
+                        aria-hidden="true"
+                    >
+                        <motion.div
+                            className={styles.fill}
+                            style={{
+                                x: firstCartX,
+                                y: firstCartY,
+                                opacity: firstCartOpacity
+                            }}
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src="/landing/frontier/sequence/minecart-1.webp"
+                                width={607}
+                                height={574}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                draggable={false}
+                            />
+                        </motion.div>
+                    </div>
+
+                    <div
+                        ref={noteRef}
+                        style={layerBox("closing-howdy", CLOSING_TOP)}
+                    >
+                        <motion.div
+                            className={styles.fill}
+                            style={{ y: noteY, opacity: noteOpacity }}
+                        >
+                            <MobileLayer
+                                name="closing-howdy"
+                                fill
+                                alt="Howdy Hackers! HackIllinois has always been powered by passionate people who love creating, problem solving, and making a lasting impact on the community around them. Behind the scenes, our team has been pouring months of creativity and dedication into making this an unforgettable weekend for y’all. We’ve got a whole lot of Midwest heart and plenty of surprises in store. We can’t wait to see y’all build incredible projects and even better memories this February. Saddle up, it’s time to forge your frontier! — The HackIllinois Team"
+                            />
+                        </motion.div>
+                    </div>
+
+                    <div
+                        ref={cartRef}
+                        className={styles.cartBox}
+                        style={{
+                            top: cq(CART_TOP - CLOSING_TOP),
+                            height: cq(CART_BOTTOM - CART_TOP)
+                        }}
+                    >
+                        <motion.div
+                            ref={cartLoop}
+                            className={styles.fill}
+                            style={{ x: cartX, y: cartY, opacity: cartOpacity }}
+                            role="img"
+                            aria-label="Three HackIllinois characters riding in a minecart"
+                        >
+                            <MobileLayer
+                                name="cart-orange"
+                                originY={CART_TOP}
+                                className={`${styles.cartRider} ${styles.riderOrange}`}
+                            />
+                            <MobileLayer name="cart-back" originY={CART_TOP} />
+                            <MobileLayer
+                                name="cart-yellow"
+                                originY={CART_TOP}
+                                className={`${styles.cartRider} ${styles.riderYellow}`}
+                            />
+                            <MobileLayer
+                                name="cart-blue"
+                                originY={CART_TOP}
+                                className={`${styles.cartRider} ${styles.riderBlue}`}
+                            />
+                            <MobileLayer name="cart-front" originY={CART_TOP} />
+                        </motion.div>
+                    </div>
 
                     <section
                         className={styles.updates}
@@ -208,7 +418,10 @@ export default function MobileLanding({ className }: { className?: string }) {
                             ))}
                         </nav>
                         <div id="newsletter" className={styles.newsletterWrap}>
-                            <FrontierNewsletter className={styles.newsletter} />
+                            <FrontierNewsletter
+                                className={styles.newsletter}
+                                fieldClassName={styles.newsletterField}
+                            />
                         </div>
                     </section>
                 </div>
