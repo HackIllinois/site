@@ -404,6 +404,7 @@ export const GeneralRegistration = () => {
     }, [showClickOffAlert, registrationAuth.authenticated]);
 
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+    const isConfirmation = currentStep === steps.length - 1;
 
     const handleGoToStepViaStepper = async (step: number) => {
         try {
@@ -480,7 +481,8 @@ export const GeneralRegistration = () => {
             <Box
                 sx={{
                     position: "relative",
-                    minHeight: "100dvh",
+                    // Keep the footer position steady as Safari’s toolbar changes.
+                    minHeight: isConfirmation ? "100lvh" : "100dvh",
                     width: "100%",
                     pb: "50px"
                 }}
@@ -490,6 +492,7 @@ export const GeneralRegistration = () => {
                 <RegistrationBackground
                     background={steps[currentStep]}
                     shadeOpacity={0.45}
+                    stableViewport={isConfirmation}
                     next={steps[currentStep + 1] ?? null}
                 />
                 <Paper
