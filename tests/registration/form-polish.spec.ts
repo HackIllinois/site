@@ -137,9 +137,9 @@ test("registration keeps the shared navbar position and spacing below the horses
     const firstStep = (await currentStep.boundingBox())!;
     expect(firstStep.y - (header.y + header.height)).toBeGreaterThan(40);
     expect(firstStep.y).toBeLessThan(isMobile ? 136 : 152);
-    const stepper = (await progress.getByRole("list").boundingBox())!;
+    const progressBox = (await progress.boundingBox())!;
     const title = (await heading.boundingBox())!;
-    expect(title.y - (stepper.y + stepper.height)).toBeCloseTo(
+    expect(title.y - (progressBox.y + progressBox.height)).toBeCloseTo(
         isMobile ? 40 : 56,
         0
     );
