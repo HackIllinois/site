@@ -178,8 +178,9 @@
     width: 100cqw;
     height: calc(var(--door-top) - 60cqw + 100vh);
     overflow: hidden;
-    // Desert ground, continued under the porch.
-    background: #da9059;
+    // Keep the dark red rock wall solid behind and above the saloon porch,
+    // starting the desert ground only below the porch line (200cqw world).
+    background: linear-gradient(#5f1314 140cqw, #da9059 140cqw);
 }
 
 // On the desert floor that shows through the notch in the rocks, in backdrop
@@ -246,7 +247,7 @@
 }
 
 .exteriorBackdrop .mountains {
-    top: 4cqw;
+    top: 14cqw;
 }
 
 .exteriorDesert {
@@ -432,7 +433,7 @@
 
 .mountains {
     z-index: 2;
-    top: 64cqw;
+    top: 74cqw;
     left: -4%;
     width: 108%;
     will-change: transform;
