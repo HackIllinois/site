@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
     motion,
     useMotionValue,
@@ -11,10 +10,10 @@ import {
     useTransform
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
+import ApplyNow from "@/components/ApplyNow/ApplyNow";
 import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
 import HangingLight from "./HangingLight";
-import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
 import RiseIntoView from "./RiseIntoView";
@@ -27,6 +26,8 @@ import BackgroundSlices, {
 } from "./BackgroundSlices";
 import usePausedOffscreen from "./usePausedOffscreen";
 import styles from "../page.module.scss";
+import MobileLanding from "./MobileLanding";
+import mobileStyles from "./MobileLanding.module.scss";
 
 // The page art was laid out on one 1440 x 11799 background; 14.4px = 1cqw.
 const LEGACY_HEIGHT = 11799 / 14.4;
@@ -47,7 +48,7 @@ const orderedSocials = socialOrder.flatMap(name =>
     socials.filter(social => social.name === name)
 );
 
-export default function FrontierExperience() {
+function DesktopFrontier({ className }: { className?: string }) {
     const canvasRef = useRef<HTMLElement>(null);
     const roomRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
@@ -209,242 +210,286 @@ export default function FrontierExperience() {
     const cart = usePausedOffscreen<HTMLDivElement>();
 
     return (
-        <div className={shared.page}>
-            <main className={styles.landing}>
-                <section
-                    ref={canvasRef}
-                    className={styles.motionCanvas}
-                    aria-labelledby="event-name"
-                >
-                    {/* The desert above the saloon, and the saloon onward
+        <main
+            className={
+                className ? `${styles.landing} ${className}` : styles.landing
+            }
+        >
+            <section
+                ref={canvasRef}
+                className={styles.motionCanvas}
+                aria-labelledby="event-name"
+            >
+                {/* The desert above the saloon, and the saloon onward
                         (shifted down by the pinned entrance). */}
-                    <div className={styles.backgroundTop} aria-hidden="true">
-                        <BackgroundSlices
-                            slices={desertSlices}
-                            origin={0}
-                            priority
-                        />
+                <div className={styles.backgroundTop} aria-hidden="true">
+                    <BackgroundSlices
+                        slices={desertSlices}
+                        origin={0}
+                        priority
+                    />
+                </div>
+                <div
+                    ref={roomRef}
+                    className={styles.backgroundBottom}
+                    aria-hidden="true"
+                >
+                    <BackgroundSlices
+                        slices={saloonSlices}
+                        origin={SALOON_ROW}
+                    />
+                </div>
+
+                <MarqueeSign>
+                    <ApplyNow
+                        href="/register/general"
+                        label="Apply Now for HackIllinois 2027"
+                        className={styles.signApply}
+                    />
+                </MarqueeSign>
+
+                <div className={styles.navCover} aria-hidden="true" />
+
+                <h1 id="event-name" className={shared.hidden}>
+                    HackIllinois 2027: Forge Your Frontier
+                </h1>
+                <p className={shared.hidden}>
+                    February 26th–28th, University of Illinois Urbana-Champaign
+                </p>
+                <p className={shared.hidden}>
+                    Registration Deadlines: Priority: January 15th Regular:
+                    January 29th
+                </p>
+
+                <motion.div
+                    ref={clouds}
+                    className={styles.cloudWindow}
+                    style={{ y: cloudY }}
+                    aria-hidden="true"
+                >
+                    <div className={styles.cloudTrack}>
+                        <SequenceImage name="clouds" sizes="100vw" />
+                        <SequenceImage name="clouds" sizes="100vw" />
+                    </div>
+                </motion.div>
+
+                <SaloonEntrance
+                    trackRef={trackRef}
+                    sceneRef={sceneRef}
+                    pin={pin}
+                    approach={approach}
+                    metrics={metrics}
+                    metricsVersion={metricsVersion}
+                    reduceMotion={reduceMotion}
+                    mountainY={mountainY}
+                    mountainScale={mountainScale}
+                    bartenderY={bartenderY}
+                />
+
+                <HangingLight ref={lightOne} className={styles.lightOne} />
+                <HangingLight ref={lightTwo} className={styles.lightTwo} />
+
+                <p className={styles.lastYear}>Last year we had...</p>
+
+                <motion.div
+                    className={styles.bartender}
+                    style={{ y: bartenderY }}
+                >
+                    <SequenceImage name="bartender" sizes="63vw" />
+                </motion.div>
+
+                <h2 className={styles.hackersHeading}>Hear from the Hackers</h2>
+                <RiseIntoView
+                    className={`${styles.testimonial} ${styles.testimonialOne}`}
+                    scrollY={smoothScrollY}
+                    layoutVersion={metricsVersion}
+                    reduceMotion={reduceMotion}
+                >
+                    <SequenceImage
+                        name="testimonial-1"
+                        alt="A HackVoyagers participant testimonial"
+                        sizes="94vw"
+                    />
+                </RiseIntoView>
+                <RiseIntoView
+                    className={`${styles.testimonial} ${styles.testimonialTwo}`}
+                    scrollY={smoothScrollY}
+                    layoutVersion={metricsVersion}
+                    reduceMotion={reduceMotion}
+                >
+                    <SequenceImage
+                        name="testimonial-2"
+                        alt="A first-year participant testimonial"
+                        sizes="94vw"
+                    />
+                </RiseIntoView>
+                <RiseIntoView
+                    className={`${styles.testimonial} ${styles.testimonialThree}`}
+                    scrollY={smoothScrollY}
+                    layoutVersion={metricsVersion}
+                    reduceMotion={reduceMotion}
+                >
+                    <SequenceImage
+                        name="testimonial-3"
+                        alt="A hardware track participant testimonial"
+                        sizes="94vw"
+                    />
+                </RiseIntoView>
+
+                <motion.div
+                    className={styles.saloonShader}
+                    style={{
+                        opacity: shaderOpacity,
+                        visibility: shaderVisibility
+                    }}
+                    aria-hidden="true"
+                />
+
+                <section
+                    id="sponsors"
+                    className={styles.sponsorsComingSoon}
+                    aria-label="Sponsors"
+                    tabIndex={-1}
+                >
+                    <div className={styles.sponsorsCard}>
+                        <p className={styles.sponsorsCardTitle}>Coming Soon!</p>
+                        <p className={styles.sponsorsCardCopy}>
+                            Our 2027 sponsors will be announced soon. Interested
+                            in sponsoring? Reach out at{" "}
+                            <a href="mailto:contact@hackillinois.org">
+                                contact@hackillinois.org
+                            </a>
+                            .
+                        </p>
+                    </div>
+                </section>
+
+                <MineFaq />
+
+                <motion.div
+                    className={styles.firstMinecart}
+                    style={{
+                        x: firstCartX,
+                        y: firstCartY
+                    }}
+                    aria-hidden="true"
+                >
+                    <SequenceImage name="minecart-1" />
+                </motion.div>
+
+                <motion.div
+                    ref={noteRef}
+                    className={styles.howdyNote}
+                    style={{ y: noteY }}
+                >
+                    <SequenceImage
+                        name="howdy-note"
+                        alt="A welcome note from the HackIllinois team"
+                        sizes="45.07vw"
+                    />
+                </motion.div>
+
+                <motion.div
+                    ref={cart}
+                    className={styles.characterCart}
+                    style={{
+                        x: characterCartX,
+                        y: characterCartY
+                    }}
+                    role="img"
+                    aria-label="Three HackIllinois characters riding in a minecart"
+                >
+                    <SequenceImage
+                        name="minecart-back"
+                        className={styles.cartBack}
+                    />
+                    <div
+                        className={`${styles.cartCharacter} ${styles.orangeCharacter}`}
+                    >
+                        <SequenceImage name="character-orange" />
                     </div>
                     <div
-                        ref={roomRef}
-                        className={styles.backgroundBottom}
-                        aria-hidden="true"
+                        className={`${styles.cartCharacter} ${styles.yellowCharacter}`}
                     >
-                        <BackgroundSlices
-                            slices={saloonSlices}
-                            origin={SALOON_ROW}
-                        />
+                        <SequenceImage name="character-yellow" />
                     </div>
-
-                    <MarqueeSign>
-                        <MarqueeClock />
-                        <Link
-                            href="/register/general"
-                            className={styles.registerHotspot}
-                            aria-label="Register for HackIllinois 2027"
-                        />
-                    </MarqueeSign>
-
-                    <div className={styles.navCover} aria-hidden="true" />
-
-                    <h1 id="event-name" className={shared.hidden}>
-                        HackIllinois 2027: Forge Your Frontier
-                    </h1>
-
-                    <motion.div
-                        ref={clouds}
-                        className={styles.cloudWindow}
-                        style={{ y: cloudY }}
-                        aria-hidden="true"
+                    <div
+                        className={`${styles.cartCharacter} ${styles.blueCharacter}`}
                     >
-                        <div className={styles.cloudTrack}>
-                            <SequenceImage name="clouds" sizes="100vw" />
-                            <SequenceImage name="clouds" sizes="100vw" />
-                        </div>
-                    </motion.div>
-
-                    <SaloonEntrance
-                        trackRef={trackRef}
-                        sceneRef={sceneRef}
-                        pin={pin}
-                        approach={approach}
-                        metrics={metrics}
-                        metricsVersion={metricsVersion}
-                        reduceMotion={reduceMotion}
-                        mountainY={mountainY}
-                        mountainScale={mountainScale}
-                        bartenderY={bartenderY}
+                        <SequenceImage name="character-blue" />
+                    </div>
+                    <SequenceImage
+                        name="minecart-front"
+                        className={styles.cartFront}
                     />
+                </motion.div>
+            </section>
 
-                    <HangingLight ref={lightOne} className={styles.lightOne} />
-                    <HangingLight ref={lightTwo} className={styles.lightTwo} />
-
-                    <p className={styles.lastYear}>Last year we had...</p>
-
-                    <motion.div
-                        className={styles.bartender}
-                        style={{ y: bartenderY }}
-                    >
-                        <SequenceImage name="bartender" sizes="63vw" />
-                    </motion.div>
-
-                    <h2 className={styles.hackersHeading}>
-                        Hear from the Hackers
-                    </h2>
-                    <RiseIntoView
-                        className={`${styles.testimonial} ${styles.testimonialOne}`}
-                        scrollY={smoothScrollY}
-                        layoutVersion={metricsVersion}
-                        reduceMotion={reduceMotion}
-                    >
-                        <SequenceImage
-                            name="testimonial-1"
-                            alt="A HackVoyagers participant testimonial"
-                            sizes="94vw"
-                        />
-                    </RiseIntoView>
-                    <RiseIntoView
-                        className={`${styles.testimonial} ${styles.testimonialTwo}`}
-                        scrollY={smoothScrollY}
-                        layoutVersion={metricsVersion}
-                        reduceMotion={reduceMotion}
-                    >
-                        <SequenceImage
-                            name="testimonial-2"
-                            alt="A first-year participant testimonial"
-                            sizes="94vw"
-                        />
-                    </RiseIntoView>
-                    <RiseIntoView
-                        className={`${styles.testimonial} ${styles.testimonialThree}`}
-                        scrollY={smoothScrollY}
-                        layoutVersion={metricsVersion}
-                        reduceMotion={reduceMotion}
-                    >
-                        <SequenceImage
-                            name="testimonial-3"
-                            alt="A hardware track participant testimonial"
-                            sizes="94vw"
-                        />
-                    </RiseIntoView>
-
-                    <motion.div
-                        className={styles.saloonShader}
-                        style={{
-                            opacity: shaderOpacity,
-                            visibility: shaderVisibility
-                        }}
-                        aria-hidden="true"
-                    />
-
-                    <section
-                        id="sponsors"
-                        className={styles.sponsorsComingSoon}
-                        aria-label="Sponsors"
-                        tabIndex={-1}
-                    >
-                        <div className={styles.sponsorsCard}>
-                            <p className={styles.sponsorsCardTitle}>
-                                Coming Soon!
-                            </p>
-                            <p className={styles.sponsorsCardCopy}>
-                                Our 2027 sponsors will be announced soon.
-                                Interested in sponsoring? Reach out at{" "}
-                                <a href="mailto:contact@hackillinois.org">
-                                    contact@hackillinois.org
-                                </a>
-                                .
-                            </p>
-                        </div>
-                    </section>
-
-                    <MineFaq />
-
-                    <motion.div
-                        className={styles.firstMinecart}
-                        style={{
-                            x: firstCartX,
-                            y: firstCartY
-                        }}
-                        aria-hidden="true"
-                    >
-                        <SequenceImage name="minecart-1" />
-                    </motion.div>
-
-                    <motion.div
-                        ref={noteRef}
-                        className={styles.howdyNote}
-                        style={{ y: noteY }}
-                    >
-                        <SequenceImage
-                            name="howdy-note"
-                            alt="A welcome note from the HackIllinois team"
-                            sizes="45.07vw"
-                        />
-                    </motion.div>
-
-                    <motion.div
-                        ref={cart}
-                        className={styles.characterCart}
-                        style={{
-                            x: characterCartX,
-                            y: characterCartY
-                        }}
-                        role="img"
-                        aria-label="Three HackIllinois characters riding in a minecart"
-                    >
-                        <SequenceImage
-                            name="minecart-back"
-                            className={styles.cartBack}
-                        />
-                        <div
-                            className={`${styles.cartCharacter} ${styles.orangeCharacter}`}
-                        >
-                            <SequenceImage name="character-orange" />
-                        </div>
-                        <div
-                            className={`${styles.cartCharacter} ${styles.yellowCharacter}`}
-                        >
-                            <SequenceImage name="character-yellow" />
-                        </div>
-                        <div
-                            className={`${styles.cartCharacter} ${styles.blueCharacter}`}
-                        >
-                            <SequenceImage name="character-blue" />
-                        </div>
-                        <SequenceImage
-                            name="minecart-front"
-                            className={styles.cartFront}
-                        />
-                    </motion.div>
-                </section>
-
-                <section
-                    className={styles.updates}
-                    aria-labelledby="updates-title"
+            <section className={styles.updates} aria-labelledby="updates-title">
+                <h2 id="updates-title">Stay up-to-date with HackIllinois!</h2>
+                <nav
+                    className={styles.socialLinks}
+                    aria-label="HackIllinois social links"
                 >
-                    <h2 id="updates-title">
-                        Stay up-to-date with HackIllinois!
-                    </h2>
-                    <nav
-                        className={styles.socialLinks}
-                        aria-label="HackIllinois social links"
-                    >
-                        {orderedSocials.map(({ name, url }) => (
-                            <a key={name} href={url} aria-label={name}>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    src={`/landing/updates/${name.toLowerCase()}.svg`}
-                                    alt=""
-                                />
-                            </a>
-                        ))}
-                    </nav>
-                    <div id="newsletter">
-                        <FrontierNewsletter />
-                    </div>
-                </section>
-            </main>
+                    {orderedSocials.map(({ name, url }) => (
+                        <a key={name} href={url} aria-label={name}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={`/landing/updates/${name.toLowerCase()}.svg`}
+                                alt=""
+                            />
+                        </a>
+                    ))}
+                </nav>
+                <div id="newsletter">
+                    <FrontierNewsletter />
+                </div>
+            </section>
+        </main>
+    );
+}
+
+// Below this width the mobile layout replaces the desktop scroll scene.
+const MOBILE_QUERY = "(max-width: 767.98px)";
+
+function subscribeToLayout(onChange: () => void) {
+    const query = window.matchMedia(MOBILE_QUERY);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
+/**
+ * The server cannot know the screen width, so it renders both layouts and
+ * CSS shows the right one. Once hydrated, only the matching layout stays
+ * mounted, so ids such as #faq are unique and the desktop scroll scene does
+ * not run on phones.
+ */
+function useMobileLayout() {
+    return useSyncExternalStore<boolean | null>(
+        subscribeToLayout,
+        () => window.matchMedia(MOBILE_QUERY).matches,
+        () => null
+    );
+}
+
+export default function FrontierExperience() {
+    const mobile = useMobileLayout();
+    return (
+        <div className={shared.page}>
+            {mobile !== true && (
+                <DesktopFrontier
+                    className={
+                        mobile === null ? mobileStyles.desktopOnly : undefined
+                    }
+                />
+            )}
+            {mobile !== false && (
+                <MobileLanding
+                    className={
+                        mobile === null ? mobileStyles.mobileOnly : undefined
+                    }
+                />
+            )}
         </div>
     );
 }

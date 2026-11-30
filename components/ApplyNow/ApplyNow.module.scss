@@ -1,0 +1,113 @@
+// The link box is the plate; the arrow and the glows spill outside it.
+.applyNow {
+    position: relative;
+    display: block;
+    border-radius: 4%/14%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.applyNow:focus-visible {
+    outline: 2px solid #ffe090;
+    outline-offset: 4px;
+}
+
+.art {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+}
+
+.plate {
+    transition: filter 0.2s ease;
+}
+
+.applyNow:hover .plate,
+.applyNow:focus-visible .plate {
+    filter: brightness(1.08) drop-shadow(0 0 0.6em #ff3b3b88);
+}
+
+// The arrow swings up and down without stopping, easing at each end like a
+// pendulum, while a white light traces around its outline.
+$swing: 1.8s;
+$zip: 2.4s;
+
+.arrow {
+    position: absolute;
+    pointer-events: none;
+    animation: swing $swing ease-in-out infinite alternate;
+}
+
+.zip {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+    // on the svg, not the paths: Safari ignores filters on svg children
+    filter: drop-shadow(0 0 1.5px #fff);
+
+    path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        animation: zip $zip linear infinite;
+    }
+}
+
+// A fainter white tail behind the bright head.
+.zipTail {
+    stroke: #fff;
+    stroke-width: 2.2;
+    stroke-dasharray: 26 74;
+    opacity: 0.55;
+}
+
+.zipHead {
+    stroke: #fff;
+    stroke-width: 1.3;
+    stroke-dasharray: 10 90;
+}
+
+.zip .zipHead {
+    animation-name: zipHead;
+}
+
+@keyframes swing {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(-26deg);
+    }
+}
+
+@keyframes zip {
+    from {
+        stroke-dashoffset: 100;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+// the head rides at the front of the tail
+@keyframes zipHead {
+    from {
+        stroke-dashoffset: 84;
+    }
+    to {
+        stroke-dashoffset: -16;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arrow,
+    .zip path {
+        animation: none;
+    }
+
+    // no tracing: show the whole outline instead
+    .zipHead {
+        stroke-dasharray: none;
+    }
+}
