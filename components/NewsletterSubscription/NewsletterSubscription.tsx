@@ -30,7 +30,7 @@ export const NewsletterSubscription = () => {
         }
 
         try {
-            await subscribe("hackillinois2026_interest", trimmed);
+            await subscribe("hackillinois2027_interest", trimmed);
         } catch {
             setSnackbarSeverity("error");
             setSnackbarMessage("We couldn't subscribe you. Please try again.");

@@ -296,7 +296,7 @@ export const GeneralRegistration = () => {
             // list is logged so staff can add the applicant by hand later.
             const email = formik.values.email;
             if (email) {
-                const lists = ["hackillinois2026_interest", "2026_applicants"];
+                const lists = ["hackillinois2027_interest", "2027_applicants"];
                 const results = await Promise.allSettled(
                     lists.map(list => subscribe(list, email))
                 );

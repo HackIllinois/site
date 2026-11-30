@@ -378,11 +378,11 @@ test("VC and event suggestions can be left blank through submit", async ({
     await expect.poll(() => submitted.length).toBe(1);
     expect(newsletterSubs).toEqual([
         {
-            listName: "hackillinois2026_interest",
+            listName: "hackillinois2027_interest",
             emailAddress: personal.email
         },
         {
-            listName: "2026_applicants",
+            listName: "2027_applicants",
             emailAddress: personal.email
         }
     ]);
@@ -468,8 +468,8 @@ test("a newsletter failure is logged and does not block submit", async ({
     await expect.poll(() => submitted.length).toBe(1);
     // Both lists are tried even when the first one fails.
     expect(newsletterSubs.map(s => s.listName)).toEqual([
-        "hackillinois2026_interest",
-        "2026_applicants"
+        "hackillinois2027_interest",
+        "2027_applicants"
     ]);
     await expect(page.getByText(/newsletter/i)).toHaveCount(0);
     expect(dialogs).toEqual([]);

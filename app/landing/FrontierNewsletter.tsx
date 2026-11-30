@@ -15,7 +15,7 @@ export default function FrontierNewsletter() {
         setSending(true);
         setStatus("");
         try {
-            await subscribe("hackillinois2026_interest", email);
+            await subscribe("hackillinois2027_interest", email);
             form.reset();
             setStatus("You’re on the list!");
         } catch {
