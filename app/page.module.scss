@@ -526,7 +526,7 @@
 }
 
 .doorInterior .interiorBartender {
-    top: 46.403cqw;
+    top: 33.403cqw;
 }
 
 @keyframes light-sway {
@@ -560,7 +560,7 @@
 
 .bartender {
     z-index: 7;
-    top: calc(278cqw + var(--door-shift));
+    top: calc(265cqw + var(--door-shift));
     left: 2.2%;
     width: 62.4%;
 }
@@ -576,7 +576,7 @@
     pointer-events: none;
     color: #fff1dc;
     text-align: center;
-    font: 400 4.2cqw/1 var(--display);
+    font: 400 3.3cqw/1 var(--display);
     letter-spacing: 0.01em;
     // A ring of hard shadows draws the outline (text-stroke with paint-order
     // isn't reliable on HTML text), then a short extrude and a soft drop.
