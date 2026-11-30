@@ -41,6 +41,8 @@ async function mockApi(
 ) {
     const submitted: Record<string, unknown>[] = [];
     const newsletterSubs: Record<string, unknown>[] = [];
+    // Draft saves Adonix received after the application was submitted.
+    const lateDraftSaves: Record<string, unknown>[] = [];
     await page.route("https://upload.test/**", route =>
         route.fulfill({
             status: 204,
@@ -72,6 +74,15 @@ async function mockApi(
                 data = { url: "https://upload.test/", fields: {} };
             } else if (path === "/registration/draft") {
                 data = request.method() === "GET" ? saved : {};
+                // Like Adonix, refuse draft saves once the application exists.
+                if (request.method() === "PUT" && submitted.length > 0) {
+                    lateDraftSaves.push(request.postDataJSON());
+                    status = 400;
+                    data = {
+                        error: "AlreadySubmitted",
+                        message: "You've already submitted your registration!"
+                    };
+                }
             } else if (path === "/registration/submit") {
                 submitted.push(request.postDataJSON());
             } else if (path === "/newsletter/subscribe/") {
@@ -91,7 +102,7 @@ async function mockApi(
             url: testInfo.project.use.baseURL || "http://127.0.0.1:3018"
         }
     ]);
-    return { submitted, newsletterSubs };
+    return { submitted, newsletterSubs, lateDraftSaves };
 }
 
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
@@ -704,4 +715,41 @@ test("a newsletter failure is logged and does not block submit", async ({
         .poll(() => errors.some(e => e.includes("[newsletter]")))
         .toBe(true);
     expect(errors.some(e => e.includes(personal.email))).toBe(false);
+});
+
+test("a pending autosave does not fire after submit", async ({
+    page
+}, testInfo) => {
+    const { submitted, lateDraftSaves } = await mockApi(
+        page,
+        { ...draft, application3: words(50) },
+        testInfo
+    );
+    await page.clock.install();
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    // Ticking these starts the ten-second autosave timer.
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+    await expect.poll(() => submitted.length).toBe(1);
+    await expect(page).toHaveURL(/#confirmation$/);
+
+    await page.clock.runFor(11_000);
+    await expect(page.getByText(/already submitted/i)).toHaveCount(0);
+    expect(lateDraftSaves).toEqual([]);
 });

@@ -66,6 +66,7 @@ export const GeneralRegistration = () => {
     const [errorMessage, setErrorMessage] = useState("");
     const [isSaving, setIsSaving] = useState(false);
     const saveTimeoutRef = useRef<NodeJS.Timeout>(null); // stores ten-second-delay autosave
+    const submittingRef = useRef(false);
     const [isLoadingComponent, setIsLoadingComponent] = useState(true);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const registrationAuth = useRegistrationAuth({});
@@ -212,8 +213,8 @@ export const GeneralRegistration = () => {
     }, [formik, skipToStep, registrationAuth.authenticated]);
 
     const handleSave = useCallback(async () => {
-        // Already submitted
-        if (isSubmitted) return;
+        // trying to save a new draft once the thing is submitted shows an error toasty
+        if (submittingRef.current || isSubmitted) return;
         if (currentStep === steps.length - 1) return;
         if (!loadedDraft || isSaving) return;
         // Ensure that the data is correctly formatted before autosaving.
@@ -306,7 +307,12 @@ export const GeneralRegistration = () => {
                 }
             }
 
-            // Final step before submission
+            submittingRef.current = true;
+            // clear pending save timer
+            if (saveTimeoutRef.current != null) {
+                clearTimeout(saveTimeoutRef.current);
+                saveTimeoutRef.current = null;
+            }
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
@@ -333,6 +339,7 @@ export const GeneralRegistration = () => {
                     skipToStep(steps.length - 1);
                     return;
                 }
+                submittingRef.current = false;
                 console.error("Failed to submit draft:", error);
                 setErrorMessage(
                     error?.message ||
