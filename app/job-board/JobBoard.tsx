@@ -100,11 +100,12 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
     const detailsScroll = useRef<HTMLDivElement>(null);
     const openStamp = useRef<HTMLSpanElement>(null);
     const router = useRouter();
+    const search = query.trim().toLowerCase();
     const filtered = (jobs ?? []).filter(job =>
         [job.companyName, job.jobTitle, job.jobDescription, job.location ?? ""]
             .join(" ")
             .toLowerCase()
-            .includes(query.trim().toLowerCase())
+            .includes(search)
     );
     const pages = Math.ceil(filtered.length / pageSize);
     const current = Math.min(page, Math.max(0, pages - 1));
@@ -259,9 +260,9 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                     </div>
                 ) : filtered.length === 0 ? (
                     <p role="status" className={styles.message}>
-                        {query
+                        {search
                             ? "No jobs match your search."
-                            : "There are no open positions posted yet."}
+                            : "No open positions right now. Keep an eye out for new postings!"}
                     </p>
                 ) : (
                     <ul className={styles.grid}>
