@@ -114,7 +114,6 @@ export type AnalyticsEvents = {
     /** Fires one time, when the application is accepted by the API. */
     registration_submitted: {
         pro: boolean;
-        newsletter_opt_in: boolean;
         /** The applicant started from a saved draft in this visit. */
         resumed: boolean;
     };
