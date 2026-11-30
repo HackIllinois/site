@@ -236,6 +236,8 @@ export default function TravelScene({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src="/travel/frontier/motion/desktop/background.webp"
+                            // The page's largest paint: fetch it before the other scene layers.
+                            fetchPriority="high"
                             alt=""
                             width={1440}
                             height={3132}
