@@ -11,9 +11,13 @@ import {
     vcInvolvementOptions
 } from "@/util/options";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
-import { Box, Grid } from "@mui/material";
+import { Box, FormLabel, Grid, Link } from "@mui/material";
 import { FormikProps } from "formik";
 import SectionHeader from "../components/SectionHeader";
+import {
+    HARDWARE_INTEREST_FORM_URL,
+    RESPONSE_LIMITS
+} from "../constants/registration";
 
 interface AttendingHackProps {
     formik: FormikProps<RegistrationApplicationDraftBodyForm>;
@@ -166,7 +170,7 @@ const AttendingHack = ({ formik, accentColor }: AttendingHackProps) => {
                 <Grid size={12}>
                     <CheckboxSelect
                         name="travelAcknowledge"
-                        label="If you attend HackIllinois, you are responsible for your own transportation and accommodations."
+                        label="If you attend HackIllinois, you are responsible for arranging your own transportation and any accommodations outside of the designated overnight venue."
                         accentColor={accentColor}
                         required
                         optionLabel="I understand"
@@ -238,33 +242,9 @@ const AttendingHack = ({ formik, accentColor }: AttendingHackProps) => {
 
                 <Grid size={12}>
                     <TextInput
-                        name="hardwareInterest"
-                        label="What kind of hardware would you like to see at the event?"
-                        sublabel="max 100 words"
-                        accentColor={accentColor}
-                        multiline
-                        required
-                        minRows={3}
-                        value={values.hardwareInterest || ""}
-                        onChange={handleChange}
-                        error={
-                            !!touched.hardwareInterest &&
-                            Boolean(errors.hardwareInterest)
-                        }
-                        helperText={
-                            touched.hardwareInterest
-                                ? errors.hardwareInterest
-                                : ""
-                        }
-                        inputProps={{ maxLength: 1000 }}
-                    />
-                </Grid>
-
-                <Grid size={12}>
-                    <TextInput
                         name="eventSuggestions"
                         label="What new activities, entertainment, workshops, or other additions would you like to see at future events? We welcome any suggestions that could help improve your experience."
-                        sublabel="Optional"
+                        sublabel="Optional, ~100 words"
                         placeholder="Share your ideas or suggestions with us!"
                         accentColor={accentColor}
                         multiline
@@ -280,8 +260,30 @@ const AttendingHack = ({ formik, accentColor }: AttendingHackProps) => {
                                 ? errors.eventSuggestions
                                 : ""
                         }
-                        inputProps={{ maxLength: 1500 }}
+                        characterLimit={RESPONSE_LIMITS.eventSuggestions}
                     />
+                </Grid>
+
+                <Grid size={12}>
+                    <FormLabel component="p" sx={{ color: "white", m: 0 }}>
+                        Interested in building a hardware project during the
+                        hackathon? Fill out this{" "}
+                        <Link
+                            href={HARDWARE_INTEREST_FORM_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                                color: "inherit",
+                                fontWeight: 600,
+                                textDecorationColor: "currentColor"
+                            }}
+                        >
+                            brief interest form
+                        </Link>{" "}
+                        to let us know what components you’d like to use! Your
+                        responses will help us determine what hardware to source
+                        and make available during the event.
+                    </FormLabel>
                 </Grid>
             </Grid>
         </Box>

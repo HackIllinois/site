@@ -45,7 +45,8 @@ const NavigationButton: React.FC<NavButtonProps> = ({
     const bg = submitPlank
         ? SUBMIT_PLANK_ASSET
         : navButtonAsset(themeConfig.id);
-    const mirror = !submitPlank && !noDirection && !isMobile && !pointRight;
+    const directional = !submitPlank && !noDirection;
+    const mirror = directional && !isMobile && !pointRight;
     const shadowAlpha = Math.round(themeConfig.shadowOpacity * 255)
         .toString(16)
         .padStart(2, "0");
@@ -58,19 +59,7 @@ const NavigationButton: React.FC<NavButtonProps> = ({
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                // Extra inset toward the tip so long labels stay inside the plaque
-                pl:
-                    isMobile || submitPlank
-                        ? 3
-                        : pointRight
-                          ? { xs: 2.5, md: 3 }
-                          : { xs: 4, md: 5 },
-                pr:
-                    isMobile || submitPlank
-                        ? 3
-                        : pointRight
-                          ? { xs: 4, md: 5 }
-                          : { xs: 2.5, md: 3 },
+                px: { xs: 2, md: 3 },
                 height: { xs: "50px", md: "66px" },
                 width: isMobile ? "auto" : { xs: "210px", md: "260px" },
                 minWidth: isMobile ? 120 : 210,
@@ -110,14 +99,18 @@ const NavigationButton: React.FC<NavButtonProps> = ({
                     color: "white",
                     textAlign: "center",
                     fontFamily: "var(--font-oswald), 'Oswald', sans-serif",
-                    fontWeight: 700,
-                    fontSize: {
-                        xs: "13px",
-                        md: text.length > 12 ? "16px" : "18px"
-                    },
-                    letterSpacing: text.length > 12 ? "0.02em" : "0.04em",
-                    textShadow: "0 1px 2px rgba(0,0,0,0.35)",
+                    fontWeight: 400,
+                    fontSize: { xs: "18px", md: "24px" },
+                    letterSpacing: "0.02em",
+                    WebkitTextStroke: "1px rgba(0, 0, 0, 0.8)",
+                    paintOrder: "stroke fill",
+                    textShadow: "0 2px 1px rgba(0, 0, 0, 0.7)",
                     position: "relative",
+                    // The notch offsets the center of the arrow's solid face.
+                    left: directional
+                        ? { xs: mirror ? -6 : 6, md: mirror ? -12 : 12 }
+                        : 0,
+                    top: submitPlank ? 0 : -2,
                     zIndex: 1,
                     lineHeight: 1.1
                 }}
