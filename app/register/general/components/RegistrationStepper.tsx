@@ -61,7 +61,11 @@ const RegistrationStepper = ({
                     />
                 }
                 sx={theme => ({
-                    pt: { xs: 20, lg: 24 },
+                    pt: {
+                        xs: 16.5,
+                        md: 17,
+                        lg: "max(140px, calc(7.5vw - 12px))"
+                    },
                     px: { xs: 1, sm: 0 },
                     listStyle: "none",
                     "& .MuiStepLabel-root": {

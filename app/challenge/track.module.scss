@@ -194,6 +194,7 @@
 }
 .ball {
     position: absolute;
+    pointer-events: none;
     left: 50%;
     top: 50%;
     width: 2.91%;
@@ -206,7 +207,9 @@
         #b8aa94 100%
     );
     box-shadow: 0.08cqw 0.12cqw 0.12cqw rgb(20 6 0 / 0.55);
-    transform: translate(-50%, -50%);
+    &:not([style]) {
+        visibility: hidden;
+    }
 }
 .hubShadow {
     position: absolute;
@@ -506,12 +509,6 @@
 }
 .plaque:hover svg circle {
     filter: drop-shadow(0 0 0.35cqw #ffcf75);
-}
-.rotor {
-    transition: rotate 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.wheel:hover .rotor {
-    rotate: 7deg;
 }
 .drinks .drinkSpin {
     pointer-events: auto;

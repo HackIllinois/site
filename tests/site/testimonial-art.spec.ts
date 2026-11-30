@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+
+// The testimonial art is painted with its text baked in, so it must be drawn
+// at the screen's real pixel density to read sharply. Each screen downloads
+// only the size it needs.
+
+const testimonials = ["testimonial-1", "testimonial-2", "testimonial-3"];
+
+async function chosenFiles(page: import("@playwright/test").Page) {
+    await page.goto("/");
+    const files = [];
+    for (const name of testimonials) {
+        const image = page.locator(`img[src$="/${name}.webp"]`);
+        await image.scrollIntoViewIfNeeded();
+        await expect
+            .poll(() => image.evaluate(el => (el as HTMLImageElement).complete))
+            .toBe(true);
+        files.push(
+            await image.evaluate(el =>
+                new URL((el as HTMLImageElement).currentSrc).pathname
+                    .split("/")
+                    .pop()
+            )
+        );
+    }
+    return files;
+}
+
+test.describe("on a retina desktop", () => {
+    test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+
+    test("testimonials use the 2x art", async ({ page }) => {
+        expect(await chosenFiles(page)).toEqual(
+            testimonials.map(name => `${name}-2x.webp`)
+        );
+    });
+});
+
+test.describe("on a standard desktop", () => {
+    test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+
+    test("testimonials use the 1x art", async ({ page }) => {
+        expect(await chosenFiles(page)).toEqual(
+            testimonials.map(name => `${name}.webp`)
+        );
+    });
+});
+
+test.describe("on a phone", () => {
+    test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+
+    test("testimonials never download the 2x art", async ({ page }) => {
+        expect(await chosenFiles(page)).toEqual(
+            testimonials.map(name => `${name}.webp`)
+        );
+    });
+});
