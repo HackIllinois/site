@@ -29,17 +29,19 @@ export default function FrontierNewsletter() {
             <label htmlFor="frontier-email">
                 Sign up for the newsletter to get updates!
             </label>
-            <input
-                id="frontier-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="Email"
-                required
-            />
-            <button disabled={sending}>
-                {sending ? "SUBSCRIBING…" : "SUBSCRIBE"}
-            </button>
+            <div className={styles.newsletterField}>
+                <input
+                    id="frontier-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Email"
+                    required
+                />
+                <button disabled={sending}>
+                    {sending ? "SUBSCRIBING…" : "SUBSCRIBE"}
+                </button>
+            </div>
             <p role="status">{status}</p>
         </form>
     );

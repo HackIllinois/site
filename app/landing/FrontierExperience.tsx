@@ -453,10 +453,13 @@ export default function FrontierExperience() {
                         className={styles.socialLinks}
                         aria-label="HackIllinois social links"
                     >
-                        {orderedSocials.map(({ name, url, image }) => (
+                        {orderedSocials.map(({ name, url }) => (
                             <a key={name} href={url} aria-label={name}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={image} alt="" />
+                                <img
+                                    src={`/landing/updates/${name.toLowerCase()}.svg`}
+                                    alt=""
+                                />
                             </a>
                         ))}
                     </nav>
