@@ -16,7 +16,7 @@ interface NavButtonProps {
     color?: string;
     theme?: NavButtonThemeId;
     pointRight?: boolean;
-    /** No arrow plaque (uses default SVG). Prefer for mobile. */
+    /** Keep the artwork in its original orientation. */
     noDirection?: boolean;
     isMobile?: boolean;
     /** Rectangular (non-arrow) plank, used for the final Submit button. */
@@ -41,12 +41,11 @@ const NavigationButton: React.FC<NavButtonProps> = ({
     ...props
 }) => {
     const themeConfig = NAV_BUTTON_THEMES[theme] ?? NAV_BUTTON_THEMES.sunset1;
-    // One right-pointing plaque per theme; mirror for back. Mobile keeps upright.
+    // Mirror the Back artwork while keeping its label upright.
     const bg = submitPlank
         ? SUBMIT_PLANK_ASSET
         : navButtonAsset(themeConfig.id);
-    const directional = !submitPlank && !noDirection;
-    const mirror = directional && !isMobile && !pointRight;
+    const mirror = !submitPlank && !noDirection && !pointRight;
     const shadowAlpha = Math.round(themeConfig.shadowOpacity * 255)
         .toString(16)
         .padStart(2, "0");
@@ -59,7 +58,19 @@ const NavigationButton: React.FC<NavButtonProps> = ({
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                px: { xs: 2, md: 3 },
+                // Extra inset toward the tip so long labels stay inside the plaque
+                pl:
+                    isMobile || submitPlank
+                        ? 3
+                        : pointRight
+                          ? { xs: 2.5, md: 3 }
+                          : { xs: 4, md: 5 },
+                pr:
+                    isMobile || submitPlank
+                        ? 3
+                        : pointRight
+                          ? { xs: 4, md: 5 }
+                          : { xs: 2.5, md: 3 },
                 height: { xs: "50px", md: "66px" },
                 width: isMobile ? "auto" : { xs: "210px", md: "260px" },
                 minWidth: isMobile ? 120 : 210,
@@ -106,10 +117,6 @@ const NavigationButton: React.FC<NavButtonProps> = ({
                     paintOrder: "stroke fill",
                     textShadow: "0 2px 1px rgba(0, 0, 0, 0.7)",
                     position: "relative",
-                    // The notch offsets the center of the arrow's solid face.
-                    left: directional
-                        ? { xs: mirror ? -6 : 6, md: mirror ? -12 : 12 }
-                        : 0,
                     top: submitPlank ? 0 : -2,
                     zIndex: 1,
                     lineHeight: 1.1

@@ -2,12 +2,15 @@ import CheckboxGroup from "@/components/CheckboxGroupMUI";
 import CheckboxSelect from "@/components/CheckboxSelectMUI";
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import ResumeUpload from "@/components/ResumeUploadMUI";
+import { loadDraft } from "@/util/api";
+import { rememberResume } from "@/util/registration/resumeMemory";
 import TextInput from "@/components/TextInputMUI";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
 import { Box, Grid, Link, Typography } from "@mui/material";
 import { FormikProps } from "formik";
 import SectionHeader from "../components/SectionHeader";
 import {
+    DEADLINES_SENTENCE,
     PRO_LEVEL_NAME,
     PRO_LEVEL_URL,
     RESPONSE_LIMITS
@@ -141,13 +144,22 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         accentColor={accentColor}
                         value={values.hasResume || false}
                         fileName={values.resumeFileName}
-                        onUploadSuccess={fileName =>
+                        onUploadSuccess={async fileName => {
                             setValues(current => ({
                                 ...current,
                                 hasResume: true,
                                 resumeFileName: fileName
-                            }))
-                        }
+                            }));
+                            try {
+                                const draft = await loadDraft();
+                                rememberResume(draft.userId, fileName);
+                            } catch (error) {
+                                console.warn(
+                                    "[resume] Could not load the applicant id:",
+                                    error
+                                );
+                            }
+                        }}
                         error={!!touched.hasResume && Boolean(errors.hasResume)}
                         helperText={
                             touched.hasResume
@@ -251,25 +263,30 @@ const AppQuestions = ({ formik, accentColor }: AppQuestionsProps) => {
                         label={`Would you like to be considered for ${PRO_LEVEL_NAME}?`}
                         sublabelContent={
                             <Typography
-                                component="p"
+                                component="div"
                                 variant="body2"
                                 sx={{ opacity: 0.85, color: "#ffffff" }}
                             >
-                                You will have to complete a coding challenge to
-                                be eligible. Learn more about {PRO_LEVEL_NAME}{" "}
-                                <Link
-                                    href={PRO_LEVEL_URL}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    sx={{
-                                        color: "#ffffff",
-                                        fontWeight: 600,
-                                        textDecorationColor: "#ffffff"
-                                    }}
-                                >
-                                    here
-                                </Link>
-                                .
+                                <Box component="p" sx={{ m: 0, mb: 1 }}>
+                                    You must complete a coding challenge to be
+                                    eligible. {DEADLINES_SENTENCE}
+                                </Box>
+                                <Box component="p" sx={{ m: 0 }}>
+                                    Learn more about {PRO_LEVEL_NAME}{" "}
+                                    <Link
+                                        href={PRO_LEVEL_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        sx={{
+                                            color: "#ffffff",
+                                            fontWeight: 600,
+                                            textDecorationColor: "#ffffff"
+                                        }}
+                                    >
+                                        here
+                                    </Link>
+                                    .
+                                </Box>
                             </Typography>
                         }
                         optionLabel="Yes"

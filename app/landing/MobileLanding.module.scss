@@ -1,0 +1,948 @@
+@use "sass:math";
+
+// The mobile layout is drawn on Figma's 402px-wide frame (Landing / Mobile).
+// d() turns a length on that frame into one that scales with the page width,
+// like the desktop scene's cqw units. The container is .page in
+// Frontier.module.scss.
+@function d($px) {
+    @return math.div($px, 402) * 100cqw;
+}
+
+$cream: #ffefdb;
+$ink: #381d09;
+$plank-text: 0 d(2) 0 $ink;
+
+// Until hydration both layouts are in the page; CSS shows the one for the
+// screen size. FrontierExperience drops these classes once it knows.
+@media (max-width: 767.98px) {
+    .desktopOnly {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .mobileOnly {
+        display: none !important;
+    }
+}
+
+.landing {
+    background: #1c160f;
+    color: $cream;
+}
+
+.band {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+}
+
+.fill,
+.layerBox {
+    position: absolute;
+    inset: 0;
+}
+
+// Looping animations stop while their element is far off screen.
+.paused,
+.paused * {
+    animation-play-state: paused !important;
+}
+
+// ---------- the exterior and the pinned saloon entrance ----------
+
+// The exterior is Figma y 0-1902 (EXT_H in MobileSaloon.tsx). The track adds
+// --pin of scroll; the scene is sticky with its bottom on the bottom of the
+// screen, so it scrolls in normally, holds while the camera moves through the
+// doors, then lets go.
+.exteriorTrack {
+    --pin: 150lvh;
+    // No z-index: the scene's own z-index has to compete with the room's.
+    position: relative;
+    // Shows only where iOS Safari cuts the pinned scene off above its
+    // floating address bar (the room is transparent until the hand-off).
+    background: #693235;
+    height: calc(#{d(1902)} + var(--pin));
+}
+
+.noPin {
+    --pin: 0px;
+}
+
+.vhProbe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100lvh;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.exteriorScene {
+    position: sticky;
+    top: calc(100lvh - #{d(1902)});
+    height: d(1902);
+    overflow: clip;
+    // The room's wall, behind the room while it is still smaller than the
+    // screen.
+    background: #4a1e2b;
+}
+
+.exterior,
+.sceneRoom {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+.exterior {
+    z-index: 1;
+    height: d(1902);
+}
+
+.sceneRoom {
+    z-index: 0;
+}
+
+.sceneRoomInner {
+    position: relative;
+    height: d(3091);
+}
+
+.hotspot {
+    position: absolute;
+    z-index: 3;
+    border-radius: d(3);
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+    background: #fff2;
+    box-shadow: 0 0 d(10) #ffe090aa;
+}
+
+// The alternate bulb pattern over the sign (see SignBulbs).
+.signBulbs {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+// The teal box on the sign, when it shows the countdown; the digits are an
+// outline with a cyan glow.
+.clockBox {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+}
+
+.clock {
+    // Letter spacing also trails the last digit; shift back to centre.
+    padding-left: d(7.9);
+    white-space: nowrap;
+    font: 400 #{d(32.85)} / 1 var(--condensed);
+    letter-spacing: d(7.9);
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    -webkit-text-stroke: d(1.25) #c6feff;
+    filter: drop-shadow(0 0 d(1.3) #00fbff) drop-shadow(0 0 d(2.6) #00fbff)
+        drop-shadow(0 0 d(6.4) #00fbff);
+}
+
+// The fog drifts across, two copies side by side, like the desktop clouds.
+.fogWindow {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.fogTrack {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    display: flex;
+    animation: fog-drift 70s linear infinite;
+
+    img {
+        flex: 0 0 50%;
+        width: 50%;
+        height: 100%;
+        display: block;
+    }
+}
+
+@keyframes fog-drift {
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+// On the desert floor between the rock walls, behind the rocks in front.
+.tumbleweedLane {
+    position: absolute;
+    top: d(1036);
+    left: 0;
+    width: 100%;
+    height: d(26);
+    pointer-events: none;
+}
+
+.tumbleweed {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: d(26);
+    animation: mobile-tumble 6s linear infinite;
+}
+
+.tumbleweedHop {
+    animation: mobile-hop 0.75s ease-in-out infinite alternate;
+}
+
+.tumbleweed img {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: mobile-spin 1.5s linear infinite;
+}
+
+@keyframes mobile-tumble {
+    0% {
+        transform: translateX(#{d(70)});
+    }
+    45%,
+    100% {
+        transform: translateX(#{d(320)});
+    }
+}
+
+@keyframes mobile-hop {
+    to {
+        transform: translateY(#{d(-5)});
+    }
+}
+
+@keyframes mobile-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// The rim light over the rocks and sky.
+.colorDodge {
+    mix-blend-mode: color-dodge;
+    pointer-events: none;
+}
+
+// The saloon front, rising into place as it scrolls in.
+.front {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    transform-origin: 50% 70%;
+}
+
+// Behind the porch's open corners: the room wall, with the doorway cut out.
+.porchFill {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: #693235;
+}
+
+// The bird perched on the roof (see MobileSaloon).
+.bird {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+}
+
+.door {
+    position: absolute;
+    pointer-events: none;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+// ---------- the room ----------
+
+// The room follows the entrance in the page; it starts a screen (plus
+// ROOM_LANDING in MobileSaloon.tsx) up so that it is right where the camera
+// leaves it when the pin lets go.
+.room {
+    position: relative;
+    z-index: 3;
+    height: d(3091);
+    margin-top: calc(-100lvh - #{d(260)});
+    overflow: clip;
+}
+
+// Without the pinned entrance the porch overlaps the top of the room, as in
+// Figma (y 1569-1902).
+.reduced .room {
+    z-index: 1;
+    margin-top: d(-333);
+}
+
+.shader {
+    mix-blend-mode: overlay;
+    pointer-events: none;
+}
+
+.glow {
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+}
+
+.lamp {
+    transform-origin: 50% 0;
+    animation: lamp-sway 5.8s ease-in-out infinite;
+}
+
+.lampTwo {
+    animation-delay: -2.7s;
+}
+
+@keyframes lamp-sway {
+    0%,
+    100% {
+        transform: rotate(-1.6deg);
+    }
+    50% {
+        transform: rotate(1.6deg);
+    }
+}
+
+// Over the painted placeholder grid (y 3774-4454) under the "Sponsors"
+// heading; the card sits in the middle of it.
+.sponsors {
+    position: absolute;
+    z-index: 4;
+    // Figma y 3700, in the room.
+    top: d(2131);
+    left: d(39);
+    box-sizing: border-box;
+    width: d(324);
+    height: d(754);
+    padding-top: d(74);
+    display: grid;
+    align-content: center;
+    scroll-margin-top: d(8);
+}
+
+.landing .sponsors:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.sponsorsCard {
+    padding: d(34) d(32);
+    color: #381f0c;
+    text-align: center;
+    background:
+        url("/landing/mobile/nail.webp") left #{d(22)} top #{d(21.5)} / #{d(11)}
+            auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(17)} top #{d(16)} / #{d(11)}
+            auto no-repeat,
+        url("/landing/mobile/nail.webp") left #{d(20.5)} bottom #{d(25)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(19)} bottom #{d(22)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/answer.webp") center / 100% 100% no-repeat;
+}
+
+.sponsorsCardTitle {
+    margin: 0;
+    color: #4a2311;
+    font: 400 #{d(24)} / 1.2 var(--display);
+}
+
+.sponsorsCardCopy {
+    margin: d(10) 0 0;
+    font: 500 #{d(13)} / 1.4 var(--body);
+    overflow-wrap: anywhere;
+}
+
+.sponsorsCardCopy a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+}
+
+// From the FAQ down: the cave art behind content that can grow when an
+// answer opens.
+.lower {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+
+    > .band {
+        z-index: -1;
+    }
+}
+
+// MineFaq's classes for this layout. Figma y 4660 to 5340 is reserved for
+// the questions so the note below stays put unless a long answer is open.
+.questions {
+    // An open answer covers the first minecart, which rolls past below.
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    min-height: d(680);
+    padding: d(9) d(20) d(24) d(19);
+    scroll-margin-top: d(8);
+
+    h2 {
+        margin: 0;
+        text-align: center;
+        font: 400 #{d(24)} / #{d(30.8)} var(--display);
+        text-shadow: 0 d(4) 0 $ink;
+    }
+}
+
+.landing .questions:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.columns {
+    display: flex;
+    flex-direction: column;
+    gap: d(8);
+    margin-top: d(24);
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: d(8);
+    }
+
+    h3 {
+        margin: 0;
+        font: 400 #{d(16)} / #{d(23.7)} var(--condensed);
+    }
+
+    button {
+        position: relative;
+        isolation: isolate;
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: d(43);
+        padding: d(9.5) d(16);
+        border: 0;
+        color: $cream;
+        background: none;
+        text-align: left;
+        font: inherit;
+        text-shadow: $plank-text;
+        cursor: pointer;
+
+        // The plank art carries a 6px drop shadow below the board.
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 0 d(-6);
+            background: url("/landing/mobile/plank.webp") center / 100% 100%
+                no-repeat;
+        }
+
+        &:hover::before {
+            filter: brightness(1.08);
+        }
+    }
+}
+
+.faqItem {
+    position: relative;
+}
+
+.answerReveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 260ms ease,
+        opacity 180ms ease,
+        margin 260ms ease;
+}
+
+.answerRevealOpen {
+    grid-template-rows: 1fr;
+    margin-top: d(4);
+    opacity: 1;
+}
+
+.answer {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 d(36) 0 d(35);
+    color: #381f0c;
+    font: 400 #{d(12.4)} / #{d(17)} var(--body);
+    overflow-wrap: anywhere;
+    background:
+        url("/landing/mobile/nail.webp") left #{d(23)} top #{d(24)} / #{d(11)}
+            auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(21.5)} top #{d(17)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/nail.webp") left #{d(23.5)} bottom #{d(32.5)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(22)} bottom #{d(32)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/answer.webp") center / 100% 100% no-repeat;
+    transition: padding 260ms ease;
+}
+
+.answerRevealOpen .answer {
+    padding-top: d(42);
+    padding-bottom: d(46);
+}
+
+.answer a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+// The note, the minecart and the updates (Figma y 5340 to the end).
+.closing {
+    position: relative;
+    // Figma y 5340; the note starts 22px down.
+    padding-top: d(22);
+}
+
+// Everything below the note (Figma y 5845 to the end), placed from the
+// note's bottom so it moves down when the note grows.
+.closingRest {
+    position: relative;
+    height: d(1465.67);
+}
+
+// The first minecart (Figma node 2100:11, without the desktop art's drop
+// shadow), where Figma puts the mobile one: Figma y 5150, off the right edge.
+.firstCart {
+    view-timeline-name: --first-cart;
+    position: absolute;
+    // The size of the mobile Figma cart (Figma x 94 on, y 5150-5530). Placed
+    // from the top of .lower (Figma y 4660) so a growing FAQ does not move it.
+    top: d(475);
+    left: d(82.8);
+    width: d(410.3);
+    aspect-ratio: 586 / 553;
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+}
+
+// The characters' minecart (Figma y 5903-6521).
+.cartBox {
+    view-timeline-name: --rider-cart;
+    position: absolute;
+    left: 0;
+    width: 100%;
+}
+
+// Both minecarts move with the scroll. Where the browser can run that itself
+// (scroll-driven animations; iOS Safari 26+), CSS does it so the carts track
+// the page smoothly; these animations override the inline transforms that
+// MobileLanding's motion values set, which remain the fallback. The ranges
+// match usePassage: 0% when the box's top enters the bottom of the screen,
+// 100% when its bottom leaves the top.
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .firstCart > .fill {
+            animation:
+                first-cart-move linear both,
+                first-cart-fade linear both;
+            animation-timeline: --first-cart, --first-cart;
+            animation-range: cover 0% cover 100%;
+        }
+
+        .cartBox > .fill {
+            animation:
+                rider-cart-move linear both,
+                rider-cart-fade linear both;
+            animation-timeline: --rider-cart, --rider-cart;
+            animation-range: cover 0% cover 100%;
+        }
+    }
+}
+
+.firstCart > .fill,
+.cartBox > .fill {
+    will-change: transform, opacity;
+}
+
+@keyframes first-cart-move {
+    0%,
+    5% {
+        transform: translate(#{d(250)}, #{d(-150)});
+    }
+    45% {
+        transform: translate(0, 0);
+    }
+    90%,
+    100% {
+        transform: translate(#{d(-470)}, #{d(290)});
+    }
+}
+
+@keyframes first-cart-fade {
+    0%,
+    5% {
+        opacity: 0;
+    }
+    15%,
+    72% {
+        opacity: 1;
+    }
+    88%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes rider-cart-move {
+    0%,
+    5% {
+        transform: translate(#{d(-300)}, #{d(-170)});
+    }
+    42%,
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+@keyframes rider-cart-fade {
+    0%,
+    5% {
+        opacity: 0;
+    }
+    18%,
+    100% {
+        opacity: 1;
+    }
+}
+
+// The riders bob in the cart, as on desktop.
+.cartRider {
+    animation: 4.8s ease-in-out infinite;
+}
+
+.riderOrange {
+    animation-name: rider-bob-5;
+}
+
+.riderYellow {
+    animation-name: rider-bob-7;
+    animation-delay: 0.8s;
+}
+
+.riderBlue {
+    animation-name: rider-bob-6;
+    animation-delay: 1.5s;
+}
+
+@keyframes rider-bob-5 {
+    0%,
+    50%,
+    100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(-5px);
+    }
+    75% {
+        transform: translateY(1px);
+    }
+}
+
+@keyframes rider-bob-6 {
+    0%,
+    50%,
+    100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(-6px);
+    }
+    75% {
+        transform: translateY(1.2px);
+    }
+}
+
+@keyframes rider-bob-7 {
+    0%,
+    50%,
+    100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(-7px);
+    }
+    75% {
+        transform: translateY(1.4px);
+    }
+}
+
+.updates {
+    position: absolute;
+    // Figma y 6682, from the note's bottom (5845).
+    top: d(836.67);
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    h2 {
+        width: d(290);
+        margin: 0;
+        text-align: center;
+        font: 400 #{d(24)} / #{d(30.8)} var(--display);
+        text-shadow: 0 d(4) 0 $ink;
+    }
+}
+
+.socialLinks {
+    display: grid;
+    grid-template-columns: repeat(3, d(75));
+    gap: d(18) d(27);
+    margin-top: d(24);
+
+    a {
+        display: grid;
+        place-items: center;
+        width: d(75);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #6c4528;
+        box-shadow: 0 d(3) 0 $ink;
+
+        &:hover {
+            background: #825530;
+        }
+    }
+
+    // The icons (/landing/updates, as on desktop) carry their own shadow.
+    img {
+        width: 48%;
+        height: 48%;
+        object-fit: contain;
+    }
+}
+
+.newsletterWrap {
+    margin-top: d(30);
+}
+
+// The input and button sit in a box (FrontierNewsletter's fieldClassName);
+// it drops out of the layout so they stay in this grid.
+.newsletterField {
+    display: contents;
+}
+
+.newsletter {
+    display: grid;
+    grid-template-columns: d(176) d(123);
+    width: d(300);
+    font: 400 #{d(16.7)} / 1.3 var(--condensed);
+
+    label {
+        grid-column: 1 / -1;
+        margin-bottom: d(10);
+        font-size: d(19.9);
+        line-height: d(29.5);
+        white-space: nowrap;
+        text-shadow: 0 d(2.5) 0 $ink;
+    }
+
+    input {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        box-sizing: border-box;
+        width: d(280);
+        height: d(44);
+        min-width: 0;
+        margin: 0;
+        padding: 0 d(70) 0 d(10);
+        border-style: solid;
+        border-color: #6c4528;
+        border-width: d(6) d(6) d(5) d(4);
+        border-radius: d(7.8);
+        color: #321e10;
+        background: $cream;
+        box-shadow:
+            0 d(2) 0 $ink,
+            inset 0 #{d(2)} 0 rgb(56 29 9 / 20%);
+        // 16px or more, so iOS does not zoom in on focus.
+        font: 400 max(16px, #{d(16)}) / 1 var(--body);
+
+        // The text stays 16px (iOS zoom); only the placeholder is smaller.
+        &::placeholder {
+            color: #7a7a7a;
+            font-size: d(13);
+            opacity: 1;
+        }
+    }
+
+    button {
+        grid-row: 2;
+        grid-column: 2;
+        z-index: 1;
+        height: d(44);
+        padding: 0 0 d(4);
+        border: 0;
+        color: $cream;
+        background: url("/landing/mobile/subscribe.webp") center / 100% 100%
+            no-repeat;
+        font: inherit;
+        text-shadow: 0 d(2) 0 $ink;
+        cursor: pointer;
+
+        &:hover {
+            filter: brightness(1.08);
+        }
+    }
+
+    p {
+        grid-column: 1 / -1;
+        margin: 0;
+        text-align: center;
+        text-shadow: 0 d(2) 0 $ink;
+    }
+
+    p:not(:empty) {
+        margin-top: d(10);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .answerReveal,
+    .answer {
+        transition: none;
+    }
+    .fogTrack,
+    .lamp,
+    .cartRider {
+        animation: none;
+    }
+}
+
+// ---------- testimonial boards (live text) ----------
+
+// Where a board sits in the room; its height follows the text.
+.boardSlot {
+    position: absolute;
+}
+
+// The board art, 9-sliced: its 45px edge (nailed corners, wood rim) stays
+// put while the paper stretches with the quote.
+.board {
+    box-sizing: border-box;
+    margin: 0;
+    border: d(45) solid transparent;
+    border-image-slice: 135 fill;
+    border-image-width: d(45);
+    border-image-repeat: stretch;
+    color: #381f0c;
+
+    blockquote {
+        margin: 0;
+        // 14px: Figma's 10px is too small to read on a phone.
+        font: 400 14px / 1.37 var(--body);
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    figcaption {
+        margin-top: 4px;
+        margin-bottom: d(-8);
+        text-align: right;
+        font:
+            400 17px / 1.1 var(--hand),
+            cursive;
+    }
+}
+
+// ---------- the Howdy note (live text) ----------
+
+.noteSlot {
+    position: relative;
+    width: d(382.33);
+}
+
+// The paper, 9-sliced like the boards: the pin, the ornate corners, the frame
+// and the logo stay put while the middle of the paper stretches with the
+// letter. Art is 3x: slices top 100, sides 95, bottom 175 (Figma px).
+.note {
+    box-sizing: border-box;
+    min-height: d(483.33);
+    margin: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-width: d(100) d(95) d(175);
+    border-image-source: url("/landing/mobile/howdy-paper.webp");
+    border-image-slice: 300 285 525 fill;
+    border-image-width: d(100) d(95) d(175);
+    border-image-repeat: stretch;
+}
+
+// The letter, at Figma's text box (x 96, y 99.6) widened to the frame, and
+// tilted with the paper. 14px rather than Figma's 10px, for phones.
+.letter {
+    width: d(228);
+    margin: d(-0.4) 0 d(-79) d(-7);
+    transform: rotate(-2.25deg);
+    transform-origin: 0 0;
+    color: #381f0c;
+    font: 500 14px / 1.37 var(--body);
+
+    p {
+        margin: 0 0 0.85em;
+    }
+
+    strong {
+        font-weight: 800;
+    }
+}
+
+.greeting,
+.signoff {
+    font:
+        700 19px / 1.2 var(--hand),
+        cursive;
+}
+
+.signoff {
+    margin: 1.2em 0 0 !important;
+}

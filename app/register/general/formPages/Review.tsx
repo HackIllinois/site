@@ -24,8 +24,10 @@ import {
     MLH_CONTEST_TERMS_URL,
     MLH_PRIVACY_POLICY_URL,
     OTHER_SCHOOL_OPTION,
-    PRO_LEVEL_NAME,
-    REGISTRATION_DEADLINE
+    DEADLINES_SENTENCE,
+    GENERAL_DEADLINE,
+    PRIORITY_DEADLINE,
+    PRO_LEVEL_NAME
 } from "../constants/registration";
 
 type ReviewRow = {
@@ -77,8 +79,7 @@ const buildSections = (
             { label: "Last Name", value: values.lastName },
             { label: "Preferred Name", value: values.preferredName },
             { label: "Phone Number", value: values.phoneNumber },
-            { label: "Age", value: values.age },
-            { label: "Email", value: values.email }
+            { label: "Age", value: values.age }
         ]
     },
     {
@@ -241,8 +242,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
         | "mlhDataSharingAcknowledge"
         | "proChallengeAcknowledge"
         | "legalAcknowledge"
-        | "mlhNewsletter"
-        | "optInHackNewsletter";
+        | "mlhNewsletter";
 
     // Shared props so every checkbox matches the earlier steps.
     const ack = (field: AckField) => ({
@@ -258,7 +258,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
         <Box sx={{ px: { xs: 3, md: 6 }, width: "100%" }}>
             <SectionHeader
                 title="REVIEW & SUBMIT"
-                description={`Check that your responses look correct. You won’t be able to make changes once you submit. Registration closes on ${REGISTRATION_DEADLINE}.`}
+                description={`Review your responses before submitting, as changes cannot be made afterward. ${DEADLINES_SENTENCE}`}
             />
 
             <Stack spacing={{ xs: 2, md: 2.5 }}>
@@ -311,7 +311,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                     <Grid size={12}>
                         <CheckboxSelect
                             {...ack("proChallengeAcknowledge")}
-                            label={`I understand that in order to be considered for ${PRO_LEVEL_NAME}, I must complete the challenge I receive after submitting this form before registration closes on ${REGISTRATION_DEADLINE}.`}
+                            label={`I understand that in order to be considered for ${PRO_LEVEL_NAME}, I must complete the challenge I receive after submitting this form by the general deadline, ${GENERAL_DEADLINE}. To receive priority consideration, I must complete the challenge by the priority deadline, ${PRIORITY_DEADLINE}.`}
                             optionLabel="I understand"
                             required
                         />
@@ -413,14 +413,6 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                             </>
                         }
                         required
-                    />
-                </Grid>
-
-                <Grid size={12}>
-                    <CheckboxSelect
-                        {...ack("optInHackNewsletter")}
-                        label="Newsletter Opt-In"
-                        optionLabel="Opt-in to the HackIllinois newsletter."
                     />
                 </Grid>
             </Grid>

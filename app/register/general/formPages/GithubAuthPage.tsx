@@ -8,7 +8,7 @@ import { LOCAL_AUTH_ENABLED } from "@/util/api-config";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { REGISTRATION_DEADLINE } from "../constants/registration";
+import { GENERAL_DEADLINE, PRIORITY_DEADLINE } from "../constants/registration";
 
 const authButtonSx = {
     backgroundColor: "#75462d",
@@ -38,6 +38,7 @@ const authButtonSx = {
 };
 
 const REDIRECT_ATTEMPTED_KEY = "googleAuthRedirectAttempted";
+const INCOMPLETE_SIGN_IN = "Sign in could not be completed. Please try again.";
 
 type LocalSignInMode = "existing" | "fresh";
 
@@ -62,7 +63,7 @@ const GithubAuthPage = ({
                 : `Sign in error: ${errorParam}. Please try again.`;
         }
         if (sessionStorage.getItem(REDIRECT_ATTEMPTED_KEY)) {
-            return "Sign in could not be completed. Please try again.";
+            return INCOMPLETE_SIGN_IN;
         }
         return "";
     });
@@ -138,6 +139,12 @@ const GithubAuthPage = ({
 
     if (!LOCAL_AUTH_ENABLED) {
         if (signInError) {
+            const canOpenOfficialRegistration =
+                signInError === INCOMPLETE_SIGN_IN &&
+                typeof window !== "undefined" &&
+                window.location.pathname === "/register/general" &&
+                window.location.hostname.endsWith(".systems-f4f.workers.dev");
+
             return (
                 <Box
                     sx={{
@@ -152,7 +159,9 @@ const GithubAuthPage = ({
                     }}
                 >
                     <Alert severity="error" sx={{ mb: 3, maxWidth: 500 }}>
-                        {signInError}
+                        {canOpenOfficialRegistration
+                            ? "Sign in could not be completed. Your browser may be blocking the preview’s sign-in cookie."
+                            : signInError}
                     </Alert>
                     <Button
                         variant="contained"
@@ -161,6 +170,15 @@ const GithubAuthPage = ({
                     >
                         Try signing in with Google again
                     </Button>
+                    {canOpenOfficialRegistration && (
+                        <Button
+                            href="https://register.hackillinois.org/register"
+                            variant="contained"
+                            sx={{ ...authButtonSx, mt: 2 }}
+                        >
+                            Open official registration
+                        </Button>
+                    )}
                 </Box>
             );
         }
@@ -212,7 +230,11 @@ const GithubAuthPage = ({
                 >
                     Sign in to get started!
                     <br />
-                    Registration closes on {REGISTRATION_DEADLINE}.
+                    <strong>Priority deadline:</strong> {PRIORITY_DEADLINE}
+                    <br />
+                    <strong>General deadline:</strong> {GENERAL_DEADLINE}
+                    <br />
+                    Apply by the priority deadline for priority consideration.
                 </Typography>
 
                 {/* Priority and final deadline boxes */}

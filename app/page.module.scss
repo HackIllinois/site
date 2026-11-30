@@ -11,9 +11,8 @@
     pointer-events: none;
 }
 
-// The clock and register link sit inside .signLayer, positioned against the
-// boxes drawn in marquee-sign.webp (1181 x 1459), so they stay on the art at any
-// size.
+// The Apply Now sign sits inside .signLayer, positioned against
+// desktop-sign.webp (1181 x 1459), so it stays on the art at any size.
 
 .signLayer img {
     display: block;
@@ -21,10 +20,22 @@
     height: auto;
 }
 
-// marquee-sign-bulbs.webp (the other bulb pattern) sits exactly over the sign.
+// desktop-sign-bulbs.webp (the flickered bulbs) sits exactly over the sign.
 .signLayer img.signAlternate {
     position: absolute;
     inset: 0;
+}
+
+// The Apply Now plate (Figma 3494:8885) at x 458-798, y 513-615 in
+// desktop-sign.webp. The ApplyNow component sizes its arrow and glow from
+// the plate's width.
+.signLayer .signApply {
+    position: absolute;
+    z-index: 10;
+    top: 35.132%;
+    left: 38.801%;
+    width: 28.789%;
+    pointer-events: auto;
 }
 // The saloon entrance is pinned for --door-pin of scroll. It starts at
 // --door-top (porch at the bottom of the screen) and everything from the
@@ -307,15 +318,16 @@
     position: absolute;
     z-index: 1;
     inset: 0 0 auto;
-    height: 9.5cqw;
-    background: #18052f;
+    // Keep the navigation drawn into the sky covered before fading into the art.
+    height: 19cqw;
+    background: linear-gradient(#18052f 9.5cqw, transparent);
     pointer-events: none;
 }
 
 .clock {
     position: absolute;
     z-index: 1;
-    // Box at x 298-817, y 662-779 in marquee-sign.webp.
+    // Box at x 298-817, y 662-779 in the 2026-27 countdown sign art.
     top: 45.37%;
     left: 25.23%;
     width: 43.95%;
@@ -341,35 +353,35 @@
         0 0 0.36em #00f7ff;
 }
 
-.registerHotspot,
 .challengeHotspot {
     position: absolute;
     z-index: 10;
     border-radius: 0.4cqw;
 }
 
-.registerHotspot {
-    // Plate at x 515-820, y 516-620 in marquee-sign.webp.
-    top: 35.37%;
-    left: 43.61%;
-    width: 25.83%;
-    height: 7.13%;
-    pointer-events: auto;
-}
-
+// The "Learn more" plank at x 852-1118, y 466-597 in saloon-facade.webp
+// (1969 x 1561), clipped to its outline (skewed face plus the thick right
+// edge) so hovering darkens the plank itself rather than a box around it.
 .challengeHotspot {
-    top: 30%;
-    left: 43.2%;
-    width: 14.5%;
-    height: 8.5%;
+    top: 29.853%;
+    left: 43.271%;
+    width: 13.509%;
+    height: 8.392%;
+    border-radius: 0;
+    clip-path: polygon(
+        0.4% 5.3%,
+        94% 0.8%,
+        100% 14.5%,
+        100% 90.1%,
+        95.9% 94.7%,
+        1.9% 100%
+    );
+    transition: background-color 0.15s ease;
 }
 
-.registerHotspot:hover,
-.registerHotspot:focus-visible,
 .challengeHotspot:hover,
 .challengeHotspot:focus-visible {
-    background: #fff2;
-    box-shadow: 0 0 1.1cqw #ffe090aa;
+    background-color: rgb(0 0 0 / 22%);
 }
 
 .cloudWindow {
@@ -461,7 +473,12 @@
     pointer-events: auto;
 }
 
-.hangingLight {
+// The wrapper stays out of the stacking order (no z-index) so the glow can
+// blend with the wall: a stacking context here would blend it with the lamp
+// alone. Its pieces take the layer instead.
+.hangingLight::before,
+.hangingLight img,
+.lightGlow {
     z-index: 6;
 }
 
@@ -485,8 +502,47 @@
 
 // The sway lives on the image so a wrapper transform can't override it.
 .hangingLight img {
+    position: relative;
     transform-origin: 50% 0;
     animation: light-sway 5.8s ease-in-out infinite;
+}
+
+// The design's glow: three soft-light circles around the bulb, placed in the
+// 240 x 504 lantern frame. Each sways itself (a transformed wrapper would
+// isolate the blend), pivoting on the top of the chain like the lamp.
+.lightGlow {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(235 233 208 / 25%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+    animation: light-sway 5.8s ease-in-out infinite;
+}
+
+// Circle at (0, 264), 240 across.
+.lightGlowOuter {
+    top: 52.381%;
+    left: 0;
+    width: 100%;
+    transform-origin: 50% -110%;
+}
+
+// Circle at (51.88, 308.47), 133.97 across.
+.lightGlowMiddle {
+    top: 61.204%;
+    left: 21.617%;
+    width: 55.82%;
+    transform-origin: 50.85% -230.25%;
+}
+
+// Circle at (81.52, 336.97), 77.53 across.
+.lightGlowInner {
+    top: 66.859%;
+    left: 33.967%;
+    width: 32.304%;
+    background: rgb(235 233 208 / 47%);
+    transform-origin: 49.63% -434.6%;
 }
 
 // Sized so the top of each chain meets the top of the wall (239.2cqw, where
@@ -513,7 +569,9 @@
 }
 
 .lightTwo img,
-.interiorLightTwo img {
+.lightTwo .lightGlow,
+.interiorLightTwo img,
+.interiorLightTwo .lightGlow {
     animation-delay: -2.7s;
 }
 
@@ -526,7 +584,7 @@
 }
 
 .doorInterior .interiorBartender {
-    top: 46.403cqw;
+    top: 33.403cqw;
 }
 
 @keyframes light-sway {
@@ -560,9 +618,41 @@
 
 .bartender {
     z-index: 7;
-    top: calc(278cqw + var(--door-shift));
+    top: calc(265cqw + var(--door-shift));
     left: 2.2%;
     width: 62.4%;
+}
+
+// "Last year we had..." on the stair rail, leading into the stat frames.
+// Ultra 48 / 44 on the 1440px design, cream with a thin dark brown outline
+// and a 4px hard drop.
+.lastYear {
+    position: absolute;
+    z-index: 7;
+    top: calc(274.6cqw + var(--door-shift));
+    left: 7.1%;
+    width: 23cqw;
+    margin: 0;
+    pointer-events: none;
+    color: #ffefdb;
+    font: 400 3.333cqw/3.056cqw var(--display);
+    text-shadow:
+        0.07cqw 0 0 #381d09,
+        -0.07cqw 0 0 #381d09,
+        0 0.07cqw 0 #381d09,
+        0 -0.07cqw 0 #381d09,
+        0.05cqw 0.05cqw 0 #381d09,
+        -0.05cqw 0.05cqw 0 #381d09,
+        0.05cqw -0.05cqw 0 #381d09,
+        -0.05cqw -0.05cqw 0 #381d09,
+        0 0.14cqw 0 #381d09,
+        0 0.21cqw 0 #381d09,
+        0 0.278cqw 0 #381d09;
+}
+
+// The same spot in the door's interior coordinates (0 = 231.597cqw).
+.lastYear.interiorLastYear {
+    top: 43.003cqw;
 }
 
 // Cream lettering with a dark brown outline and a hard drop, per the design.
@@ -574,33 +664,25 @@
     width: 100%;
     margin: 0;
     pointer-events: none;
-    color: #fff1dc;
+    color: #ffefdb;
     text-align: center;
-    font: 400 4.2cqw/1 var(--display);
+    font: 400 3.3cqw/1 var(--display);
     letter-spacing: 0.01em;
-    // A ring of hard shadows draws the outline (text-stroke with paint-order
-    // isn't reliable on HTML text), then a short extrude and a soft drop.
+    // Offset shadows keep Ultra's overlapping glyphs free of stroke seams.
+    --outline: 1px;
+    --drop-shadow: 0 4px #381d09, 0 4px 30px #3d2b54;
+    --outline-diagonal: calc(var(--outline) * 0.7071);
     text-shadow:
-        0.24cqw 0cqw 0 #4a2311,
-        0.222cqw 0.092cqw 0 #4a2311,
-        0.17cqw 0.17cqw 0 #4a2311,
-        0.092cqw 0.222cqw 0 #4a2311,
-        0cqw 0.24cqw 0 #4a2311,
-        -0.092cqw 0.222cqw 0 #4a2311,
-        -0.17cqw 0.17cqw 0 #4a2311,
-        -0.222cqw 0.092cqw 0 #4a2311,
-        -0.24cqw 0cqw 0 #4a2311,
-        -0.222cqw -0.092cqw 0 #4a2311,
-        -0.17cqw -0.17cqw 0 #4a2311,
-        -0.092cqw -0.222cqw 0 #4a2311,
-        -0cqw -0.24cqw 0 #4a2311,
-        0.092cqw -0.222cqw 0 #4a2311,
-        0.17cqw -0.17cqw 0 #4a2311,
-        0.222cqw -0.092cqw 0 #4a2311,
-        0.12cqw 0.17cqw 0 #4a2311,
-        0.24cqw 0.34cqw 0 #4a2311,
-        0.36cqw 0.51cqw 0 #4a2311,
-        0.3cqw 0.6cqw 1.2cqw #1d0b0499;
+        var(--outline) 0 #381d09,
+        calc(-1 * var(--outline)) 0 #381d09,
+        0 var(--outline) #381d09,
+        0 calc(-1 * var(--outline)) #381d09,
+        var(--outline-diagonal) var(--outline-diagonal) #381d09,
+        calc(-1 * var(--outline-diagonal)) var(--outline-diagonal) #381d09,
+        var(--outline-diagonal) calc(-1 * var(--outline-diagonal)) #381d09,
+        calc(-1 * var(--outline-diagonal)) calc(-1 * var(--outline-diagonal))
+            #381d09,
+        var(--drop-shadow);
 }
 
 .testimonial {
@@ -610,26 +692,34 @@
 }
 
 .testimonialOne {
-    top: calc(326cqw + var(--door-shift));
+    top: calc(333cqw + var(--door-shift));
 }
 
 .testimonialTwo {
-    top: calc(365cqw + var(--door-shift));
+    top: calc(364cqw + var(--door-shift));
 }
 
 .testimonialThree {
-    top: calc(404cqw + var(--door-shift));
+    top: calc(403cqw + var(--door-shift));
 }
 
 .sponsorsComingSoon {
+    --sponsors-heading-space: 7cqw;
+    --sponsors-anchor-gap: 8px;
+    --sponsors-grid-space: calc(
+        100svh - var(--navbar-clearance) - var(--sponsors-anchor-gap) - var(
+                --sponsors-heading-space
+            )
+    );
     position: absolute;
     z-index: 10;
-    // Start at the painted Sponsors heading and keep the card centered below it.
+    // Center below the painted heading within the visible part of the grid.
     top: calc(489cqw + var(--door-shift));
     left: 11.5%;
     width: 77%;
-    min-height: 69cqw;
-    padding-top: 7cqw;
+    min-height: min(69cqw, var(--sponsors-grid-space));
+    padding-top: var(--sponsors-heading-space);
+    scroll-margin-top: var(--sponsors-anchor-gap);
     display: grid;
     place-items: center;
 }
@@ -637,7 +727,9 @@
 .sponsorsCard {
     box-sizing: border-box;
     width: max(78%, min(100%, 19rem));
-    padding: 5.5cqw 6.5cqw;
+    // Keep the artwork's padding when it fits and leave room for copy on short screens.
+    padding: clamp(1rem, (var(--sponsors-grid-space) - 13rem) / 2, 5.5cqw)
+        6.5cqw;
     background: url("/landing/frontier/parchment.webp") center / 100% 100%
         no-repeat;
     color: #372514;
@@ -673,10 +765,6 @@
     margin: calc(580cqw + var(--door-shift)) auto 0;
     width: 82.8%;
     padding-bottom: 1.5rem;
-}
-
-.sponsorsComingSoon,
-.questions {
     scroll-margin-top: 8px;
 }
 
@@ -687,16 +775,21 @@
 }
 
 .questions h2 {
+    position: relative;
+    left: 0.22cqw;
+    top: 0.16cqw;
     margin: 0;
-    color: #ffeed6;
-    font: 400 clamp(1.5rem, 1.5rem + 1.67cqw, 3rem) / 1 var(--display);
-    text-shadow: 0.12cqw 0.17cqw #54270f;
+    color: #ffefdb;
+    font: 400 3.33cqw/1 var(--display);
+    -webkit-text-stroke: 2px #381d09;
+    paint-order: stroke fill;
+    text-shadow: 0 4px #381d09;
 }
 
 .columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: max(0.5rem, 1.4cqw);
+    grid-template-columns: 1fr 1fr;
+    gap: 1.11cqw;
     margin-top: 2.2cqw;
 }
 
@@ -714,21 +807,35 @@
 }
 
 .columns button {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
     display: block;
     width: 100%;
     min-height: max(2.75rem, 4.93cqw);
     padding: 0.7em 1.1em;
     border: 0;
     color: #fff2d8;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
+    background: transparent;
     text-align: left;
     font: inherit;
     cursor: pointer;
     text-shadow: 0 0.1cqw #2a1509;
 }
 
-.columns button:hover {
-    filter: brightness(1.08);
+// The plank sits behind the label so its hard shadow does not copy the text.
+.columns button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/landing/faq/plank.webp") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.42cqw 0 #261305);
+    transition: filter 160ms ease;
+}
+
+.columns button:hover::before {
+    filter: drop-shadow(0 0.42cqw 0 #261305) brightness(1.08);
 }
 
 .answerReveal {
@@ -748,18 +855,43 @@
 .answer {
     min-height: 0;
     overflow: hidden;
-    padding: 0 3.1cqw;
-    color: #372514;
-    background: url("/landing/frontier/parchment.webp") center / 100% 100%
-        no-repeat;
-    font: clamp(1rem, 0.75rem + 0.55cqw, 1.25rem) / 1.36 var(--body);
-    overflow-wrap: anywhere;
-    transition: padding 260ms ease;
+    color: #381f0c;
+    font: 400 1.39cqw/1.35 var(--body);
 }
 
-.answerRevealOpen .answer {
-    padding-top: 2.4cqw;
-    padding-bottom: 2.4cqw;
+.answerBoard {
+    position: relative;
+    isolation: isolate;
+    margin: 0.83cqw 0 0.42cqw;
+    padding: 0.52cqw 1.04cqw 1.04cqw 0.76cqw;
+    border-image: url("/landing/faq/board.webp") 40 fill / 1.39cqw stretch;
+    filter: drop-shadow(0 0.42cqw 0 #261305);
+}
+
+// The paper and board stretch only through their middles (9-slice), so every
+// answer keeps the same Figma corners and the nails land on the same spot of
+// the paper whatever the answer's height.
+.answerPaper {
+    position: relative;
+    padding: 3.6cqw 3.2cqw;
+    border-image: url("/landing/faq/paper.webp") 70 fill / 2.43cqw stretch;
+}
+
+// Nail spots measured from the Figma frame, from the paper's corners.
+.answerPaper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        url("/landing/faq/nail.webp") left 1.46cqw top 1.84cqw / 1.04cqw 0.9cqw
+            no-repeat,
+        url("/landing/faq/nail.webp") right 1.67cqw top 1.84cqw / 1.04cqw 0.9cqw
+            no-repeat,
+        url("/landing/faq/nail.webp") left 1.46cqw bottom 1.39cqw / 1.04cqw
+            0.9cqw no-repeat,
+        url("/landing/faq/nail.webp") right 1.67cqw bottom 1.39cqw / 1.04cqw
+            0.9cqw no-repeat;
 }
 
 .answer a {
@@ -777,9 +909,9 @@
 
 .howdyNote {
     z-index: 9;
-    top: calc(699.863cqw + var(--door-shift));
-    left: -1.41%;
-    width: 46.573%;
+    top: calc(700cqw + var(--door-shift));
+    left: -1%;
+    width: 45.07%;
 }
 
 .characterCart {
@@ -788,7 +920,6 @@
     right: 0;
     width: 54%;
     aspect-ratio: 746 / 657;
-    filter: drop-shadow(0.5cqw 0.75cqw 0.45cqw #130b0790);
 }
 
 .cartBack,
@@ -885,32 +1016,43 @@
     position: relative;
     isolation: isolate;
     display: grid;
+    align-content: start;
     justify-items: center;
-    gap: 1.5rem;
-    padding: 1rem 1rem clamp(3rem, 6cqw, 6rem);
+    // Figma: 625px (11174 to 11799 in the 1440px frame), heading 38px down,
+    // 45px between heading, icons and the form.
+    gap: clamp(1.5rem, 3.125cqw, 2.8125rem);
+    min-height: 43.403cqw;
+    padding: 2.64cqw 1rem clamp(3rem, 14.44cqw, 13rem);
     text-align: center;
+    // Fallback while the art loads.
+    background: #19130c;
 
-    // Blend the existing text-free mine art into the painted scene above.
+    // One image for the whole cave: this is the same file as the last
+    // background slice (bg-saloon-4-clean, art rows 9683-11799, the old
+    // baked-in heading replaced by clean art), at the same 100% width, placed
+    // so art row 11174 (--art-end) sits at this section's top. It starts 2cqw
+    // higher so the sub-pixel edge where the slice ends is covered by
+    // identical pixels. When content runs taller (narrow screens), the art's
+    // last row is stretched below it.
     &::before {
         content: "";
         position: absolute;
         z-index: -1;
-        inset: -3cqw 0 auto;
-        height: 35cqw;
-        background: url("/landing/frontier/frontier.webp") center -87cqw / 100%
-            auto no-repeat;
-        mask-image: linear-gradient(
-            transparent,
-            #000 3cqw,
-            #000 78%,
-            transparent
-        );
+        inset: -2cqw 0 0;
+        background:
+            url("/landing/frontier/sequence/bg-saloon-4-clean.webp") center
+                calc(2cqw - (11174 - 9683) / 14.4 * 1cqw) / 100% auto no-repeat,
+            url("/landing/updates/cave-edge.png") center / 100% 100% no-repeat;
         pointer-events: none;
     }
 
     h2 {
         font: 400 clamp(1.5rem, 1rem + 2.35cqw, 3.125rem) / 1.15 var(--display);
-        text-shadow: 0.1em 0.1em #54270f;
+        color: #ffefdb;
+        // Figma uses a 1px outside stroke and 4px shadow at both sizes.
+        -webkit-text-stroke: 2px #381d09;
+        paint-order: stroke fill;
+        text-shadow: 0 4px #381d09;
     }
 }
 
@@ -926,16 +1068,18 @@
         width: clamp(2.75rem, 2rem + 4.584cqw, 6.125rem);
         aspect-ratio: 1;
         border-radius: 50%;
-        background: #684326;
+        background: #6c4528;
+        box-shadow: 0 clamp(2px, 0.28cqw, 4px) #381d09;
 
         &:hover {
             background: #825530;
         }
     }
 
+    // The Figma icons carry their own drop shadow.
     img {
-        width: 45%;
-        height: 55%;
+        width: 48%;
+        height: 48%;
         object-fit: contain;
     }
 }
@@ -963,7 +1107,7 @@
 .newsletter {
     display: flex;
     flex-wrap: wrap;
-    width: min(46rem, 100%);
+    width: min(46.875rem, 100%);
     margin-inline: auto;
     justify-content: center;
     font: 500 clamp(1rem, 0.75rem + 0.87cqw, 1.5rem) / 1.3 var(--condensed);
@@ -975,31 +1119,10 @@
 
     label {
         margin-bottom: 0.35em;
-    }
-
-    input,
-    button {
-        min-height: 2.75rem;
-        padding: 0.5em 0.75em;
-        border: 2px solid #543018;
-        border-radius: 0.4em;
-        font: inherit;
-    }
-
-    input {
-        flex: 1 1 12rem;
-        min-width: 0;
-        color: #321e10;
-        background: #fff1d9;
-    }
-
-    button {
-        flex: 0 1 auto;
-        cursor: pointer;
-        color: #fff2dc;
-        background: url("/landing/frontier/plank.webp") center / 100% 100%
-            no-repeat;
-        text-shadow: 0 0.08em #2a1509;
+        // Figma: 1px outside stroke and a 0 4px hard shadow at 32px.
+        -webkit-text-stroke: 2px #381d09;
+        paint-order: stroke fill;
+        text-shadow: 0 0.125em #381d09;
     }
 
     p:not(:empty) {
@@ -1007,15 +1130,82 @@
     }
 }
 
-@media (max-width: 850px) {
-    .navCover {
-        height: 74px;
+// Figma: a 631x68 brown frame holding a 706x51 cream input, with a 238x67
+// plank button over the input's right end (750px wide in all).
+.newsletterField {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: clamp(3rem, 2.25rem + 2.5cqw, 4.25rem);
+    font-size: clamp(1rem, 0.6rem + 1.6cqw, 2rem);
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 84.13%;
+        border-radius: 15px;
+        background: #6c4528;
+        box-shadow: 0 4px #381d09;
     }
+
+    input,
+    button {
+        position: relative;
+        font: inherit;
+    }
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        align-self: stretch;
+        margin: 0.5rem -26.93% 0.5rem 0.5rem;
+        padding: 0 calc(26.93% + 0.5em) 0 0.6em;
+        border: 1px solid #422707;
+        border-radius: 15px;
+        color: #321e10;
+        background: #ffefdb;
+        box-shadow: inset 0 4px rgba(56, 29, 9, 0.2);
+
+        &::placeholder {
+            color: #7a7a7a;
+            opacity: 1;
+        }
+    }
+
+    button {
+        z-index: 1;
+        flex: 0 0 31.73%;
+        align-self: stretch;
+        min-width: max-content;
+        padding: 0 0.6em 0.1em;
+        border: 0;
+        cursor: pointer;
+        color: #fff0db;
+        background: url("/landing/updates/plank.svg") center / 100% 100%
+            no-repeat;
+        // Figma: 1px outside stroke and a 0 4px hard shadow at 32px.
+        -webkit-text-stroke: 2px #381d09;
+        paint-order: stroke fill;
+        text-shadow: 0 0.125em #381d09;
+
+        &:disabled {
+            cursor: default;
+        }
+    }
+}
+
+@media (max-width: 850px) {
     .cloudTrack {
         animation-duration: 88s;
     }
     .clock {
         font-size: 3.8cqw;
+    }
+    .hackersHeading {
+        --outline: 0.45px;
+        --drop-shadow: 0 1.81px #381d09;
     }
 }
 
@@ -1025,11 +1215,11 @@
     }
     .cloudTrack,
     .hangingLight img,
+    .lightGlow,
     .cartCharacter {
         animation: none;
     }
-    .answerReveal,
-    .answer {
+    .answerReveal {
         transition: none;
     }
 }

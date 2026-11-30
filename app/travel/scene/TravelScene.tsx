@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Lenis, { type VirtualScrollData } from "lenis";
 import "lenis/dist/lenis.css";
 import {
@@ -165,7 +165,8 @@ export default function TravelScene({
         y => -Math.max(0, y) * (BRANCH_SPEED - 1)
     );
 
-    // The train crosses once on page load: from just off the left edge to just off the right edge.
+    // The train crosses on page load and restarts whenever the station is activated.
+    const [trainRun, setTrainRun] = useState(0);
     const trainImage = useRef<HTMLImageElement>(null);
     const trainProgress = useMotionValue(0);
     const trainTransform = useTransform(
@@ -179,28 +180,40 @@ export default function TravelScene({
     useEffect(() => {
         const image = trainImage.current;
         if (!image) return;
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        if (reduceMotion.matches) {
             trainProgress.jump(Number.NaN);
             return;
         }
         let animation: ReturnType<typeof animate> | undefined;
         let cancelled = false;
+        const stop = () => {
+            cancelled = true;
+            animation?.stop();
+        };
+        const onMotionChange = ({ matches }: MediaQueryListEvent) => {
+            if (!matches) return;
+            stop();
+            trainProgress.jump(Number.NaN);
+        };
+        reduceMotion.addEventListener("change", onMotionChange);
         // Wait for the artwork so the visitor sees the whole crossing.
         image
             .decode()
             .catch(() => undefined)
             .then(() => {
                 if (cancelled) return;
+                trainProgress.jump(0);
                 animation = animate(trainProgress, 1, {
                     duration: TRAIN_SECONDS,
                     ease: "linear"
                 });
             });
         return () => {
-            cancelled = true;
-            animation?.stop();
+            reduceMotion.removeEventListener("change", onMotionChange);
+            stop();
         };
-    }, [trainProgress]);
+    }, [trainProgress, trainRun]);
 
     return (
         <main className={pageStyles.page}>
@@ -223,6 +236,8 @@ export default function TravelScene({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src="/travel/frontier/motion/desktop/background.webp"
+                            // The page's largest paint: fetch it before the other scene layers.
+                            fetchPriority="high"
                             alt=""
                             width={1440}
                             height={3132}
@@ -261,9 +276,15 @@ export default function TravelScene({
                     <SceneLayerArt name="branch" />
                 </motion.div>
             </div>
-            {/* The title drifts with the scene. */}
+            {/* The title and station control drift with the scene. */}
             <motion.div className={styles.drift} style={{ y: backdropY }}>
                 {hero}
+                <button
+                    type="button"
+                    className={styles.station}
+                    aria-label="Replay train animation"
+                    onClick={() => setTrainRun(run => run + 1)}
+                />
             </motion.div>
             {children}
         </main>

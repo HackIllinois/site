@@ -38,8 +38,10 @@
         justify-content: center;
         line-height: 1;
         font-size: clamp(30px, 4.2vw, 64px);
-        color: #fff2d7;
-        text-shadow: 2px 3px #4b2539;
+        color: #fff;
+        -webkit-text-stroke: 2px #3d2b54;
+        paint-order: stroke fill;
+        text-shadow: 0 4px #3d2b54;
         transform: rotate(2deg);
         scroll-margin-top: 80px;
     }
@@ -116,7 +118,10 @@
     max-width: 800px;
     h2 {
         font-size: clamp(28px, 3.15vw, 46px);
-        text-shadow: 2px 3px #6b3741;
+        color: #faf0e2;
+        -webkit-text-stroke: 2px #6a6a6a;
+        paint-order: stroke fill;
+        text-shadow: 0 4px #3d2b54;
         padding-bottom: 16px;
         margin-bottom: 14px;
         scroll-margin-top: 30px;

@@ -118,30 +118,31 @@ export type RegistrationApplicationDraftBody = {
 };
 
 /** Includes fields available only on the frontend. */
-export type RegistrationApplicationDraftBodyForm =
-    RegistrationApplicationDraftBody & {
-        travelAcknowledge?: boolean;
-        requestTravelReimbursement?: boolean;
-        reviewedAcknowledge?: boolean;
-        codeOfConductAcknowledge?: boolean;
-        mlhDataSharingAcknowledge?: boolean;
-        optInHackNewsletter?: boolean;
-        otherSchool?: string;
-        otherMajor?: string;
-        otherAttribution?: string;
-        otherEventInterest?: string;
-        otherVcInvolvement?: string;
-        proChallengeAcknowledge?: boolean;
-        hasResume?: boolean;
-        /** Display only (review page); not sent to the API. */
-        resumeFileName?: string;
-        legalAcknowledge?: boolean;
-        // Only used by the old, now-unused HackExperience/Transportation pages.
-        hasAllergies?: boolean;
-        allergyTypes?: string[];
-        otherAllergyText?: string;
-        transportationMethod?: string;
-    };
+export type RegistrationApplicationDraftBodyForm = Omit<
+    RegistrationApplicationDraftBody,
+    "email"
+> & {
+    travelAcknowledge?: boolean;
+    requestTravelReimbursement?: boolean;
+    reviewedAcknowledge?: boolean;
+    codeOfConductAcknowledge?: boolean;
+    mlhDataSharingAcknowledge?: boolean;
+    otherSchool?: string;
+    otherMajor?: string;
+    otherAttribution?: string;
+    otherEventInterest?: string;
+    otherVcInvolvement?: string;
+    proChallengeAcknowledge?: boolean;
+    hasResume?: boolean;
+    /** Display only (review page); not sent to the API. */
+    resumeFileName?: string;
+    legalAcknowledge?: boolean;
+    // Only used by the old, now-unused HackExperience/Transportation pages.
+    hasAllergies?: boolean;
+    allergyTypes?: string[];
+    otherAllergyText?: string;
+    transportationMethod?: string;
+};
 
 export type RegistrationResponseFieldInfo = {
     key: keyof RegistrationApplicationDraftBody;
@@ -220,6 +221,7 @@ export type ChallengeTierProgress = {
 
 export type ChallengeTierStatus = ChallengeTierProgress & {
     tier: ChallengeTier;
+    passPoints?: number;
     passed: boolean;
     unlocked: boolean;
 };

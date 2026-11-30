@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import styles from "../page.module.scss";
+import pageStyles from "../page.module.scss";
 import { prizesEnabled } from "../prizes/availability";
 
 const questions = [
@@ -70,7 +70,15 @@ const questions = [
     ]
 ] as const;
 
-export default function MineFaq() {
+// The class names below must exist in whichever module is passed in.
+type FaqStyles = Readonly<Record<string, string>>;
+
+/** `styles` swaps in another layout's classes (the mobile page's). */
+export default function MineFaq({
+    styles = pageStyles
+}: {
+    styles?: FaqStyles;
+}) {
     const [active, setActive] = useState<number | null>(null);
 
     function item(index: number) {
@@ -98,7 +106,11 @@ export default function MineFaq() {
                     className={`${styles.answerReveal} ${isOpen ? styles.answerRevealOpen : ""}`}
                     inert={!isOpen}
                 >
-                    <div className={styles.answer}>{answer}</div>
+                    <div className={styles.answer}>
+                        <div className={styles.answerBoard}>
+                            <div className={styles.answerPaper}>{answer}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         );

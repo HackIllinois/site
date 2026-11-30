@@ -7,11 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./Navbar.module.scss";
 
 const destinations = [
+    ["Sponsors", "/#sponsors"],
+    ["FAQ", "/#faq"],
     ["Job Board", "/job-board"],
     ["Travel", "/travel"],
     ["Prizes", "/prizes"],
-    ["Sponsors", "/#sponsors"],
-    ["FAQ", "/#faq"],
     ["HackOutlaws", "/challenge"]
 ].filter(([, href]) => href !== "/prizes" || prizesEnabled);
 
@@ -169,6 +169,20 @@ export default function Navbar() {
                     ))}
                 </nav>
             </div>
+            <a
+                className={styles.mlhBadge}
+                href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=black"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src="/assets/mlh.svg"
+                    alt="Major League Hacking 2027 Hackathon Season"
+                    width="393"
+                    height="688"
+                />
+            </a>
         </header>
     );
 }

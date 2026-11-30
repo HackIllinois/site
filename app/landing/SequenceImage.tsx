@@ -25,8 +25,9 @@ type Props = {
 /**
  * One of the landing page's pre-built WebP images (see sequenceAssets.ts).
  * Files with a half-width `-small` variant get a srcset so phones download
- * only what they can show. The files are already optimized, so like
- * SceneArt this is a plain <img> rather than next/image.
+ * only what they can show. Art with baked-in text also has a `-2x` variant,
+ * so retina screens draw it sharply. The files are already optimized, so
+ * like SceneArt this is a plain <img> rather than next/image.
  */
 export default function SequenceImage({
     name,
@@ -54,7 +55,13 @@ export default function SequenceImage({
     const src = `${base}${name}.webp`;
     const srcSet =
         "small" in asset
-            ? `${base}${name}-small.webp ${asset.small}w, ${src} ${asset.width}w`
+            ? [
+                  `${base}${name}-small.webp ${asset.small}w`,
+                  `${src} ${asset.width}w`,
+                  "large" in asset && `${base}${name}-2x.webp ${asset.large}w`
+              ]
+                  .filter(Boolean)
+                  .join(", ")
             : undefined;
     return (
         // eslint-disable-next-line @next/next/no-img-element
