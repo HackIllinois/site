@@ -12,18 +12,20 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         const tiers = [1, 2, 3].map(tier => {
             const done = tier <= passed;
             const instanceId = `tier${tier}-sample`;
+            const passPoints = [1120, 7162, 12787][tier - 1];
             return {
                 tier,
+                passPoints,
                 instanceId,
                 passed: done,
                 unlocked: tier <= passed + 1,
-                bestScore: done ? 300 : 0,
+                bestScore: done ? passPoints : 0,
                 normalizedScore: done ? 1 : 0,
                 attempts: done ? 1 : 0,
                 lastReport: done
                     ? {
                           instance: instanceId,
-                          score: 300,
+                          score: passPoints,
                           completed: 3,
                           totalOrders: 3,
                           onTime: 3,
@@ -75,6 +77,9 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
     await expect(
         page.getByRole("button", { name: "Tier 2 Locked" })
     ).toBeDisabled();
+    await expect(page.getByLabel("Selected tier status")).toContainText(
+        "Reach 1,120 points"
+    );
     for (const tier of [1, 2]) {
         await page.locator('input[type="file"]').setInputFiles({
             name: "plan.json",
