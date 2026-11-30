@@ -94,6 +94,29 @@ const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
         })
         .click();
 
+test("applicants with Yugoslavia in a draft must select a current country", async ({
+    page
+}, testInfo) => {
+    await mockApi(page, { ...draft, country: "Yugoslavia" }, testInfo);
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#background-information$/);
+
+    const country = page.locator("#country").getByRole("combobox");
+    await expect(country).toHaveValue("");
+    await next(page, testInfo, "APPLICATION");
+    await expect(
+        page.getByText("Choose a current country of residence")
+    ).toBeVisible();
+
+    await country.fill("Yugoslavia");
+    await expect(page.getByText("No options")).toBeVisible();
+    await country.fill("Montenegro");
+    await page.getByRole("option", { name: "Montenegro", exact: true }).click();
+    await expect(country).toHaveValue("Montenegro");
+    await next(page, testInfo, "APPLICATION");
+    await expect(page).toHaveURL(/#application-questions$/);
+});
+
 const uploadResume = async (page: Page) => {
     await page.locator("input[type=file][name=hasResume]").setInputFiles({
         name: "resume.pdf",
