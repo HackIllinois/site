@@ -591,33 +591,25 @@
     width: 100%;
     margin: 0;
     pointer-events: none;
-    color: #fff1dc;
+    color: #ffefdb;
     text-align: center;
     font: 400 3.3cqw/1 var(--display);
     letter-spacing: 0.01em;
-    // A ring of hard shadows draws the outline (text-stroke with paint-order
-    // isn't reliable on HTML text), then a short extrude and a soft drop.
+    // Offset shadows keep Ultra's overlapping glyphs free of stroke seams.
+    --outline: 1px;
+    --drop-shadow: 0 4px #381d09, 0 4px 30px #3d2b54;
+    --outline-diagonal: calc(var(--outline) * 0.7071);
     text-shadow:
-        0.24cqw 0cqw 0 #4a2311,
-        0.222cqw 0.092cqw 0 #4a2311,
-        0.17cqw 0.17cqw 0 #4a2311,
-        0.092cqw 0.222cqw 0 #4a2311,
-        0cqw 0.24cqw 0 #4a2311,
-        -0.092cqw 0.222cqw 0 #4a2311,
-        -0.17cqw 0.17cqw 0 #4a2311,
-        -0.222cqw 0.092cqw 0 #4a2311,
-        -0.24cqw 0cqw 0 #4a2311,
-        -0.222cqw -0.092cqw 0 #4a2311,
-        -0.17cqw -0.17cqw 0 #4a2311,
-        -0.092cqw -0.222cqw 0 #4a2311,
-        -0cqw -0.24cqw 0 #4a2311,
-        0.092cqw -0.222cqw 0 #4a2311,
-        0.17cqw -0.17cqw 0 #4a2311,
-        0.222cqw -0.092cqw 0 #4a2311,
-        0.12cqw 0.17cqw 0 #4a2311,
-        0.24cqw 0.34cqw 0 #4a2311,
-        0.36cqw 0.51cqw 0 #4a2311,
-        0.3cqw 0.6cqw 1.2cqw #1d0b0499;
+        var(--outline) 0 #381d09,
+        calc(-1 * var(--outline)) 0 #381d09,
+        0 var(--outline) #381d09,
+        0 calc(-1 * var(--outline)) #381d09,
+        var(--outline-diagonal) var(--outline-diagonal) #381d09,
+        calc(-1 * var(--outline-diagonal)) var(--outline-diagonal) #381d09,
+        var(--outline-diagonal) calc(-1 * var(--outline-diagonal)) #381d09,
+        calc(-1 * var(--outline-diagonal)) calc(-1 * var(--outline-diagonal))
+            #381d09,
+        var(--drop-shadow);
 }
 
 .testimonial {
@@ -710,9 +702,9 @@
     margin: 0;
     color: #ffefdb;
     font: 400 3.33cqw/1 var(--display);
-    -webkit-text-stroke: 0.07cqw #381d09;
+    -webkit-text-stroke: 2px #381d09;
     paint-order: stroke fill;
-    text-shadow: 0 0.28cqw 0 #381d09;
+    text-shadow: 0 4px #381d09;
 }
 
 .columns {
@@ -978,10 +970,11 @@
 
     h2 {
         font: 400 clamp(1.5rem, 1rem + 2.35cqw, 3.125rem) / 1.15 var(--display);
-        // Figma: 1px outside stroke and a 0 4px hard shadow at 48px.
+        color: #ffefdb;
+        // Figma uses a 1px outside stroke and 4px shadow at both sizes.
         -webkit-text-stroke: 2px #381d09;
         paint-order: stroke fill;
-        text-shadow: 0 0.0833em #381d09;
+        text-shadow: 0 4px #381d09;
     }
 }
 
@@ -1131,6 +1124,10 @@
     }
     .clock {
         font-size: 3.8cqw;
+    }
+    .hackersHeading {
+        --outline: 0.45px;
+        --drop-shadow: 0 1.81px #381d09;
     }
 }
 
