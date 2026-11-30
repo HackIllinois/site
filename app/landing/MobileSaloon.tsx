@@ -14,7 +14,7 @@ import {
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
 import MarqueeClock from "./MarqueeClock";
-import MobileLayer, { cq } from "./MobileLayer";
+import MobileLayer, { cq, layerBox } from "./MobileLayer";
 import { mobileDoorway, mobileLayers, mobileSign } from "./mobileLayers";
 import styles from "./MobileLanding.module.scss";
 import useMobilePaused from "./useMobilePaused";
@@ -24,6 +24,16 @@ import useMobilePaused from "./useMobilePaused";
 // MobileLanding.module.scss.
 export const EXT_H = 1902;
 export const ROOM_TOP = 1569;
+
+// The bartender stands behind the bar, whose top edge is at Figma y 2403.
+// Both copies of him are clipped just below it, so however far down his rise
+// starts, his legs and boots never show under the counter.
+const BAR_TOP = 2404;
+const BARTENDER = mobileLayers["room-bartender"];
+export const bartenderClip = `inset(0 0 ${cq(BARTENDER.y + BARTENDER.h - BAR_TOP)} 0)`;
+
+// The bird on the saloon roof (from the desktop design, scaled like the facade).
+const BIRD = { x: 77.79, y: 1108.78, w: 27.14, h: 72.71 };
 // The facade is the desktop one scaled down; the desktop door art (225 x 293)
 // covers its 216 x 285 doorway with a 1px / 5px margin.
 const DOOR_K = mobileDoorway.w / 216;
@@ -352,15 +362,19 @@ export default function MobileSaloon({
                             <MobileLayer name="room-base" originY={ROOM_TOP} />
                             <MobileLayer name="room-mid" originY={ROOM_TOP} />
                             {/* same order as the page room: the bartender stands behind the table (room-upper) */}
-                            <motion.div
-                                className={styles.layerBox}
-                                style={{ y: bartenderY }}
+                            <div
+                                style={{
+                                    ...layerBox("room-bartender", ROOM_TOP),
+                                    clipPath: bartenderClip
+                                }}
                             >
-                                <MobileLayer
-                                    name="room-bartender"
-                                    originY={ROOM_TOP}
-                                />
-                            </motion.div>
+                                <motion.div
+                                    className={styles.fill}
+                                    style={{ y: bartenderY }}
+                                >
+                                    <MobileLayer name="room-bartender" fill />
+                                </motion.div>
+                            </div>
                             <MobileLayer name="room-upper" originY={ROOM_TOP} />
                             <MobileLayer
                                 name="room-glow-1"
@@ -518,6 +532,22 @@ export default function MobileSaloon({
                             }}
                         />
                         <MobileLayer name="ext-front" originY={FRONT.y} />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            src="/landing/mobile/ext-bird.webp"
+                            width={108}
+                            height={288}
+                            alt=""
+                            aria-hidden="true"
+                            className={styles.bird}
+                            style={{
+                                left: cq(BIRD.x),
+                                top: cq(BIRD.y - FRONT.y),
+                                width: cq(BIRD.w),
+                                height: cq(BIRD.h)
+                            }}
+                            draggable={false}
+                        />
                         {doorStates.map((state, i) => (
                             <motion.div
                                 key={state}

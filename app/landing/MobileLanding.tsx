@@ -14,7 +14,7 @@ import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
 import MineFaq from "./MineFaq";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
-import MobileSaloon, { ROOM_TOP } from "./MobileSaloon";
+import MobileSaloon, { bartenderClip, ROOM_TOP } from "./MobileSaloon";
 import styles from "./MobileLanding.module.scss";
 import useMobilePaused from "./useMobilePaused";
 
@@ -222,7 +222,10 @@ export default function MobileLanding({ className }: { className?: string }) {
                 <Board name="room-board-3" reduce={reduce} />
                 <div
                     ref={bartenderRef}
-                    style={layerBox("room-bartender", ROOM_TOP)}
+                    style={{
+                        ...layerBox("room-bartender", ROOM_TOP),
+                        clipPath: bartenderClip
+                    }}
                 >
                     <motion.div
                         className={styles.fill}
@@ -333,9 +336,9 @@ export default function MobileLanding({ className }: { className?: string }) {
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                            src="/landing/frontier/sequence/minecart-1.webp"
-                            width={607}
-                            height={574}
+                            src="/landing/mobile/first-cart.webp"
+                            width={1172}
+                            height={1106}
                             alt=""
                             loading="lazy"
                             decoding="async"
@@ -407,10 +410,13 @@ export default function MobileLanding({ className }: { className?: string }) {
                             className={styles.socialLinks}
                             aria-label="HackIllinois social links"
                         >
-                            {orderedSocials.map(({ name, url, image }) => (
+                            {orderedSocials.map(({ name, url }) => (
                                 <a key={name} href={url} aria-label={name}>
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={image} alt="" />
+                                    <img
+                                        src={`/landing/updates/${name.toLowerCase()}.svg`}
+                                        alt=""
+                                    />
                                 </a>
                             ))}
                         </nav>

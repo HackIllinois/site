@@ -267,6 +267,14 @@ $plank-text: 0 d(2) 0 $ink;
     background: #693235;
 }
 
+// The bird perched on the roof (see MobileSaloon).
+.bird {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+}
+
 .door {
     position: absolute;
     pointer-events: none;
@@ -526,17 +534,17 @@ $plank-text: 0 d(2) 0 $ink;
     height: d(1971);
 }
 
-// The first minecart (desktop art, 607 x 574), where Figma puts the mobile
-// one: Figma y 5150, running off the right edge.
+// The first minecart (Figma node 2100:11, without the desktop art's drop
+// shadow), where Figma puts the mobile one: Figma y 5150, off the right edge.
 .firstCart {
     view-timeline-name: --first-cart;
     position: absolute;
     // The size of the mobile Figma cart (Figma x 94 on, y 5150-5530). Placed
     // from the top of .lower (Figma y 4660) so a growing FAQ does not move it.
     top: d(475);
-    left: d(80);
-    width: d(425);
-    aspect-ratio: 607 / 574;
+    left: d(82.8);
+    width: d(410.3);
+    aspect-ratio: 586 / 553;
 
     img {
         display: block;
@@ -734,11 +742,11 @@ $plank-text: 0 d(2) 0 $ink;
         }
     }
 
+    // The icons (/landing/updates, as on desktop) carry their own shadow.
     img {
-        width: 46%;
-        height: 46%;
+        width: 48%;
+        height: 48%;
         object-fit: contain;
-        filter: drop-shadow(0 d(1.6) 0 $ink);
     }
 }
 
@@ -787,6 +795,13 @@ $plank-text: 0 d(2) 0 $ink;
             inset 0 #{d(2)} 0 rgb(56 29 9 / 20%);
         // 16px or more, so iOS does not zoom in on focus.
         font: 400 max(16px, #{d(16)}) / 1 var(--body);
+
+        // The text stays 16px (iOS zoom); only the placeholder is smaller.
+        &::placeholder {
+            color: #7a7a7a;
+            font-size: d(13);
+            opacity: 1;
+        }
     }
 
     button {
