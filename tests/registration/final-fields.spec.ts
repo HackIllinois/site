@@ -93,10 +93,10 @@ const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
         })
         .click();
 
-test("applicants with Yugoslavia in a draft must select a current country", async ({
+test("applicants without a country in their draft must select a country", async ({
     page
 }, testInfo) => {
-    await mockApi(page, { ...draft, country: "Yugoslavia" }, testInfo);
+    await mockApi(page, { ...draft, country: "" }, testInfo);
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#background-information$/);
 
@@ -104,7 +104,7 @@ test("applicants with Yugoslavia in a draft must select a current country", asyn
     await expect(country).toHaveValue("");
     await next(page, testInfo, "APPLICATION");
     await expect(
-        page.getByText("Choose a current country of residence")
+        page.getByText("Country is required", { exact: true })
     ).toBeVisible();
 
     await country.fill("Yugoslavia");
