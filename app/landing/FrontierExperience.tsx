@@ -171,13 +171,14 @@ export default function FrontierExperience() {
     // so it needs no fade.
     const firstCartX = useTransform(
         progress,
-        [0.76, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["44cqw", "-128cqw"]
+        // The first leg is slower so the cart eases into view under the FAQ.
+        [0.66, 0.75, 0.83],
+        reduceMotion ? ["0cqw", "0cqw", "0cqw"] : ["44cqw", "-30cqw", "-128cqw"]
     );
     const firstCartY = useTransform(
         progress,
-        [0.76, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-19.4cqw", "56cqw"]
+        [0.66, 0.75, 0.83],
+        reduceMotion ? ["0cqw", "0cqw", "0cqw"] : ["-19.4cqw", "13cqw", "56cqw"]
     );
     // The character cart rolls in from off screen as the letter comes up. It
     // sets off when the letter's resting bottom is 1.9 screens down and is at
