@@ -665,6 +665,11 @@
 
 // Sizes follow the Figma FAQ frame (1440 wide, so 1cqw = 14.4px).
 .questions h2 {
+    // The background art has "FAQ" painted in. Sit the live title exactly on
+    // top of it, or the two copies show as doubled, chopped letters.
+    position: relative;
+    left: 0.22cqw;
+    top: 0.16cqw;
     margin: 0;
     color: #ffefdb;
     font: 400 3.33cqw/1 var(--display);
@@ -769,23 +774,34 @@
     isolation: isolate;
     margin: 0.83cqw 0 0.42cqw;
     padding: 0.52cqw 1.04cqw 1.04cqw 0.76cqw;
-    background: url("/landing/faq/board.webp") center / 100% 100% no-repeat;
+    border-image: url("/landing/faq/board.webp") 40 fill / 1.39cqw stretch;
     filter: drop-shadow(0 0.42cqw 0 #261305);
 }
 
+// The paper and board stretch only through their middles (9-slice), so every
+// answer keeps the same Figma corners and the nails land on the same spot of
+// the paper whatever the answer's height.
 .answerPaper {
     position: relative;
     padding: 3.6cqw 3.2cqw;
+    border-image: url("/landing/faq/paper.webp") 70 fill / 2.43cqw stretch;
+}
+
+// Nail spots measured from the Figma frame, from the paper's corners.
+.answerPaper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     background:
-        url("/landing/faq/nail.webp") left 1.46cqw top 2.08cqw / 1.04cqw 0.9cqw
+        url("/landing/faq/nail.webp") left 1.46cqw top 1.84cqw / 1.04cqw 0.9cqw
             no-repeat,
-        url("/landing/faq/nail.webp") right 1.88cqw top 2.08cqw / 1.04cqw 0.9cqw
+        url("/landing/faq/nail.webp") right 1.67cqw top 1.84cqw / 1.04cqw 0.9cqw
             no-repeat,
-        url("/landing/faq/nail.webp") left 1.46cqw bottom 1.56cqw / 1.04cqw
+        url("/landing/faq/nail.webp") left 1.46cqw bottom 1.39cqw / 1.04cqw
             0.9cqw no-repeat,
-        url("/landing/faq/nail.webp") right 1.88cqw bottom 1.56cqw / 1.04cqw
-            0.9cqw no-repeat,
-        url("/landing/faq/paper.webp") center / 100% 100% no-repeat;
+        url("/landing/faq/nail.webp") right 1.67cqw bottom 1.39cqw / 1.04cqw
+            0.9cqw no-repeat;
 }
 
 .answer a {
