@@ -7,8 +7,8 @@
     // Top inset. The bar never moves on scroll.
     --nav-inset: 1.88vw;
     --badge-width: clamp(60px, 6vw, 80px);
-    --badge-right: 3.95%;
-    --badge-clearance: calc(var(--badge-right) + var(--badge-width) + 16px);
+    --badge-right: 10px;
+    --badge-clearance: calc(var(--badge-right) + var(--badge-width) + 20px);
     color: white;
     font-family: var(--font-oswald), sans-serif;
     // The bar now stays over content on every route, so it always needs its own
@@ -28,7 +28,6 @@
     padding: var(--nav-inset) var(--badge-clearance) 0 3.47%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
 }
 // The landing page's bar always sits at its old scrolled position: lifted,
 // with the backdrop above left where it is. It never moves on scroll.
@@ -56,6 +55,7 @@
     font-family: var(--font-oswald), sans-serif;
     display: flex;
     align-items: center;
+    margin-left: auto;
     gap: min(3.5vw, 3.15rem);
     font-size: 1.5rem;
     a {
@@ -81,7 +81,7 @@
     a:last-child {
         background: rgba(232, 228, 236, 0.86);
         color: #120f14;
-        padding: 0.68em 0.85em;
+        padding: 0.48em 0.65em;
         text-shadow: none;
     }
 }
