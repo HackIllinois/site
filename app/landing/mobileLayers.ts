@@ -153,7 +153,7 @@ export const mobileLayers = {
         h: 164.67,
         files: [
             {
-                src: "room-board-1.webp",
+                src: "testimonial-board-1.webp",
                 top: 2665.33,
                 h: 164.67,
                 px: [1144, 494]
@@ -167,7 +167,7 @@ export const mobileLayers = {
         h: 166.67,
         files: [
             {
-                src: "room-board-2.webp",
+                src: "testimonial-board-2.webp",
                 top: 2941.33,
                 h: 166.67,
                 px: [1144, 500]
@@ -181,7 +181,7 @@ export const mobileLayers = {
         h: 166.67,
         files: [
             {
-                src: "room-board-3.webp",
+                src: "testimonial-board-3.webp",
                 top: 3248.33,
                 h: 166.67,
                 px: [1144, 500]
@@ -293,7 +293,7 @@ export const mobileLayers = {
         h: 483.33,
         files: [
             {
-                src: "closing-howdy.webp",
+                src: "howdy-paper.webp",
                 top: 5362,
                 h: 483.33,
                 px: [1147, 1450]

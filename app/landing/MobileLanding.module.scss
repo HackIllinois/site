@@ -531,7 +531,15 @@ $plank-text: 0 d(2) 0 $ink;
 // The note, the minecart and the updates (Figma y 5340 to the end).
 .closing {
     position: relative;
-    height: d(1971);
+    // Figma y 5340; the note starts 22px down.
+    padding-top: d(22);
+}
+
+// Everything below the note (Figma y 5845 to the end), placed from the
+// note's bottom so it moves down when the note grows.
+.closingRest {
+    position: relative;
+    height: d(1465.67);
 }
 
 // The first minecart (Figma node 2100:11, without the desktop art's drop
@@ -706,7 +714,8 @@ $plank-text: 0 d(2) 0 $ink;
 
 .updates {
     position: absolute;
-    top: d(1342);
+    // Figma y 6682, from the note's bottom (5845).
+    top: d(836.67);
     left: 0;
     width: 100%;
     display: flex;
@@ -845,4 +854,95 @@ $plank-text: 0 d(2) 0 $ink;
     .cartRider {
         animation: none;
     }
+}
+
+// ---------- testimonial boards (live text) ----------
+
+// Where a board sits in the room; its height follows the text.
+.boardSlot {
+    position: absolute;
+}
+
+// The board art, 9-sliced: its 45px edge (nailed corners, wood rim) stays
+// put while the paper stretches with the quote.
+.board {
+    box-sizing: border-box;
+    margin: 0;
+    border: d(45) solid transparent;
+    border-image-slice: 135 fill;
+    border-image-width: d(45);
+    border-image-repeat: stretch;
+    color: #381f0c;
+
+    blockquote {
+        margin: 0;
+        // 14px: Figma's 10px is too small to read on a phone.
+        font: 400 14px / 1.37 var(--body);
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    figcaption {
+        margin-top: 4px;
+        margin-bottom: d(-8);
+        text-align: right;
+        font:
+            400 17px / 1.1 var(--hand),
+            cursive;
+    }
+}
+
+// ---------- the Howdy note (live text) ----------
+
+.noteSlot {
+    position: relative;
+    width: d(382.33);
+}
+
+// The paper, 9-sliced like the boards: the pin, the ornate corners, the frame
+// and the logo stay put while the middle of the paper stretches with the
+// letter. Art is 3x: slices top 100, sides 95, bottom 175 (Figma px).
+.note {
+    box-sizing: border-box;
+    min-height: d(483.33);
+    margin: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-width: d(100) d(95) d(175);
+    border-image-source: url("/landing/mobile/howdy-paper.webp");
+    border-image-slice: 300 285 525 fill;
+    border-image-width: d(100) d(95) d(175);
+    border-image-repeat: stretch;
+}
+
+// The letter, at Figma's text box (x 96, y 99.6) widened to the frame, and
+// tilted with the paper. 14px rather than Figma's 10px, for phones.
+.letter {
+    width: d(228);
+    margin: d(-0.4) 0 d(-79) d(-7);
+    transform: rotate(-2.25deg);
+    transform-origin: 0 0;
+    color: #381f0c;
+    font: 500 14px / 1.37 var(--body);
+
+    p {
+        margin: 0 0 0.85em;
+    }
+
+    strong {
+        font-weight: 800;
+    }
+}
+
+.greeting,
+.signoff {
+    font:
+        700 19px / 1.2 var(--hand),
+        cursive;
+}
+
+.signoff {
+    margin: 1.2em 0 0 !important;
 }
