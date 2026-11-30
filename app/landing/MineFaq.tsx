@@ -99,8 +99,8 @@ export default function MineFaq() {
                     inert={!isOpen}
                 >
                     <div className={styles.answer}>
-                        <div className={styles.answerPaper}>
-                            <div className={styles.answerContent}>{answer}</div>
+                        <div className={styles.answerBoard}>
+                            <div className={styles.answerPaper}>{answer}</div>
                         </div>
                     </div>
                 </div>

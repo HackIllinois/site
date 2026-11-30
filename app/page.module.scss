@@ -663,17 +663,33 @@
     box-shadow: none;
 }
 
+// Sizes follow the Figma FAQ frame (1440 wide, so 1cqw = 14.4px).
 .questions h2 {
     margin: 0;
-    color: #ffeed6;
+    color: #ffefdb;
     font: 400 3.33cqw/1 var(--display);
-    text-shadow: 0.12cqw 0.17cqw #54270f;
+    // Ultra's letters overlap inside, so text-stroke draws lines through
+    // them. Eight 1px shadows make the outline, then the 4px drop below it.
+    --outline: #381d09;
+    text-shadow:
+        0.07cqw 0 var(--outline),
+        -0.07cqw 0 var(--outline),
+        0 0.07cqw var(--outline),
+        0 -0.07cqw var(--outline),
+        0.07cqw 0.07cqw var(--outline),
+        -0.07cqw 0.07cqw var(--outline),
+        0.07cqw -0.07cqw var(--outline),
+        -0.07cqw -0.07cqw var(--outline),
+        0 0.28cqw var(--outline),
+        0.07cqw 0.28cqw var(--outline),
+        -0.07cqw 0.28cqw var(--outline),
+        0 0.35cqw var(--outline);
 }
 
 .columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.4cqw;
+    gap: 1.11cqw;
     margin-top: 2.2cqw;
 }
 
@@ -707,20 +723,19 @@
     text-shadow: 0 0.1cqw #2a1509;
 }
 
+// The plank sits behind the label so its hard shadow does not copy the text.
 .columns button::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
-    filter: saturate(1.85) hue-rotate(-5deg) contrast(1.06) brightness(0.96)
-        drop-shadow(0 0.5cqw 0.65cqw rgb(18 8 3 / 72%));
+    background: url("/landing/faq/plank.webp") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.42cqw 0 #261305);
     transition: filter 160ms ease;
 }
 
 .columns button:hover::before {
-    filter: saturate(1.9) hue-rotate(-5deg) contrast(1.06) brightness(1.05)
-        drop-shadow(0 0.5cqw 0.65cqw rgb(18 8 3 / 72%));
+    filter: drop-shadow(0 0.42cqw 0 #261305) brightness(1.08);
 }
 
 .columns button:focus-visible {
@@ -740,95 +755,37 @@
 .answerRevealOpen {
     grid-template-rows: 1fr;
     opacity: 1;
-    filter: drop-shadow(0 0.55cqw 0.75cqw rgb(18 8 3 / 72%));
 }
 
 .answer {
-    position: relative;
-    isolation: isolate;
     min-height: 0;
     overflow: hidden;
-    padding: 0 0.5cqw;
-    color: #372514;
-    font: 1.38cqw/1.36 var(--body);
-    transition: padding 260ms ease;
+    color: #381f0c;
+    font: 400 1.39cqw/1.35 var(--body);
 }
 
-.answer::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: url("/landing/frontier/plank.webp") center / 100% 100% no-repeat;
-    filter: saturate(1.85) hue-rotate(-5deg) contrast(1.06) brightness(0.94);
-}
-
-.answerRevealOpen .answer {
-    padding-top: 1.15cqw;
-    padding-bottom: 1.25cqw;
+.answerBoard {
+    position: relative;
+    isolation: isolate;
+    margin: 0.83cqw 0 0.42cqw;
+    padding: 0.52cqw 1.04cqw 1.04cqw 0.76cqw;
+    background: url("/landing/faq/board.webp") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0.42cqw 0 #261305);
 }
 
 .answerPaper {
     position: relative;
-    isolation: isolate;
-    padding: 2.2cqw 2.9cqw;
-}
-
-.answerPaper::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: url("/landing/frontier/parchment.webp") center / 100% 100%
-        no-repeat;
-    filter: saturate(1.55) contrast(1.04) brightness(0.99)
-        drop-shadow(0 0.25cqw 0.35cqw rgb(26 11 4 / 55%));
-}
-
-.answerPaper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
+    padding: 3.6cqw 3.2cqw;
     background:
-        radial-gradient(
-                circle closest-side at 38% 35%,
-                #9a8775 0 28%,
-                #4b382a 62%,
-                #1e120a 90%,
-                transparent 100%
-            )
-            1.15cqw 0.95cqw / 0.8cqw 0.8cqw no-repeat,
-        radial-gradient(
-                circle closest-side at 38% 35%,
-                #9a8775 0 28%,
-                #4b382a 62%,
-                #1e120a 90%,
-                transparent 100%
-            )
-            calc(100% - 1.15cqw) 0.95cqw / 0.8cqw 0.8cqw no-repeat,
-        radial-gradient(
-                circle closest-side at 38% 35%,
-                #9a8775 0 28%,
-                #4b382a 62%,
-                #1e120a 90%,
-                transparent 100%
-            )
-            1.15cqw calc(100% - 0.95cqw) / 0.8cqw 0.8cqw no-repeat,
-        radial-gradient(
-                circle closest-side at 38% 35%,
-                #9a8775 0 28%,
-                #4b382a 62%,
-                #1e120a 90%,
-                transparent 100%
-            )
-            calc(100% - 1.15cqw) calc(100% - 0.95cqw) / 0.8cqw 0.8cqw no-repeat;
-}
-
-.answerContent {
-    position: relative;
-    z-index: 1;
+        url("/landing/faq/nail.webp") left 1.46cqw top 2.08cqw / 1.04cqw 0.9cqw
+            no-repeat,
+        url("/landing/faq/nail.webp") right 1.88cqw top 2.08cqw / 1.04cqw 0.9cqw
+            no-repeat,
+        url("/landing/faq/nail.webp") left 1.46cqw bottom 1.56cqw / 1.04cqw
+            0.9cqw no-repeat,
+        url("/landing/faq/nail.webp") right 1.88cqw bottom 1.56cqw / 1.04cqw
+            0.9cqw no-repeat,
+        url("/landing/faq/paper.webp") center / 100% 100% no-repeat;
 }
 
 .answer a {
@@ -1056,8 +1013,7 @@
     .cartCharacter {
         animation: none;
     }
-    .answerReveal,
-    .answer {
+    .answerReveal {
         transition: none;
     }
 }
