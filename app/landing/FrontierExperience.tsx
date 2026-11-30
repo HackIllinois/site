@@ -18,10 +18,8 @@ import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
 import SequenceImage from "./SequenceImage";
-import BackgroundSlices, {
-    desertSlices,
-    saloonSlices
-} from "./BackgroundSlices";
+import BackgroundSlices, { saloonSlices } from "./BackgroundSlices";
+import DesertBackground from "./DesertBackground";
 import usePausedOffscreen from "./usePausedOffscreen";
 import styles from "../page.module.scss";
 
@@ -137,6 +135,12 @@ export default function FrontierExperience() {
         [0.06, 0.23],
         reduceMotion ? [1, 1] : [1.03, 1]
     );
+    // The middle desert's planes, over the same stretch as the mountains.
+    const desertShift = useTransform(
+        progress,
+        [0.06, 0.23],
+        reduceMotion ? [0, 0] : [1, -1]
+    );
     const cloudY = useTransform(
         progress,
         [0, 0.2],
@@ -246,9 +250,9 @@ export default function FrontierExperience() {
                     {/* The desert above the saloon, and the saloon onward
                         (shifted down by the pinned entrance). */}
                     <div className={styles.backgroundTop} aria-hidden="true">
-                        <BackgroundSlices
-                            slices={desertSlices}
+                        <DesertBackground
                             origin={0}
+                            shift={desertShift}
                             priority
                         />
                     </div>
@@ -300,6 +304,7 @@ export default function FrontierExperience() {
                         reduceMotion={reduceMotion}
                         mountainY={mountainY}
                         mountainScale={mountainScale}
+                        desertShift={desertShift}
                         bartenderY={bartenderY}
                     />
 

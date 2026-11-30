@@ -5,6 +5,17 @@
 export const sequenceAssets = {
     "bg-desert-1": { width: 1440, height: 1196, small: 720, y: 0 },
     "bg-desert-2": { width: 1440, height: 1196, small: 720, y: 1194 },
+    // The middle desert's depth planes, cut out of bg-desert-2 along the
+    // Figma layers; `x`/`y` place them in the original background.
+    "desert-rocks-far": {
+        width: 1023,
+        height: 502,
+        small: 512,
+        x: 312,
+        y: 1303
+    },
+    "desert-floor": { width: 1440, height: 596, small: 720, x: 0, y: 1534 },
+    "desert-rocks-near": { width: 451, height: 499, small: 226, x: 0, y: 1293 },
     "bg-saloon-1": { width: 1440, height: 2118, small: 720, y: 3335 },
     "bg-saloon-2": { width: 1440, height: 2118, small: 720, y: 5451 },
     "bg-saloon-3": { width: 1440, height: 2118, small: 720, y: 7567 },
@@ -29,6 +40,7 @@ export const sequenceAssets = {
     "character-yellow": { width: 385, height: 385 },
     "character-blue": { width: 314, height: 314 },
     tumbleweed: { width: 155, height: 131 },
+    crow: { width: 54, height: 144 },
     "hanging-light": { width: 240, height: 504 },
     "saloon-edge-left": { width: 622, height: 1181 },
     "saloon-edge-right": { width: 622, height: 1181 },
