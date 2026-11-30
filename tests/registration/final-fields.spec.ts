@@ -33,8 +33,14 @@ const draft = {
     requestTravelReimbursement: false
 };
 
-async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
+async function mockApi(
+    page: Page,
+    saved: object,
+    testInfo: TestInfo,
+    newsletterStatus = 200
+) {
     const submitted: Record<string, unknown>[] = [];
+    const newsletterSubs: Record<string, unknown>[] = [];
     await page.route("https://upload.test/**", route =>
         route.fulfill({
             status: 204,
@@ -68,6 +74,9 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
                 data = request.method() === "GET" ? saved : {};
             } else if (path === "/registration/submit") {
                 submitted.push(request.postDataJSON());
+            } else if (path === "/newsletter/subscribe/") {
+                newsletterSubs.push(request.postDataJSON());
+                status = newsletterStatus;
             } else if (path === "/registration") {
                 status = 404;
                 data = { error: "NotFound" };
@@ -82,7 +91,7 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
             url: testInfo.project.use.baseURL || "http://127.0.0.1:3018"
         }
     ]);
-    return submitted;
+    return { submitted, newsletterSubs };
 }
 
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
@@ -484,7 +493,7 @@ test("a draft with a retired race option asks again", async ({
 test("one area suffices to submit with optional answers blank", async ({
     page
 }, testInfo) => {
-    const submitted = await mockApi(
+    const { submitted, newsletterSubs } = await mockApi(
         page,
         { ...draft, interestHardware: "0", application3: words(50) },
         testInfo
@@ -532,7 +541,7 @@ test("one area suffices to submit with optional answers blank", async ({
     ).toBeVisible();
     await expect(
         page.getByText(
-            /^Check that your responses.*Registration closes on January 15, 2027 at 11:59 p\.m\. CT\.$/
+            /^Review your responses before submitting, as changes cannot be made afterward\. The priority deadline is January 15, 2027, and the general deadline is January 29, 2027, both at 11:59 p\.m\. CT\.$/
         )
     ).toBeVisible();
     await page
@@ -568,6 +577,7 @@ test("one area suffices to submit with optional answers blank", async ({
         );
     }
 
+    await expect(page.getByText("Newsletter Opt-In")).toHaveCount(0);
     await expect(
         page.getByText(/in order to be considered for HackOutlaws Pro Level/)
     ).toBeVisible();
@@ -586,6 +596,17 @@ test("one area suffices to submit with optional answers blank", async ({
         .last()
         .click();
     await expect.poll(() => submitted.length).toBe(1);
+    await expect.poll(() => newsletterSubs.length).toBe(2);
+    expect(newsletterSubs).toEqual([
+        {
+            listName: "hackillinois2027_interest",
+            emailAddress: personal.email
+        },
+        {
+            listName: "2027_applicants",
+            emailAddress: personal.email
+        }
+    ]);
     await expect(page).toHaveURL(/#confirmation$/);
     await expect(
         page.getByRole("link", { name: "Go to Pro Level Challenge" })
@@ -670,4 +691,57 @@ test("an uploaded resume is still there after the tab is reopened", async ({
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#application-questions$/);
     await expect(page.getByText("resume.pdf")).toHaveCount(0);
+});
+
+test("a newsletter failure is logged and does not block submit", async ({
+    page
+}, testInfo) => {
+    const { submitted, newsletterSubs } = await mockApi(
+        page,
+        { ...draft, application3: words(50) },
+        testInfo,
+        500
+    );
+    const errors: string[] = [];
+    const dialogs: string[] = [];
+    page.on("dialog", dialog => {
+        dialogs.push(dialog.message());
+        void dialog.dismiss();
+    });
+    page.on("console", msg => {
+        if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+
+    await expect.poll(() => submitted.length).toBe(1);
+    // Both lists are tried even when the first one fails.
+    await expect.poll(() => newsletterSubs.length).toBe(2);
+    expect(newsletterSubs.map(s => s.listName)).toEqual([
+        "hackillinois2027_interest",
+        "2027_applicants"
+    ]);
+    await expect(page.getByText(/newsletter/i)).toHaveCount(0);
+    expect(dialogs).toEqual([]);
+    await expect
+        .poll(() => errors.some(e => e.includes("[newsletter]")))
+        .toBe(true);
+    expect(errors.some(e => e.includes(personal.email))).toBe(false);
 });

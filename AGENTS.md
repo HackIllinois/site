@@ -60,7 +60,7 @@ The import alias `@/*` maps to the repo root, for example `@/components/Navbar/N
 - The value is inlined at build time, so restart the dev server or rebuild after changing it. If it is unset, `util/api-config.ts` throws on import.
 - Make API calls through `util/api.ts`. Add a function there for a new endpoint instead of calling `fetch` from a component, and put request and response types in `util/types.ts`.
 - `requestv2` throws the error body on a non-OK response and redirects to GitHub login when the token is missing or invalid.
-- Newsletter list names passed to `subscribe()` are free-form strings. Adonix creates a list for any name it has not seen, so a typo silently creates a new list. The current list names (`hackillinois2026_interest`, `2026_applicants` in `GeneralRegistration.tsx` and `NewsletterSubscription.tsx`) are from last season, but do not rename them until asked.
+- Newsletter list names passed to `subscribe()` are free-form strings. Adonix creates a list for any name it has not seen, so a typo silently creates a new list. The current lists are `hackillinois2027_interest` and `2027_applicants` (`GeneralRegistration.tsx`, `NewsletterSubscription.tsx`, `FrontierNewsletter.tsx`). Change the year each season.
 
 ## Gotchas
 

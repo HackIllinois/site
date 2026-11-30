@@ -1,6 +1,9 @@
 "use client";
 
-import { REGISTRATION_DEADLINE } from "@/app/register/general/constants/registration";
+import {
+    GENERAL_DEADLINE,
+    PRIORITY_DEADLINE
+} from "@/app/register/general/constants/registration";
 import useWindowSize from "@/hooks/use-window-size";
 import { downloadChallengeWorld, loadChallengeStatus } from "@/util/api";
 import {
@@ -629,8 +632,9 @@ function Saloon() {
                         <p className={styles.ruleText}>
                             Upload <code>plan.json</code> using the upload box
                             below. It must be a JSON file no larger than 1 MB.
-                            Submission deadline:{" "}
-                            <strong>{REGISTRATION_DEADLINE}</strong>.
+                            Priority deadline:{" "}
+                            <strong>{PRIORITY_DEADLINE}</strong>. General
+                            deadline: <strong>{GENERAL_DEADLINE}</strong>.
                         </p>
                         <p className={styles.ruleText}>
                             Submissions are unlimited and do not affect your
