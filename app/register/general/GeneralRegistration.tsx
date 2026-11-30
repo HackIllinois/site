@@ -41,6 +41,24 @@ import { steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
 
+const enrollInApplicantNewsletters = (email?: string) => {
+    if (!email) return;
+
+    const lists = ["hackillinois2027_interest", "2027_applicants"];
+    void Promise.allSettled(lists.map(list => subscribe(list, email))).then(
+        results => {
+            results.forEach((result, i) => {
+                if (result.status === "rejected") {
+                    console.error(
+                        `[newsletter] Failed to add applicant to ${lists[i]}:`,
+                        result.reason
+                    );
+                }
+            });
+        }
+    );
+};
+
 export const GeneralRegistration = () => {
     const [showSaveAlert, setShowSaveAlert] = useState(false);
     const [showErrorAlert, setShowErrorAlert] = useState(false);
@@ -292,27 +310,6 @@ export const GeneralRegistration = () => {
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
-            if (formik.values.optInHackNewsletter) {
-                try {
-                    if (!formik.values.email) {
-                        return; // This should not happen; email is a required field.
-                    }
-                    await subscribe(
-                        "hackillinois2026_interest",
-                        formik.values.email
-                    );
-                    await subscribe("2026_applicants", formik.values.email);
-                } catch (error: any) {
-                    console.error("Failed to save draft:", error);
-                    setErrorMessage(
-                        error?.message ||
-                            "Failed to subscribe to HackIllinois newsletters. Please try again."
-                    );
-                    setShowErrorAlert(true);
-                    setIsLoadingComponent(false);
-                    return;
-                }
-            }
             try {
                 const body = valuesToDraftContent(formik.values);
                 // Optional here, but adonix requires the key on submit.
@@ -324,12 +321,14 @@ export const GeneralRegistration = () => {
                 // Drop this fallback when the submitted schema makes it optional.
                 body.hardwareInterest ||= "Not collected in registration";
                 await submitDraft(body);
+                enrollInApplicantNewsletters(formik.values.email);
                 setIsSubmitted(true);
             } catch (error: any) {
                 // The API can persist the application before email delivery fails.
                 const submission = await loadSubmission().catch(() => null);
                 if (submission) {
                     formik.setValues(hydrateDraftFormValues(submission));
+                    enrollInApplicantNewsletters(formik.values.email);
                     setIsSubmitted(true);
                     skipToStep(steps.length - 1);
                     return;

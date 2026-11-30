@@ -243,8 +243,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
         | "mlhDataSharingAcknowledge"
         | "proChallengeAcknowledge"
         | "legalAcknowledge"
-        | "mlhNewsletter"
-        | "optInHackNewsletter";
+        | "mlhNewsletter";
 
     // Shared props so every checkbox matches the earlier steps.
     const ack = (field: AckField) => ({
@@ -415,14 +414,6 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                             </>
                         }
                         required
-                    />
-                </Grid>
-
-                <Grid size={12}>
-                    <CheckboxSelect
-                        {...ack("optInHackNewsletter")}
-                        label="Newsletter Opt-In"
-                        optionLabel="Opt-in to the HackIllinois newsletter."
                     />
                 </Grid>
             </Grid>

@@ -83,8 +83,7 @@ export const initialValues: RegistrationApplicationDraftBodyForm = {
     codeOfConductAcknowledge: false,
     mlhDataSharingAcknowledge: false,
     mlhNewsletter: false,
-    legalAcknowledge: false,
-    optInHackNewsletter: true
+    legalAcknowledge: false
 };
 
 const FRONTEND_ONLY_KEYS: (keyof RegistrationApplicationDraftBodyForm)[] = [
@@ -92,7 +91,6 @@ const FRONTEND_ONLY_KEYS: (keyof RegistrationApplicationDraftBodyForm)[] = [
     "reviewedAcknowledge",
     "codeOfConductAcknowledge",
     "mlhDataSharingAcknowledge",
-    "optInHackNewsletter",
     "otherSchool",
     "otherMajor",
     "otherAttribution",
