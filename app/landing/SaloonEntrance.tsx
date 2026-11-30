@@ -171,7 +171,7 @@ type Props = {
     reduceMotion: boolean;
     mountainY: MotionValue<string>;
     mountainScale: MotionValue<number>;
-    desertShift: MotionValue<number>;
+    desertTime: MotionValue<number>;
     bartenderY: MotionValue<string>;
 };
 
@@ -185,7 +185,7 @@ export default function SaloonEntrance({
     reduceMotion,
     mountainY,
     mountainScale,
-    desertShift,
+    desertTime,
     bartenderY
 }: Props) {
     const cam = () => {
@@ -368,7 +368,8 @@ export default function SaloonEntrance({
                                         >
                                             <DesertBackground
                                                 origin={DESERT_ROW}
-                                                shift={desertShift}
+                                                time={desertTime}
+                                                still={reduceMotion}
                                                 decodeEarly
                                             />
                                         </div>

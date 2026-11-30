@@ -1,6 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const planes = ["desert-rocks-far", "desert-floor", "desert-rocks-near"];
+// Back to front.
+const planes = [
+    "desert-sun",
+    "desert-clouds",
+    "desert-rocks-far",
+    "desert-floor",
+    "desert-rocks-near"
+];
 // The copy of the desert the visitor sees: the one behind the saloon.
 const scene = '[class*="_exteriorDesert__"]';
 
@@ -60,10 +67,41 @@ test("the middle desert scrolls as separate depth planes", async ({ page }) => {
     // screen width on the sky before the saloon pins.
     for (const shift of moved) expect(shift).toBeLessThan(-5);
     const cq = await page.evaluate(() => window.innerWidth / 100);
-    const [far, floor, near] = moved;
+    const [, , far, floor, near] = moved;
     expect(-near / cq).toBeGreaterThan(12);
     expect(Math.abs(far)).toBeLessThan(Math.abs(floor));
     expect(Math.abs(floor)).toBeLessThan(Math.abs(near));
+});
+
+test("the planes set off one after another, back to front", async ({
+    page
+}) => {
+    await page.goto("/");
+    const end = await beforePin(page);
+    const rest = await planeOffsets(page, 0);
+    // The first scroll position (in thirtieths of the way to the pin, since
+    // phones reach it after only a few hundred px) at which each plane has
+    // left its starting place.
+    const start: (number | undefined)[] = planes.map(() => undefined);
+    for (
+        let k = 1, top = end / 30;
+        k <= 30 && start.includes(undefined);
+        k++, top = (end * k) / 30
+    ) {
+        const now = await planeOffsets(page, top);
+        now.forEach((v, i) => {
+            if (start[i] === undefined && Math.abs(v - rest[i]) > 2)
+                start[i] = top;
+        });
+    }
+    expect(start).not.toContain(undefined);
+    const at = start as number[];
+    for (let i = 1; i < at.length; i++) {
+        expect(
+            at[i],
+            `${planes[i]} starts after ${planes[i - 1]}`
+        ).toBeGreaterThan(at[i - 1]);
+    }
 });
 
 test("the crow perches on the top-left of the HackOutlaws sign", async ({

@@ -139,12 +139,19 @@ export default function FrontierExperience() {
         [0.06, 0.23],
         reduceMotion ? [1, 1] : [1.03, 1]
     );
-    // The middle desert's planes, over the same stretch as the mountains.
-    const desertShift = useTransform(
-        progress,
-        [0.06, 0.23],
-        reduceMotion ? [0, 0] : [1, -1]
-    );
+    // The middle desert's timeline: 0 where the mountains start to move, 1
+    // when the saloon entrance pins, so its staggered planes all finish
+    // while the desert is still on screen. Phones reach the pin much earlier
+    // in the legacy progress than desktops do.
+    const desertTime = useTransform(() => {
+        metricsVersion.get();
+        const p = progress.get();
+        const m = metrics.current;
+        if (!m) return 0;
+        const scrollable = LEGACY_HEIGHT * m.cq - window.innerHeight;
+        const end = m.top / scrollable;
+        return clamp01((p - 0.06) / Math.max(end - 0.06, 0.01));
+    });
     const cloudY = useTransform(
         progress,
         [0, 0.2],
@@ -224,7 +231,8 @@ export default function FrontierExperience() {
                     <div className={styles.backgroundTop} aria-hidden="true">
                         <DesertBackground
                             origin={0}
-                            shift={desertShift}
+                            time={desertTime}
+                            still={reduceMotion}
                             priority
                         />
                     </div>
@@ -276,7 +284,7 @@ export default function FrontierExperience() {
                         reduceMotion={reduceMotion}
                         mountainY={mountainY}
                         mountainScale={mountainScale}
-                        desertShift={desertShift}
+                        desertTime={desertTime}
                         bartenderY={bartenderY}
                     />
 

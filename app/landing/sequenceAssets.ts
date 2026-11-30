@@ -8,6 +8,14 @@ export const sequenceAssets = {
     "bg-desert-2": { width: 1440, height: 1196, small: 720, y: 1194 },
     // The middle desert's depth planes, cut out of bg-desert-2 along the
     // Figma layers; `x`/`y` place them in the original background.
+    "desert-sun": { width: 88, height: 88, small: 44, x: 745, y: 1350 },
+    "desert-clouds": {
+        width: 1348,
+        height: 485,
+        small: 674,
+        x: 0,
+        y: 1194
+    },
     "desert-rocks-far": {
         width: 1023,
         height: 502,
