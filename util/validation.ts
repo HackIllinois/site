@@ -240,9 +240,10 @@ export const valuesToDraftContent = (
         }
     }
 
-    // Adonix updates existing drafts by field. Send cleared area selections.
-    draftContent.interestSoftware = values.interestSoftware ?? "";
-    draftContent.interestHardware = values.interestHardware ?? "";
+    // Adonix updates existing drafts by field, so send cleared area selections.
+    // It only accepts "0" (unselected), "1" or "2"; the form uses "" for "0".
+    draftContent.interestSoftware = values.interestSoftware || "0";
+    draftContent.interestHardware = values.interestHardware || "0";
 
     if (draftContent.school === OTHER_SCHOOL_OPTION) {
         draftContent.school = (draftContent.otherSchool || "").trim();

@@ -41,6 +41,7 @@ async function mockApi(
 ) {
     const submitted: Record<string, unknown>[] = [];
     const newsletterSubs: Record<string, unknown>[] = [];
+    const draftSaves: Record<string, unknown>[] = [];
     // Draft saves Adonix received after the application was submitted.
     const lateDraftSaves: Record<string, unknown>[] = [];
     await page.route("https://upload.test/**", route =>
@@ -74,8 +75,19 @@ async function mockApi(
                 data = { url: "https://upload.test/", fields: {} };
             } else if (path === "/registration/draft") {
                 data = request.method() === "GET" ? saved : {};
+                const body =
+                    request.method() === "PUT" ? request.postDataJSON() : {};
+                if (request.method() === "PUT") draftSaves.push(body);
+                // Like Adonix, area interest ranks must be "0", "1" or "2".
+                const badRank = ["interestSoftware", "interestHardware"].some(
+                    key => key in body && !/^[012]$/.test(body[key])
+                );
+                if (badRank) {
+                    status = 400;
+                    data = { error: "BadRequest" };
+                }
                 // Like Adonix, refuse draft saves once the application exists.
-                if (request.method() === "PUT" && submitted.length > 0) {
+                else if (request.method() === "PUT" && submitted.length > 0) {
                     lateDraftSaves.push(request.postDataJSON());
                     status = 400;
                     data = {
@@ -102,7 +114,7 @@ async function mockApi(
             url: testInfo.project.use.baseURL || "http://127.0.0.1:3018"
         }
     ]);
-    return { submitted, newsletterSubs, lateDraftSaves };
+    return { submitted, newsletterSubs, lateDraftSaves, draftSaves };
 }
 
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
@@ -444,6 +456,35 @@ test("a ranked draft shows both areas with its preference", async ({
             .locator("#interestPreference")
             .getByRole("radio", { name: "Hardware" })
     ).toBeChecked();
+});
+
+test("unchecking an area saves it to the draft as 0", async ({
+    page
+}, testInfo) => {
+    const { draftSaves } = await mockApi(
+        page,
+        {
+            ...draft,
+            interestSoftware: "1",
+            interestHardware: "2",
+            application3: words(50)
+        },
+        testInfo
+    );
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await page
+        .locator("[name=interestAreas]")
+        .getByRole("checkbox", { name: "Hardware", exact: true })
+        .uncheck();
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+    // Adonix only updates the fields it is sent, so the cleared area must be
+    // sent as "0" (it rejects "") or the stored "2" would come back on reload.
+    await expect
+        .poll(() => draftSaves.at(-1))
+        .toMatchObject({ interestSoftware: "1", interestHardware: "0" });
 });
 
 test("race options match the final spec", async ({ page }, testInfo) => {
