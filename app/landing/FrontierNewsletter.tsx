@@ -15,7 +15,7 @@ export default function FrontierNewsletter() {
         setSending(true);
         setStatus("");
         try {
-            await subscribe("hackillinois2026_interest", email);
+            await subscribe("hackillinois2027_interest", email);
             form.reset();
             setStatus("You’re on the list!");
         } catch {
@@ -26,17 +26,22 @@ export default function FrontierNewsletter() {
     }
     return (
         <form className={styles.newsletter} onSubmit={submit}>
-            <label htmlFor="frontier-email">Get event updates</label>
-            <input
-                id="frontier-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-            />
-            <button disabled={sending}>
-                {sending ? "SUBSCRIBING…" : "SUBSCRIBE"}
-            </button>
+            <label htmlFor="frontier-email">
+                Sign up for the newsletter to get updates!
+            </label>
+            <div className={styles.newsletterField}>
+                <input
+                    id="frontier-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Email"
+                    required
+                />
+                <button disabled={sending}>
+                    {sending ? "SUBSCRIBING…" : "SUBSCRIBE"}
+                </button>
+            </div>
             <p role="status">{status}</p>
         </form>
     );

@@ -1,4 +1,10 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import {
+    expect,
+    test,
+    type Locator,
+    type Page,
+    type TestInfo
+} from "@playwright/test";
 
 const personal = {
     firstName: "Test",
@@ -53,6 +59,117 @@ const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
         name: testInfo.project.name === "mobile" ? "NEXT" : desktopLabel,
         exact: true
     });
+
+const placeholderStyle = (input: Locator) =>
+    input.evaluate(el => {
+        const field = el.closest(".MuiInputBase-root")!;
+        const placeholder = getComputedStyle(el, "::placeholder");
+        return {
+            inset:
+                el.getBoundingClientRect().left -
+                field.getBoundingClientRect().left +
+                parseFloat(getComputedStyle(el).paddingLeft),
+            color: placeholder.color,
+            opacity: placeholder.opacity
+        };
+    });
+
+test("age and background placeholders align with text fields", async ({
+    page
+}, testInfo) => {
+    const saved = { ...personal, age: "", firstName: "" };
+    await mockApi(page, saved, testInfo);
+    await page.goto("/register/general");
+    const firstName = page.locator("input[name=firstName]");
+    const textStyle = await placeholderStyle(firstName);
+    const age = page.locator("#age input");
+    await expect(age).toHaveValue("");
+    expect(await placeholderStyle(age)).toEqual(textStyle);
+
+    Object.assign(saved, personal);
+    await page.reload();
+    await expect(page).toHaveURL(/#background-information$/);
+
+    for (const name of ["gender", "race", "country", "school"]) {
+        const field = page.locator(`#${name} input`);
+        await expect(field).toHaveAttribute("placeholder", "Select");
+        expect(await placeholderStyle(field), `${name} placeholder`).toEqual(
+            textStyle
+        );
+    }
+});
+
+test("registration keeps the shared navbar position and spacing below the horses", async ({
+    page
+}, testInfo) => {
+    const isMobile = testInfo.project.name === "mobile";
+    const banner = page.getByRole("banner");
+    const logo = banner.getByRole("link", { name: "HackIllinois home" });
+    await page.goto("/legal");
+    await page.evaluate(() => document.fonts.ready);
+    const sharedHeader = (await banner.boundingBox())!;
+    const sharedLogo = (await logo.boundingBox())!;
+
+    await mockApi(page, {}, testInfo);
+    await page.goto("/register/general");
+    const heading = page.getByRole("heading", { name: "Personal Details" });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS("-webkit-text-stroke-width", "1px");
+    await expect(heading).toHaveCSS(
+        "text-shadow",
+        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+    );
+
+    const shade = page.locator(
+        'picture:has(img[src$="/personal_info-1280.webp"]) ~ div[aria-hidden]'
+    );
+    await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+
+    await page.evaluate(() => document.fonts.ready);
+    const header = (await banner.boundingBox())!;
+    expect((await logo.boundingBox())!.y).toBeCloseTo(sharedLogo.y, 0);
+    expect(header.height).toBeCloseTo(sharedHeader.height, 0);
+    const progress = page.getByRole("navigation", {
+        name: "Registration progress"
+    });
+    const currentStep = progress.locator('[aria-current="step"]');
+    await expect(currentStep).toHaveText("Personal Details");
+    const firstStep = (await currentStep.boundingBox())!;
+    expect(firstStep.y - (header.y + header.height)).toBeGreaterThan(40);
+    expect(firstStep.y).toBeLessThan(isMobile ? 136 : 152);
+    const progressBox = (await progress.boundingBox())!;
+    const title = (await heading.boundingBox())!;
+    expect(title.y - (progressBox.y + progressBox.height)).toBeCloseTo(
+        isMobile ? 40 : 56,
+        0
+    );
+    const lastHorse = (await progress
+        .getByRole("listitem")
+        .filter({ hasText: "Confirmation" })
+        .locator("svg")
+        .boundingBox())!;
+    const viewportWidth = page.viewportSize()!.width;
+    expect(lastHorse.x + lastHorse.width).toBeLessThanOrEqual(viewportWidth);
+    expect(
+        await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(viewportWidth);
+
+    if (isMobile) {
+        const toggle = banner.getByRole("button", { name: /menu$/ });
+        await toggle.click();
+        const menu = banner.getByRole("navigation", {
+            name: "Main navigation"
+        });
+        await expect(menu).toBeVisible();
+        const toggleBox = (await toggle.boundingBox())!;
+        expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(
+            toggleBox.y + toggleBox.height
+        );
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+        await expect(toggle).toBeFocused();
+    }
+});
 
 test("phone number only accepts and formats phone numbers", async ({
     page

@@ -1,14 +1,20 @@
-// The desktop Figma window stays above the navbar as the saloon scrolls.
+// The desktop Figma window shadow stays fixed as the saloon scrolls.
 // Keep it outside the scene's size container so its containing block is the viewport.
+// It sits under the navbar (z-index 1100) and under the footer, so it only
+// shades the saloon.
 @media screen and (width > 850px) and (forced-colors: none) {
     :global(body):has(.saloon)::after {
         content: "";
         position: fixed;
         inset: 0;
-        z-index: 1101;
+        z-index: 1098;
         pointer-events: none;
         background: url("/challenge/saloon/window-shadow.webp") left top / 100%
             auto no-repeat;
+    }
+    :global(body):has(.saloon) :global(#site-footer) {
+        position: relative;
+        z-index: 1099;
     }
 }
 
@@ -45,10 +51,12 @@
     top: 46.5%;
     text-align: center;
     text-transform: uppercase;
-    color: #f9e7ca;
+    color: #fff0d4;
     font-size: 7.25cqw;
     line-height: 1.15;
-    text-shadow: 0 0.1em #401e14;
+    -webkit-text-stroke: 4px #3b1c14;
+    paint-order: stroke fill;
+    text-shadow: 0 7px #3b1c14;
 }
 .plaquePatch,
 .plaquePatchPhone {
@@ -108,7 +116,8 @@
 .roulette h2 {
     text-transform: uppercase;
     font-size: 3.33cqw;
-    text-shadow: 0 0.08em #4a3121;
+    color: #f5e8d0;
+    text-shadow: 2px 3px #263f38;
     margin-bottom: 0.32em;
 }
 .roulette em {
@@ -194,6 +203,7 @@
 }
 .ball {
     position: absolute;
+    pointer-events: none;
     left: 50%;
     top: 50%;
     width: 2.91%;
@@ -206,7 +216,9 @@
         #b8aa94 100%
     );
     box-shadow: 0.08cqw 0.12cqw 0.12cqw rgb(20 6 0 / 0.55);
-    transform: translate(-50%, -50%);
+    &:not([style]) {
+        visibility: hidden;
+    }
 }
 .hubShadow {
     position: absolute;
@@ -298,6 +310,9 @@
         font-size: 10.8cqw;
         top: 40.4%;
         line-height: 0.99;
+        color: #f5e8d0;
+        -webkit-text-stroke: 2px #521c19;
+        text-shadow: 1px 2px #341906;
     }
     .entrance h1 span {
         display: block;
@@ -329,6 +344,10 @@
         font-size: 5.25cqw;
         max-width: 77%;
         line-height: 1.1;
+        color: #d3c8b3;
+        -webkit-text-stroke: 1px #521c19;
+        paint-order: stroke fill;
+        text-shadow: 0 2px #341906;
     }
     .saloon .roulette p {
         font-size: clamp(12px, 3.2cqw, 20px);
@@ -506,12 +525,6 @@
 }
 .plaque:hover svg circle {
     filter: drop-shadow(0 0 0.35cqw #ffcf75);
-}
-.rotor {
-    transition: rotate 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.wheel:hover .rotor {
-    rotate: 7deg;
 }
 .drinks .drinkSpin {
     pointer-events: auto;

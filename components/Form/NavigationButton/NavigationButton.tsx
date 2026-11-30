@@ -16,7 +16,7 @@ interface NavButtonProps {
     color?: string;
     theme?: NavButtonThemeId;
     pointRight?: boolean;
-    /** No arrow plaque (uses default SVG). Prefer for mobile. */
+    /** Keep the artwork in its original orientation. */
     noDirection?: boolean;
     isMobile?: boolean;
     /** Rectangular (non-arrow) plank, used for the final Submit button. */
@@ -41,11 +41,11 @@ const NavigationButton: React.FC<NavButtonProps> = ({
     ...props
 }) => {
     const themeConfig = NAV_BUTTON_THEMES[theme] ?? NAV_BUTTON_THEMES.sunset1;
-    // One right-pointing plaque per theme; mirror for back. Mobile keeps upright.
+    // Mirror the Back artwork while keeping its label upright.
     const bg = submitPlank
         ? SUBMIT_PLANK_ASSET
         : navButtonAsset(themeConfig.id);
-    const mirror = !submitPlank && !noDirection && !isMobile && !pointRight;
+    const mirror = !submitPlank && !noDirection && !pointRight;
     const shadowAlpha = Math.round(themeConfig.shadowOpacity * 255)
         .toString(16)
         .padStart(2, "0");
@@ -110,14 +110,14 @@ const NavigationButton: React.FC<NavButtonProps> = ({
                     color: "white",
                     textAlign: "center",
                     fontFamily: "var(--font-oswald), 'Oswald', sans-serif",
-                    fontWeight: 700,
-                    fontSize: {
-                        xs: "13px",
-                        md: text.length > 12 ? "16px" : "18px"
-                    },
-                    letterSpacing: text.length > 12 ? "0.02em" : "0.04em",
-                    textShadow: "0 1px 2px rgba(0,0,0,0.35)",
+                    fontWeight: 400,
+                    fontSize: { xs: "18px", md: "24px" },
+                    letterSpacing: "0.02em",
+                    WebkitTextStroke: "1px rgba(0, 0, 0, 0.8)",
+                    paintOrder: "stroke fill",
+                    textShadow: "0 2px 1px rgba(0, 0, 0, 0.7)",
                     position: "relative",
+                    top: submitPlank ? 0 : -2,
                     zIndex: 1,
                     lineHeight: 1.1
                 }}

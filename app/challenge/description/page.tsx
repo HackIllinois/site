@@ -1,5 +1,9 @@
 "use client";
 
+import {
+    GENERAL_DEADLINE,
+    PRIORITY_DEADLINE
+} from "@/app/register/general/constants/registration";
 import useWindowSize from "@/hooks/use-window-size";
 import { downloadChallengeWorld, loadChallengeStatus } from "@/util/api";
 import {
@@ -155,6 +159,11 @@ function Saloon() {
         (status.passRatio ?? DEFAULT_PASS_RATIO) * 100
     );
 
+    const tierTarget =
+        current.passPoints === undefined
+            ? `${passPercent}% of the reference score`
+            : `${current.passPoints.toLocaleString("en-US")} points`;
+
     const cards: CardSpec[] = [
         {
             rank: "A",
@@ -182,7 +191,7 @@ function Saloon() {
             suit: "♦",
             icon: <AutoGraphIcon />,
             title: "Improve your score",
-            body: `Reach ${passPercent}% of the reference score to pass. You can submit again at any time.`
+            body: `Reach ${tierTarget} to pass Tier ${current.tier}. You can submit again at any time.`
         }
     ];
 
@@ -273,6 +282,7 @@ function Saloon() {
                     </div>
                     <WantedPoster
                         status={current}
+                        target={tierTarget}
                         passRatio={status.passRatio}
                     />
                 </section>
@@ -628,7 +638,9 @@ function Saloon() {
                         <p className={styles.ruleText}>
                             Upload <code>plan.json</code> using the upload box
                             below. It must be a JSON file no larger than 1 MB.
-                            Submission deadline: <strong>TBD</strong>.
+                            Priority deadline:{" "}
+                            <strong>{PRIORITY_DEADLINE}</strong>. General
+                            deadline: <strong>{GENERAL_DEADLINE}</strong>.
                         </p>
                         <p className={styles.ruleText}>
                             Submissions are unlimited and do not affect your
@@ -636,11 +648,11 @@ function Saloon() {
                             only your highest valid score is kept.
                         </p>
                         <p className={styles.ruleText}>
-                            Reach <strong>{passPercent}%</strong> of your floor
-                            plan’s reference score to pass that tier and unlock
-                            the next available tier. Pro Level qualification
-                            uses your average across all live tiers, with the
-                            same {passPercent}% threshold.
+                            Reach <strong>{tierTarget}</strong> to pass Tier{" "}
+                            {current.tier}. Passing a tier unlocks the next
+                            available tier. Pro Level qualification requires an
+                            average of {passPercent}% of the reference scores
+                            across all live tiers.
                         </p>
 
                         <h3

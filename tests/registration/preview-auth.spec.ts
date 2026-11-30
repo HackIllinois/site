@@ -78,3 +78,46 @@ test("a signed-out visitor is sent to Google once, not in a loop", async ({
     ).toBeVisible();
     expect(logins).toHaveLength(1);
 });
+
+test("a preview visitor who returns without a session can open official registration", async ({
+    page,
+    baseURL
+}) => {
+    const preview =
+        "https://registration-test-site-preview.systems-f4f.workers.dev";
+    const registration = preview + "/register/general";
+    const logins = await mockApi(page, false);
+
+    // Serve the app under the preview origin without relying on a deployed Worker.
+    await page.route(preview + "/**", async route => {
+        const { pathname, search } = new URL(route.request().url());
+        const response = await route.fetch({
+            url: new URL(pathname + search, baseURL).href
+        });
+        await route.fulfill({ response });
+    });
+
+    await page.goto(registration);
+    await expect(page.getByText("Google sign-in")).toBeVisible();
+
+    await page.goto(registration);
+    const officialRegistration = page.getByRole("link", {
+        name: "Open official registration"
+    });
+    await expect(officialRegistration).toBeVisible();
+    await expect(officialRegistration).toHaveAttribute(
+        "href",
+        "https://register.hackillinois.org/register"
+    );
+    await expect(
+        page.getByRole("button", { name: "Try signing in with Google again" })
+    ).toBeVisible();
+    expect(logins).toHaveLength(1);
+
+    await page.goto(registration + "?error=access_denied");
+    await expect(
+        page.getByText("Sign in was cancelled.", { exact: false })
+    ).toBeVisible();
+    await expect(officialRegistration).toHaveCount(0);
+    await page.unrouteAll({ behavior: "wait" });
+});

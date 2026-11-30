@@ -116,6 +116,8 @@ type RegistrationBackgroundProps = {
     next?: RegistrationBackgroundArt | null;
     /** Soft-focus the art, in CSS pixels. Used by the loading and 404 backdrops. */
     blurPx?: number;
+    shadeOpacity?: number;
+    stableViewport?: boolean;
 };
 
 /**
@@ -128,7 +130,9 @@ type RegistrationBackgroundProps = {
 const RegistrationBackground = ({
     background,
     next = null,
-    blurPx = 0
+    blurPx = 0,
+    shadeOpacity = 0.2,
+    stableViewport = false
 }: RegistrationBackgroundProps) => {
     const [readySources, setReadySources] = useState<ReadonlySet<string>>(
         () => new Set()
@@ -163,7 +167,14 @@ const RegistrationBackground = ({
     }, []);
 
     return (
-        <div aria-hidden style={CONTAINER_STYLE}>
+        <div
+            aria-hidden
+            style={
+                stableViewport
+                    ? { ...CONTAINER_STYLE, height: "100lvh" }
+                    : CONTAINER_STYLE
+            }
+        >
             <div
                 style={{
                     ...LAYER_STYLE,
@@ -210,7 +221,7 @@ const RegistrationBackground = ({
                     ...LAYER_STYLE,
                     zIndex: 1,
                     pointerEvents: "none",
-                    backgroundColor: "rgba(0, 0, 0, 0.2)"
+                    backgroundColor: `rgba(0, 0, 0, ${shadeOpacity})`
                 }}
             />
         </div>

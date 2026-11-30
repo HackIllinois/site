@@ -125,7 +125,6 @@ export type RegistrationApplicationDraftBodyForm =
         reviewedAcknowledge?: boolean;
         codeOfConductAcknowledge?: boolean;
         mlhDataSharingAcknowledge?: boolean;
-        optInHackNewsletter?: boolean;
         otherSchool?: string;
         otherMajor?: string;
         otherAttribution?: string;
@@ -220,6 +219,7 @@ export type ChallengeTierProgress = {
 
 export type ChallengeTierStatus = ChallengeTierProgress & {
     tier: ChallengeTier;
+    passPoints?: number;
     passed: boolean;
     unlocked: boolean;
 };
