@@ -1,0 +1,435 @@
+@use "sass:math";
+
+// The mobile layout is drawn on Figma's 402px-wide frame (Landing / Mobile).
+// d() turns a length on that frame into one that scales with the page width,
+// like the desktop scene's cqw units. The container is .page in
+// Frontier.module.scss.
+@function d($px) {
+    @return math.div($px, 402) * 100cqw;
+}
+
+$cream: #ffefdb;
+$ink: #381d09;
+$plank-text: 0 d(2) 0 $ink;
+
+// Until hydration both layouts are in the page; CSS shows the one for the
+// screen size. FrontierExperience drops these classes once it knows.
+@media (max-width: 767.98px) {
+    .desktopOnly {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .mobileOnly {
+        display: none !important;
+    }
+}
+
+.landing {
+    background: #1c160f;
+    color: $cream;
+}
+
+.band {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+}
+
+// Everything down to the FAQ heading: one fixed picture (Figma y 0-4660).
+.top {
+    position: relative;
+    aspect-ratio: 402 / 4660;
+}
+
+.hotspot {
+    position: absolute;
+    z-index: 2;
+    border-radius: d(3);
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+    background: #fff2;
+    box-shadow: 0 0 d(10) #ffe090aa;
+}
+
+.register {
+    top: d(386);
+    left: d(157);
+    width: d(157);
+    height: d(54);
+}
+
+.learnMore {
+    top: d(1346);
+    left: d(130);
+    width: d(138);
+    height: d(72);
+}
+
+// The teal box on the sign; the digits are an outline with a cyan glow.
+.clock {
+    position: absolute;
+    z-index: 1;
+    top: d(461);
+    left: d(46);
+    width: d(267);
+    height: d(61);
+    display: grid;
+    place-items: center;
+    // Letter spacing also trails the last digit; shift back to centre.
+    padding-left: d(7.9);
+    white-space: nowrap;
+    font: 400 #{d(32.85)} / 1 var(--condensed);
+    letter-spacing: d(7.9);
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    -webkit-text-stroke: d(1.25) #c6feff;
+    filter: drop-shadow(0 0 d(1.3) #00fbff) drop-shadow(0 0 d(2.6) #00fbff)
+        drop-shadow(0 0 d(6.4) #00fbff);
+}
+
+// Over the painted placeholder grid (y 3774-4454) under the "Sponsors"
+// heading; the card sits in the middle of it.
+.sponsors {
+    position: absolute;
+    z-index: 2;
+    top: d(3700);
+    left: d(39);
+    box-sizing: border-box;
+    width: d(324);
+    height: d(754);
+    padding-top: d(74);
+    display: grid;
+    align-content: center;
+    scroll-margin-top: d(8);
+}
+
+.landing .sponsors:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.sponsorsCard {
+    padding: d(34) d(32);
+    color: #381f0c;
+    text-align: center;
+    background:
+        url("/landing/mobile/nail.webp") left #{d(22)} top #{d(21.5)} / #{d(11)}
+            auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(17)} top #{d(16)} / #{d(11)}
+            auto no-repeat,
+        url("/landing/mobile/nail.webp") left #{d(20.5)} bottom #{d(25)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(19)} bottom #{d(22)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/answer.webp") center / 100% 100% no-repeat;
+}
+
+.sponsorsCardTitle {
+    margin: 0;
+    color: #4a2311;
+    font: 400 #{d(24)} / 1.2 var(--display);
+}
+
+.sponsorsCardCopy {
+    margin: d(10) 0 0;
+    font: 500 #{d(13)} / 1.4 var(--body);
+    overflow-wrap: anywhere;
+}
+
+.sponsorsCardCopy a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+}
+
+// From the FAQ down: the cave art behind content that can grow when an
+// answer opens.
+.lower {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+
+    > .band {
+        z-index: -1;
+    }
+}
+
+// MineFaq's classes for this layout. Figma y 4660 to 5340 is reserved for
+// the questions so the note below stays put unless a long answer is open.
+.questions {
+    box-sizing: border-box;
+    min-height: d(680);
+    padding: d(9) d(20) d(24) d(19);
+    scroll-margin-top: d(8);
+
+    h2 {
+        margin: 0;
+        text-align: center;
+        font: 400 #{d(24)} / #{d(30.8)} var(--display);
+        text-shadow: 0 d(4) 0 $ink;
+    }
+}
+
+.landing .questions:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.columns {
+    display: flex;
+    flex-direction: column;
+    gap: d(8);
+    margin-top: d(24);
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: d(8);
+    }
+
+    h3 {
+        margin: 0;
+        font: 400 #{d(16)} / #{d(23.7)} var(--condensed);
+    }
+
+    button {
+        position: relative;
+        isolation: isolate;
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: d(43);
+        padding: d(9.5) d(16);
+        border: 0;
+        color: $cream;
+        background: none;
+        text-align: left;
+        font: inherit;
+        text-shadow: $plank-text;
+        cursor: pointer;
+
+        // The plank art carries a 6px drop shadow below the board.
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 0 d(-6);
+            background: url("/landing/mobile/plank.webp") center / 100% 100%
+                no-repeat;
+        }
+
+        &:hover::before {
+            filter: brightness(1.08);
+        }
+    }
+}
+
+.faqItem {
+    position: relative;
+}
+
+.answerReveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 260ms ease,
+        opacity 180ms ease,
+        margin 260ms ease;
+}
+
+.answerRevealOpen {
+    grid-template-rows: 1fr;
+    margin-top: d(4);
+    opacity: 1;
+}
+
+.answer {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 d(36) 0 d(35);
+    color: #381f0c;
+    font: 400 #{d(12.4)} / #{d(17)} var(--body);
+    overflow-wrap: anywhere;
+    background:
+        url("/landing/mobile/nail.webp") left #{d(23)} top #{d(24)} / #{d(11)}
+            auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(21.5)} top #{d(17)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/nail.webp") left #{d(23.5)} bottom #{d(32.5)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/nail.webp") right #{d(22)} bottom #{d(32)} /
+            #{d(11)} auto no-repeat,
+        url("/landing/mobile/answer.webp") center / 100% 100% no-repeat;
+    transition: padding 260ms ease;
+}
+
+.answerRevealOpen .answer {
+    padding-top: d(42);
+    padding-bottom: d(46);
+}
+
+.answer a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+// The note, the minecart and the updates (Figma y 5340 to the end).
+.closing {
+    position: relative;
+    height: d(1971);
+}
+
+.howdyNote,
+.minecart {
+    position: absolute;
+    left: 0;
+    height: auto;
+    display: block;
+    user-select: none;
+}
+
+.howdyNote {
+    top: d(16);
+    width: d(397);
+}
+
+.minecart {
+    top: d(515);
+    width: 100%;
+}
+
+.updates {
+    position: absolute;
+    top: d(1342);
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    h2 {
+        width: d(290);
+        margin: 0;
+        text-align: center;
+        font: 400 #{d(24)} / #{d(30.8)} var(--display);
+        text-shadow: 0 d(4) 0 $ink;
+    }
+}
+
+.socialLinks {
+    display: grid;
+    grid-template-columns: repeat(3, d(75));
+    gap: d(18) d(27);
+    margin-top: d(24);
+
+    a {
+        display: grid;
+        place-items: center;
+        width: d(75);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #6c4528;
+        box-shadow: 0 d(3) 0 $ink;
+
+        &:hover {
+            background: #825530;
+        }
+    }
+
+    img {
+        width: 46%;
+        height: 46%;
+        object-fit: contain;
+        filter: drop-shadow(0 d(1.6) 0 $ink);
+    }
+}
+
+.newsletterWrap {
+    margin-top: d(30);
+}
+
+.newsletter {
+    display: grid;
+    grid-template-columns: d(176) d(123);
+    width: d(300);
+    font: 400 #{d(16.7)} / 1.3 var(--condensed);
+
+    label {
+        grid-column: 1 / -1;
+        margin-bottom: d(10);
+        font-size: d(19.9);
+        line-height: d(29.5);
+        white-space: nowrap;
+        text-shadow: 0 d(2.5) 0 $ink;
+    }
+
+    input {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        box-sizing: border-box;
+        width: d(280);
+        height: d(44);
+        min-width: 0;
+        margin: 0;
+        padding: 0 d(70) 0 d(10);
+        border-style: solid;
+        border-color: #6c4528;
+        border-width: d(6) d(6) d(5) d(4);
+        border-radius: d(7.8);
+        color: #321e10;
+        background: $cream;
+        box-shadow:
+            0 d(2) 0 $ink,
+            inset 0 #{d(2)} 0 rgb(56 29 9 / 20%);
+        // 16px or more, so iOS does not zoom in on focus.
+        font: 400 max(16px, #{d(16)}) / 1 var(--body);
+    }
+
+    button {
+        grid-row: 2;
+        grid-column: 2;
+        z-index: 1;
+        height: d(44);
+        padding: 0 0 d(4);
+        border: 0;
+        color: $cream;
+        background: url("/landing/mobile/subscribe.webp") center / 100% 100%
+            no-repeat;
+        font: inherit;
+        text-shadow: 0 d(2) 0 $ink;
+        cursor: pointer;
+
+        &:hover {
+            filter: brightness(1.08);
+        }
+    }
+
+    p {
+        grid-column: 1 / -1;
+        margin: 0;
+        text-align: center;
+        text-shadow: 0 d(2) 0 $ink;
+    }
+
+    p:not(:empty) {
+        margin-top: d(10);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .answerReveal,
+    .answer {
+        transition: none;
+    }
+}
