@@ -30,13 +30,12 @@ const hand = Caveat({
 });
 
 const base = "/landing/mobile/";
-// The bottom of the Howdy note in Figma: the cart and updates are placed from
-// here, so a taller note (larger live text) pushes them down.
-const NOTE_BOTTOM = 5845.33;
 // The character minecart's pieces, in Figma y.
 const CART_TOP = 5903;
 const CART_BOTTOM = 6521;
 const CAVE_WIDTH = 1206;
+// Figma y of the top of the cave art (the top of .lower).
+const CAVE_TOP = 4660;
 const caveBands = [
     { file: "cave-1.webp", y: 0, h: 2653 },
     { file: "cave-2.webp", y: 2651, h: 2653 },
@@ -485,53 +484,8 @@ export default function MobileLanding({ className }: { className?: string }) {
                         </motion.figure>
                     </div>
 
-                    {/* Below the note, which grows with its text: these move down with it. */}
+                    {/* Below the note, which grows with its text: the updates move down with it. */}
                     <div className={styles.closingRest}>
-                        <div
-                            ref={cartRef}
-                            className={styles.cartBox}
-                            style={{
-                                top: cq(CART_TOP - NOTE_BOTTOM),
-                                height: cq(CART_BOTTOM - CART_TOP)
-                            }}
-                        >
-                            <motion.div
-                                ref={cartLoop}
-                                className={styles.fill}
-                                style={{
-                                    x: cartX,
-                                    y: cartY,
-                                    opacity: cartOpacity
-                                }}
-                                role="img"
-                                aria-label="Three HackIllinois characters riding in a minecart"
-                            >
-                                <MobileLayer
-                                    name="cart-orange"
-                                    originY={CART_TOP}
-                                    className={`${styles.cartRider} ${styles.riderOrange}`}
-                                />
-                                <MobileLayer
-                                    name="cart-back"
-                                    originY={CART_TOP}
-                                />
-                                <MobileLayer
-                                    name="cart-yellow"
-                                    originY={CART_TOP}
-                                    className={`${styles.cartRider} ${styles.riderYellow}`}
-                                />
-                                <MobileLayer
-                                    name="cart-blue"
-                                    originY={CART_TOP}
-                                    className={`${styles.cartRider} ${styles.riderBlue}`}
-                                />
-                                <MobileLayer
-                                    name="cart-front"
-                                    originY={CART_TOP}
-                                />
-                            </motion.div>
-                        </div>
-
                         <section
                             className={styles.updates}
                             aria-labelledby="updates-title"
@@ -564,6 +518,45 @@ export default function MobileLanding({ className }: { className?: string }) {
                             </div>
                         </section>
                     </div>
+                </div>
+
+                <div
+                    ref={cartRef}
+                    className={styles.cartBox}
+                    style={{
+                        top: cq(CART_TOP - CAVE_TOP),
+                        height: cq(CART_BOTTOM - CART_TOP)
+                    }}
+                >
+                    <motion.div
+                        ref={cartLoop}
+                        className={styles.fill}
+                        style={{
+                            x: cartX,
+                            y: cartY,
+                            opacity: cartOpacity
+                        }}
+                        role="img"
+                        aria-label="Three HackIllinois characters riding in a minecart"
+                    >
+                        <MobileLayer
+                            name="cart-orange"
+                            originY={CART_TOP}
+                            className={`${styles.cartRider} ${styles.riderOrange}`}
+                        />
+                        <MobileLayer name="cart-back" originY={CART_TOP} />
+                        <MobileLayer
+                            name="cart-yellow"
+                            originY={CART_TOP}
+                            className={`${styles.cartRider} ${styles.riderYellow}`}
+                        />
+                        <MobileLayer
+                            name="cart-blue"
+                            originY={CART_TOP}
+                            className={`${styles.cartRider} ${styles.riderBlue}`}
+                        />
+                        <MobileLayer name="cart-front" originY={CART_TOP} />
+                    </motion.div>
                 </div>
             </div>
         </main>
