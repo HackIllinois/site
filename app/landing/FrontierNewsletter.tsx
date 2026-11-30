@@ -32,6 +32,7 @@ export default function FrontierNewsletter() {
                 name="email"
                 type="email"
                 autoComplete="email"
+                placeholder="Email"
                 required
             />
             <button disabled={sending}>

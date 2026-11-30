@@ -941,6 +941,11 @@
     color: #321e10;
     background: #fff1d9;
     border-radius: 1cqw 0 0 1cqw;
+
+    &::placeholder {
+        color: #6e6e6e;
+        opacity: 1;
+    }
 }
 
 .newsletter button {
