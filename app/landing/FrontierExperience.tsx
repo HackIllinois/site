@@ -16,6 +16,7 @@ import FrontierNewsletter from "./FrontierNewsletter";
 import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
+import RiseIntoView from "./RiseIntoView";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
 import SequenceImage from "./SequenceImage";
 import BackgroundSlices, {
@@ -30,6 +31,8 @@ const LEGACY_HEIGHT = 11799 / 14.4;
 // The saloon starts at this row of that background.
 const SALOON_ROW = 3335;
 const SALOON_TOP = SALOON_ROW / 14.4;
+// Smooths scroll-driven motion.
+const scrollSpring = { stiffness: 90, damping: 24, mass: 0.42 };
 const socialOrder = [
     "Instagram",
     "Facebook",
@@ -121,11 +124,9 @@ export default function FrontierExperience() {
         const scrollable = LEGACY_HEIGHT * m.cq - window.innerHeight;
         return clamp01(legacyY / scrollable);
     });
-    const progress = useSpring(legacyProgress, {
-        stiffness: 90,
-        damping: 24,
-        mass: 0.42
-    });
+    const progress = useSpring(legacyProgress, scrollSpring);
+    // Same smoothing for art that tracks its own place on screen.
+    const smoothScrollY = useSpring(scrollY, scrollSpring);
 
     const mountainY = useTransform(
         progress,
@@ -161,22 +162,6 @@ export default function FrontierExperience() {
         progress,
         [0.27, 0.43],
         reduceMotion ? ["0cqw", "0cqw"] : ["14cqw", "3cqw"]
-    );
-
-    const storyOneY = useTransform(
-        progress,
-        [0.34, 0.405],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
-    );
-    const storyTwoY = useTransform(
-        progress,
-        [0.39, 0.455],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
-    );
-    const storyThreeY = useTransform(
-        progress,
-        [0.44, 0.485],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
     );
 
     const firstCartX = useTransform(
@@ -317,36 +302,42 @@ export default function FrontierExperience() {
                     <h2 className={styles.hackersHeading}>
                         Hear from the Hackers
                     </h2>
-                    <motion.div
+                    <RiseIntoView
                         className={`${styles.testimonial} ${styles.testimonialOne}`}
-                        style={{ y: storyOneY }}
+                        scrollY={smoothScrollY}
+                        layoutVersion={metricsVersion}
+                        reduceMotion={reduceMotion}
                     >
                         <SequenceImage
                             name="testimonial-1"
                             alt="A HackVoyagers participant testimonial"
                             sizes="94vw"
                         />
-                    </motion.div>
-                    <motion.div
+                    </RiseIntoView>
+                    <RiseIntoView
                         className={`${styles.testimonial} ${styles.testimonialTwo}`}
-                        style={{ y: storyTwoY }}
+                        scrollY={smoothScrollY}
+                        layoutVersion={metricsVersion}
+                        reduceMotion={reduceMotion}
                     >
                         <SequenceImage
                             name="testimonial-2"
                             alt="A first-year participant testimonial"
                             sizes="94vw"
                         />
-                    </motion.div>
-                    <motion.div
+                    </RiseIntoView>
+                    <RiseIntoView
                         className={`${styles.testimonial} ${styles.testimonialThree}`}
-                        style={{ y: storyThreeY }}
+                        scrollY={smoothScrollY}
+                        layoutVersion={metricsVersion}
+                        reduceMotion={reduceMotion}
                     >
                         <SequenceImage
                             name="testimonial-3"
                             alt="A hardware track participant testimonial"
                             sizes="94vw"
                         />
-                    </motion.div>
+                    </RiseIntoView>
 
                     <motion.div
                         className={styles.saloonShader}
@@ -402,6 +393,7 @@ export default function FrontierExperience() {
                         <SequenceImage
                             name="howdy-note"
                             alt="A welcome note from the HackIllinois team"
+                            sizes="45.07vw"
                         />
                     </motion.div>
 

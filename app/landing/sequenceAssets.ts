@@ -17,7 +17,7 @@ export const sequenceAssets = {
     "marquee-sign": { width: 1181, height: 1459, small: 591 },
     "marquee-sign-bulbs": { width: 1181, height: 1459 },
     "minecart-1": { width: 607, height: 574 },
-    "howdy-note": { width: 681, height: 807 },
+    "howdy-note": { width: 658, height: 784, small: 329, large: 1316 },
     clouds: { width: 2189, height: 486, small: 1095 },
     "rocks-behind-building": { width: 1440, height: 1601, small: 720 },
     bartender: { width: 899, height: 985, small: 450 },
