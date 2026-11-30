@@ -24,8 +24,10 @@ import {
     MLH_CONTEST_TERMS_URL,
     MLH_PRIVACY_POLICY_URL,
     OTHER_SCHOOL_OPTION,
-    PRO_LEVEL_NAME,
-    REGISTRATION_DEADLINE
+    DEADLINES_SENTENCE,
+    GENERAL_DEADLINE,
+    PRIORITY_DEADLINE,
+    PRO_LEVEL_NAME
 } from "../constants/registration";
 
 type ReviewRow = {
@@ -258,7 +260,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
         <Box sx={{ px: { xs: 3, md: 6 }, width: "100%" }}>
             <SectionHeader
                 title="REVIEW & SUBMIT"
-                description={`Check that your responses look correct. You won’t be able to make changes once you submit. Registration closes on ${REGISTRATION_DEADLINE}.`}
+                description={`Review your responses before submitting, as changes cannot be made afterward. ${DEADLINES_SENTENCE}`}
             />
 
             <Stack spacing={{ xs: 2, md: 2.5 }}>
@@ -311,7 +313,7 @@ const Review = ({ formik, onEditStep, accentColor }: ReviewProps) => {
                     <Grid size={12}>
                         <CheckboxSelect
                             {...ack("proChallengeAcknowledge")}
-                            label={`I understand that in order to be considered for ${PRO_LEVEL_NAME}, I must complete the challenge I receive after submitting this form before registration closes on ${REGISTRATION_DEADLINE}.`}
+                            label={`I understand that in order to be considered for ${PRO_LEVEL_NAME}, I must complete the challenge I receive after submitting this form by the general deadline, ${GENERAL_DEADLINE}. To receive priority consideration, I must complete the challenge by the priority deadline, ${PRIORITY_DEADLINE}.`}
                             optionLabel="I understand"
                             required
                         />

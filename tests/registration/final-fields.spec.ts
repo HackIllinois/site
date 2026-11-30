@@ -532,7 +532,7 @@ test("one area suffices to submit with optional answers blank", async ({
     ).toBeVisible();
     await expect(
         page.getByText(
-            /^Check that your responses.*Registration closes on January 15, 2027 at 11:59 p\.m\. CT\.$/
+            /^Review your responses before submitting, as changes cannot be made afterward\. The priority deadline is January 15, 2027, and the general deadline is January 29, 2027, both at 11:59 p\.m\. CT\.$/
         )
     ).toBeVisible();
     await page
