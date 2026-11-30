@@ -86,6 +86,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 )}
             </head>
             <body
+                data-site-layout={isFrontier ? "frontier" : "standard"}
                 className={`${montserrat.variable} ${tsukimi.variable} ${jersey.variable} ${oswald.variable} ${rye.variable} ${specialElite.variable}
                             ${montserrat.className}`} // compatibility
             >
