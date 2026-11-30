@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
     motion,
@@ -11,10 +10,10 @@ import {
     useTransform
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
+import ApplyNow from "@/components/ApplyNow/ApplyNow";
 import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
 import HangingLight from "./HangingLight";
-import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
 import RiseIntoView from "./RiseIntoView";
@@ -242,11 +241,10 @@ function DesktopFrontier({ className }: { className?: string }) {
                 </div>
 
                 <MarqueeSign>
-                    <MarqueeClock />
-                    <Link
+                    <ApplyNow
                         href="/register/general"
-                        className={styles.registerHotspot}
-                        aria-label="Register for HackIllinois 2027"
+                        label="Apply Now for HackIllinois 2027"
+                        className={styles.signApply}
                     />
                 </MarqueeSign>
 
@@ -255,6 +253,13 @@ function DesktopFrontier({ className }: { className?: string }) {
                 <h1 id="event-name" className={shared.hidden}>
                     HackIllinois 2027: Forge Your Frontier
                 </h1>
+                <p className={shared.hidden}>
+                    February 26th–28th, University of Illinois Urbana-Champaign
+                </p>
+                <p className={shared.hidden}>
+                    Registration Deadlines: Priority: January 15th Regular:
+                    January 29th
+                </p>
 
                 <motion.div
                     ref={clouds}

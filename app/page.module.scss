@@ -11,9 +11,8 @@
     pointer-events: none;
 }
 
-// The clock and register link sit inside .signLayer, positioned against the
-// boxes drawn in marquee-sign.webp (1181 x 1459), so they stay on the art at any
-// size.
+// The Apply Now sign sits inside .signLayer, positioned against
+// desktop-sign.webp (1181 x 1459), so it stays on the art at any size.
 
 .signLayer img {
     display: block;
@@ -21,10 +20,22 @@
     height: auto;
 }
 
-// marquee-sign-bulbs.webp (the other bulb pattern) sits exactly over the sign.
+// desktop-sign-bulbs.webp (the flickered bulbs) sits exactly over the sign.
 .signLayer img.signAlternate {
     position: absolute;
     inset: 0;
+}
+
+// The Apply Now plate (Figma 3494:8885) at x 458-798, y 513-615 in
+// desktop-sign.webp. The ApplyNow component sizes its arrow and glow from
+// the plate's width.
+.signLayer .signApply {
+    position: absolute;
+    z-index: 10;
+    top: 35.132%;
+    left: 38.801%;
+    width: 28.789%;
+    pointer-events: auto;
 }
 // The saloon entrance is pinned for --door-pin of scroll. It starts at
 // --door-top (porch at the bottom of the screen) and everything from the
@@ -316,7 +327,7 @@
 .clock {
     position: absolute;
     z-index: 1;
-    // Box at x 298-817, y 662-779 in marquee-sign.webp.
+    // Box at x 298-817, y 662-779 in the 2026-27 countdown sign art.
     top: 45.37%;
     left: 25.23%;
     width: 43.95%;
@@ -342,20 +353,10 @@
         0 0 0.36em #00f7ff;
 }
 
-.registerHotspot,
 .challengeHotspot {
     position: absolute;
     z-index: 10;
     border-radius: 0.4cqw;
-}
-
-.registerHotspot {
-    // Plate at x 515-820, y 516-620 in marquee-sign.webp.
-    top: 35.37%;
-    left: 43.61%;
-    width: 25.83%;
-    height: 7.13%;
-    pointer-events: auto;
 }
 
 // The "Learn more" plank at x 852-1118, y 466-597 in saloon-facade.webp
@@ -381,12 +382,6 @@
 .challengeHotspot:hover,
 .challengeHotspot:focus-visible {
     background-color: rgb(0 0 0 / 22%);
-}
-
-.registerHotspot:hover,
-.registerHotspot:focus-visible {
-    background: #fff2;
-    box-shadow: 0 0 1.1cqw #ffe090aa;
 }
 
 .cloudWindow {
