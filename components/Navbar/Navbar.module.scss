@@ -6,6 +6,9 @@
     inset: 0 0 auto;
     // Top inset. The bar never moves on scroll.
     --nav-inset: 1.88vw;
+    --badge-width: clamp(60px, 6vw, 80px);
+    --badge-right: 10px;
+    --badge-clearance: calc(var(--badge-right) + var(--badge-width) + 20px);
     color: white;
     font-family: var(--font-oswald), sans-serif;
     // The bar now stays over content on every route, so it always needs its own
@@ -22,10 +25,9 @@
 }
 .bar {
     position: relative;
-    padding: var(--nav-inset) 3.95% 0 3.47%;
+    padding: var(--nav-inset) var(--badge-clearance) 0 3.47%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
 }
 // The landing page's bar always sits at its old scrolled position: lifted,
 // with the backdrop above left where it is. It never moves on scroll.
@@ -37,10 +39,23 @@
     width: 9rem;
     height: auto;
 }
+.mlhBadge {
+    position: absolute;
+    top: 0;
+    right: var(--badge-right);
+    width: var(--badge-width);
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+}
 .links {
     font-family: var(--font-oswald), sans-serif;
     display: flex;
     align-items: center;
+    margin-left: auto;
     gap: min(3.5vw, 3.15rem);
     font-size: 1.5rem;
     a {
@@ -66,7 +81,7 @@
     a:last-child {
         background: rgba(232, 228, 236, 0.86);
         color: #120f14;
-        padding: 0.68em 0.85em;
+        padding: 0.48em 0.65em;
         text-shadow: none;
     }
 }
@@ -74,8 +89,11 @@
     display: none;
 }
 @media (max-width: 850px) {
+    .header {
+        --badge-right: 16px;
+    }
     .bar {
-        padding: 12px 16px;
+        padding: 12px var(--badge-clearance) 12px 16px;
     }
     // The short mobile bar is not lifted.
     .header[data-home="true"] .bar {
@@ -105,7 +123,7 @@
         display: none;
         position: absolute;
         top: var(--menu-top);
-        right: 14px;
+        right: var(--badge-clearance);
         padding: 8px;
         min-width: 170px;
         max-height: calc(100dvh - var(--menu-top) - 8px);
