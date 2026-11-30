@@ -687,30 +687,16 @@
 
 // Sizes follow the Figma FAQ frame (1440 wide, so 1cqw = 14.4px).
 .questions h2 {
-    // The background art has "FAQ" painted in. Sit the live title exactly on
-    // top of it, or the two copies show as doubled, chopped letters.
+    // The background art already has "FAQ" painted in. Keep the real heading
+    // for semantics and layout, but do not render a second antialiased copy on
+    // top of the artwork; even aligned glyphs leave a pale halo at their edges.
     position: relative;
     left: 0.22cqw;
     top: 0.16cqw;
     margin: 0;
-    color: #ffefdb;
+    color: transparent;
     font: 400 3.33cqw/1 var(--display);
-    // Ultra's letters overlap inside, so text-stroke draws lines through
-    // them. Eight 1px shadows make the outline, then the 4px drop below it.
-    --outline: #381d09;
-    text-shadow:
-        0.07cqw 0 var(--outline),
-        -0.07cqw 0 var(--outline),
-        0 0.07cqw var(--outline),
-        0 -0.07cqw var(--outline),
-        0.07cqw 0.07cqw var(--outline),
-        -0.07cqw 0.07cqw var(--outline),
-        0.07cqw -0.07cqw var(--outline),
-        -0.07cqw -0.07cqw var(--outline),
-        0 0.28cqw var(--outline),
-        0.07cqw 0.28cqw var(--outline),
-        -0.07cqw 0.28cqw var(--outline),
-        0 0.35cqw var(--outline);
+    text-shadow: none;
 }
 
 .columns {

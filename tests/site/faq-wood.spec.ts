@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // The FAQ uses the wood, paper and nail art exported from the Figma FAQ
 // frame as-is: no colour filters and no soft shadows.
 
-test("the FAQ title is cream with a dark outline and hard drop", async ({
+test("the semantic FAQ title does not double the title painted in the art", async ({
     page
 }) => {
     await page.goto("/");
@@ -16,12 +16,10 @@ test("the FAQ title is cream with a dark outline and hard drop", async ({
             shadow: c.textShadow
         };
     });
-    expect(style.color).toBe("rgb(255, 239, 219)");
-    // text-stroke draws lines inside Ultra's overlapping letters.
+    expect(style.color).toBe("rgba(0, 0, 0, 0)");
     expect(style.stroke).toBe("0px");
-    expect(style.shadow).toContain("rgb(56, 29, 9)");
+    expect(style.shadow).toBe("none");
 });
-
 test("FAQ planks use the Figma wood with a hard shadow", async ({ page }) => {
     await page.goto("/");
     const button = page.getByRole("button", {
@@ -90,74 +88,4 @@ test("every open answer has the same paper corners and nail spots", async ({
     }
     expect(long.paperCorner).toBe(short.paperCorner);
     expect(long.nailSpots).toBe(short.nailSpots);
-});
-
-test("the live FAQ title covers the FAQ painted in the background", async ({
-    page
-}) => {
-    await page.goto("/#faq");
-    const title = page.locator("#faq-title");
-    await title.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1500);
-    const box = (await title.boundingBox())!;
-    const clip = {
-        x: box.x - 20,
-        y: box.y - 20,
-        width: box.height * 4,
-        height: box.height + 40
-    };
-
-    // The painted title alone, then the live title alone.
-    await title.evaluate(el => (el.style.visibility = "hidden"));
-    const painted = await page.screenshot({ clip });
-    await title.evaluate(el => {
-        el.style.visibility = "";
-        el.style.textShadow = "none";
-    });
-    await page.addStyleTag({
-        content:
-            "img { visibility: hidden !important } * { background: transparent !important } html, body { background: #000 !important }"
-    });
-    const live = await page.screenshot({ clip });
-
-    // Bounding box of the cream letter fill in each capture.
-    const inkBox = (png: Buffer) =>
-        page.evaluate(
-            async src => {
-                const img = new Image();
-                img.src = src;
-                await img.decode();
-                const canvas = document.createElement("canvas");
-                canvas.width = img.width;
-                canvas.height = img.height;
-                const ctx = canvas.getContext("2d")!;
-                ctx.drawImage(img, 0, 0);
-                const { data } = ctx.getImageData(0, 0, img.width, img.height);
-                let [left, top, right, bottom] = [Infinity, Infinity, -1, -1];
-                for (let y = 0; y < img.height; y++) {
-                    for (let x = 0; x < img.width; x++) {
-                        const i = (y * img.width + x) * 4;
-                        if (
-                            data[i] > 230 &&
-                            data[i + 1] > 215 &&
-                            data[i + 2] > 190
-                        ) {
-                            left = Math.min(left, x);
-                            right = Math.max(right, x);
-                            top = Math.min(top, y);
-                            bottom = Math.max(bottom, y);
-                        }
-                    }
-                }
-                return { left, top, right, bottom };
-            },
-            `data:image/png;base64,${png.toString("base64")}`
-        );
-
-    const a = await inkBox(painted);
-    const b = await inkBox(live);
-    expect(a.right).toBeGreaterThan(0);
-    for (const side of ["left", "top", "right", "bottom"] as const) {
-        expect(Math.abs(a[side] - b[side])).toBeLessThanOrEqual(1);
-    }
 });
