@@ -4,10 +4,18 @@
 //
 // Rules for every event:
 // - Add it to AnalyticsEvents below. track() refuses names and properties that
-//   are not in the list, so the list is the full record of what we collect.
+//   are not in the list, so the list is the full record of the events we write.
 // - Names are snake_case, object first, past tense: "job_opened".
 // - Never send what a person typed or chose: no names, emails, essays, field
 //   values or file names. Field *names* and counts are fine.
+//
+// PostHog also records two things by itself, on top of the list:
+// - Clicks (autocapture): the clicked element with its text and attributes.
+//   This is on for the public pages and off for the pages in
+//   SIGNED_IN_PAGES below, because there the text of a clicked option is an
+//   answer. Use the events in the list to measure those pages.
+// - Click positions and scroll depth (heatmaps), on every page. A position
+//   has no text.
 //
 // One event is not in the list, because the browser cannot send it:
 // middleware.ts sends `login_redirected { path }` from the server when it
@@ -214,6 +222,16 @@ export type SectionId =
     | "challenge_submission"
     | "challenge_upload";
 
+// Pages a visitor sees only after sign-in. They show or ask for personal
+// answers, so PostHog's own click capture is off on them: a click on a
+// drop-down option or a checkbox label would send the chosen answer as the
+// element text. NO_REPLAY_CLASS does not prevent that, because MUI draws an
+// option list outside the element that has the class.
+// A regular expression, tested against the full URL. Add each new page that
+// has a form or shows personal data.
+const SIGNED_IN_PAGES =
+    "/(register|rsvp|profile|profile-setup|challenge)([/?#]|$)";
+
 /** Session replay never records an element with this class, or what is in it. */
 export const NO_REPLAY_CLASS = "ph-no-capture";
 
@@ -304,6 +322,15 @@ async function loadPosthog(): Promise<void> {
             capture_performance: false,
             capture_exceptions: false,
             enable_recording_console_log: false,
+            // Set here, so that a PostHog project setting cannot widen what
+            // is collected. The project can still turn autocapture off.
+            autocapture: {
+                url_ignorelist: [SIGNED_IN_PAGES],
+                dom_event_allowlist: ["click"]
+            },
+            capture_heatmaps: true,
+            // A dead click reports the text of any element, on any page.
+            capture_dead_clicks: false,
             before_send: event => {
                 if (event) {
                     event.properties = { ...context, ...event.properties };

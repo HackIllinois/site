@@ -470,7 +470,7 @@ const privacyPolicy: LegalDoc = {
         { type: "h3", text: "2.3. Website Analytics" },
         {
             type: "p",
-            text: "HackIllinois measures website traffic and collects website analytics through PostHog, a third-party product analytics service. When you use our websites, PostHog may collect information such as the pages you view, the links and buttons you select, the steps of a form you complete, your approximate location, your browser and device type, and the website that referred you. Analytics information may be used for purposes including understanding website usage, improving our services, marketing, and search engine optimization."
+            text: "HackIllinois measures website traffic and collects website analytics through PostHog, a third-party product analytics service. When you use our websites, PostHog may collect information such as the pages you view, the links and buttons you select, where on a page you select and how far you scroll, the steps of a form you complete, your approximate location, your browser and device type, and the website that referred you. Analytics information may be used for purposes including understanding website usage, improving our services, marketing, and search engine optimization."
         },
         {
             type: "p",

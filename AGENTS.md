@@ -75,6 +75,7 @@ The site sends product analytics to PostHog: what visitors view, click and compl
 - To record that a visitor scrolled to a section, spread `{...trackSection("id")}` on it and add the id to `SectionId`.
 - Page views and page leaves are automatic, but only when the URL path changes. A step that changes only state, the hash or the query string needs its own event.
 - Never send what a person typed or chose: no names, emails, essays, field values or file names. Field names and counts are fine. The user id is the only identifier (`identifyUser`).
+- PostHog also records clicks by itself (autocapture: the clicked element, its text and attributes) and click positions (heatmaps). Autocapture is on for the public pages and off for the pages in `SIGNED_IN_PAGES` in `util/analytics.ts`, because there the text of a clicked option is an answer. Add each new page that has a form or shows personal data to that list. These settings are in the `posthog.init` call; do not leave them to the PostHog project settings.
 - Session replay hides typed text in inputs and the value shown in a MUI `Select`. Any other element that shows personal data needs `className={NO_REPLAY_CLASS}`. The registration review step, `/rsvp`, `/profile-setup` and `/profile` already have it.
 - `middleware.ts` sends one event itself, `login_redirected`, because that redirect happens before page code runs.
 - To see events locally, put a token in `.env.local` and open a page with `?__posthog_debug=true`. The console then shows each event.
