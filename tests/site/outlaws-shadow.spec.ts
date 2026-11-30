@@ -33,7 +33,7 @@ async function withAndWithout(page: Page, target: Locator) {
     const on = await brightness(page, target);
     const style = await page.addStyleTag({ content: HIDE_SHADOW });
     const off = await brightness(page, target);
-    await style.evaluate(el => el.remove());
+    await style.evaluate(el => (el as Element).remove());
     return { on, off };
 }
 

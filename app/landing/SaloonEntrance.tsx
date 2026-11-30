@@ -10,10 +10,8 @@ import {
     useTransform
 } from "motion/react";
 import styles from "../page.module.scss";
-import BackgroundSlices, {
-    desertSlices,
-    saloonSlices
-} from "./BackgroundSlices";
+import BackgroundSlices, { saloonSlices } from "./BackgroundSlices";
+import DesertBackground from "./DesertBackground";
 import HangingLight from "./HangingLight";
 import SequenceImage from "./SequenceImage";
 import usePausedOffscreen from "./usePausedOffscreen";
@@ -173,6 +171,7 @@ type Props = {
     reduceMotion: boolean;
     mountainY: MotionValue<string>;
     mountainScale: MotionValue<number>;
+    desertTime: MotionValue<number>;
     bartenderY: MotionValue<string>;
 };
 
@@ -186,6 +185,7 @@ export default function SaloonEntrance({
     reduceMotion,
     mountainY,
     mountainScale,
+    desertTime,
     bartenderY
 }: Props) {
     const cam = () => {
@@ -366,9 +366,10 @@ export default function SaloonEntrance({
                                             className={styles.exteriorDesert}
                                             aria-hidden="true"
                                         >
-                                            <BackgroundSlices
-                                                slices={desertSlices}
+                                            <DesertBackground
                                                 origin={DESERT_ROW}
+                                                time={desertTime}
+                                                still={reduceMotion}
                                                 decodeEarly
                                             />
                                         </div>
@@ -422,6 +423,9 @@ export default function SaloonEntrance({
                                     sizes="124vw"
                                     decodeEarly
                                 />
+                                <div className={styles.crow}>
+                                    <SequenceImage name="crow" decodeEarly />
+                                </div>
                                 {doorStates.map((state, i) => (
                                     <motion.div
                                         key={state}

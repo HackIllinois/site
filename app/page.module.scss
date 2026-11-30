@@ -467,6 +467,21 @@
     will-change: transform;
 }
 
+// The middle desert's depth planes (DesertBackground.tsx).
+.desertPlane {
+    position: absolute;
+    will-change: transform;
+}
+
+// Perched on the sign's left shoulder (x 655-735, top y 166 in the 1969 x
+// 1561 facade), at the size the Figma frame draws it (54 x 144 of 1440).
+.crow {
+    position: absolute;
+    top: 0.72%;
+    left: 33.77%;
+    width: 3.02%;
+}
+
 .saloonDoors {
     position: absolute;
     top: 61.391%;
