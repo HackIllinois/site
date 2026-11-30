@@ -175,7 +175,7 @@ export default function FrontierExperience() {
     );
     const storyThreeY = useTransform(
         progress,
-        [0.44, 0.505],
+        [0.44, 0.485],
         reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
     );
 
