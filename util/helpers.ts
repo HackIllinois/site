@@ -4,7 +4,7 @@ export function handleError(body: {
     message: string;
     status: number;
     type: string;
-}) {
+}): never {
     if (body && body.message) {
         alert(body.message);
     } else {
@@ -65,8 +65,7 @@ export function isValidPhoneNumber(value: string): boolean {
 }
 
 // The same pattern as zod 3's z.string().email(), which Adonix uses to check
-// registration emails. Yup's .email() is looser (it accepts "1@1"), so using it
-// lets the form move on with an address the backend then rejects on save.
+// registration emails.
 const EMAIL_REGEX =
     /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\.)+[A-Z]{2,}$/i;
 

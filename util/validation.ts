@@ -11,9 +11,10 @@ import {
     schoolOptions,
     US_COUNTRY_OPTION
 } from "@/util/options";
-import { isValidEmail, isValidPhoneNumber } from "@/util/helpers";
+import { isValidPhoneNumber } from "@/util/helpers";
 import {
     ProfileFormInfo,
+    RegistrationApplicationDraftBody,
     RegistrationApplicationDraftBodyForm
 } from "@/util/types";
 import * as Yup from "yup";
@@ -35,7 +36,6 @@ export const initialValues: RegistrationApplicationDraftBodyForm = {
     lastName: "",
     preferredName: "",
     age: "",
-    email: "",
     phoneNumber: "",
 
     // 2. Background Information
@@ -149,9 +149,10 @@ const hydrateSpecifyArray = (
 /**
  * Expand API draft values into form-only fields (otherSchool, please-specify, etc.).
  */
-export const hydrateDraftFormValues = (
-    draft: RegistrationApplicationDraftBodyForm
-): RegistrationApplicationDraftBodyForm => {
+export const hydrateDraftFormValues = ({
+    email: _email,
+    ...draft
+}: RegistrationApplicationDraftBody): RegistrationApplicationDraftBodyForm => {
     const merged: RegistrationApplicationDraftBodyForm = {
         ...initialValues,
         ...draft
@@ -300,11 +301,6 @@ export const draftValidationSchemas = [
         lastName: Yup.string(),
         preferredName: Yup.string().nullable(),
         age: Yup.string(),
-        email: Yup.string().test(
-            "email-format",
-            "Enter a valid email address",
-            value => !value || isValidEmail(value)
-        ),
         phoneNumber: Yup.string()
     }),
 
@@ -399,13 +395,6 @@ export const validationSchemas = [
         lastName: Yup.string().required("Last name is required"),
         preferredName: Yup.string().nullable(),
         age: Yup.string().required("Age is required"),
-        email: Yup.string()
-            .required("Email is required")
-            .test(
-                "email-format",
-                "Enter a valid email address",
-                value => !value || isValidEmail(value)
-            ),
         phoneNumber: Yup.string()
             .required("Phone number is required")
             .test(

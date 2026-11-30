@@ -79,8 +79,7 @@ const buildSections = (
             { label: "Last Name", value: values.lastName },
             { label: "Preferred Name", value: values.preferredName },
             { label: "Phone Number", value: values.phoneNumber },
-            { label: "Age", value: values.age },
-            { label: "Email", value: values.email }
+            { label: "Age", value: values.age }
         ]
     },
     {
