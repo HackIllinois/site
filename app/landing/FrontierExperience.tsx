@@ -455,16 +455,27 @@ export default function FrontierExperience() {
                             className={styles.cartFront}
                         />
                     </motion.div>
+                </section>
 
+                <section
+                    className={styles.updates}
+                    aria-labelledby="updates-title"
+                >
+                    <h2 id="updates-title">
+                        Stay up-to-date with HackIllinois!
+                    </h2>
                     <nav
-                        className={styles.socialHotspots}
+                        className={styles.socialLinks}
                         aria-label="HackIllinois social links"
                     >
-                        {orderedSocials.map(({ name, url }) => (
-                            <a key={name} href={url} aria-label={name} />
+                        {orderedSocials.map(({ name, url, image }) => (
+                            <a key={name} href={url} aria-label={name}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={image} alt="" />
+                            </a>
                         ))}
                     </nav>
-                    <div className={styles.newsletterOverlay} id="newsletter">
+                    <div id="newsletter">
                         <FrontierNewsletter />
                     </div>
                 </section>
