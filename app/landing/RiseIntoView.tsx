@@ -1,13 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
-import {
-    motion,
-    type MotionValue,
-    useMotionValue,
-    useTransform
-} from "motion/react";
-import { clamp01 } from "./SaloonEntrance";
+import { type ReactNode, useRef } from "react";
+import { motion, type MotionValue, useTransform } from "motion/react";
+import { useRestingPlace, useScreenProgress } from "./useRestingPlace";
 
 type Props = {
     className: string;
@@ -26,10 +21,7 @@ const RISE = 10;
 const START = 1;
 const END = 0.15;
 
-/**
- * Art that rises into place as it scrolls into view. Its resting position is
- * measured once per layout change, so scrolling never reads layout.
- */
+/** Art that rises into place as it scrolls into view. */
 export default function RiseIntoView({
     className,
     scrollY,
@@ -38,30 +30,11 @@ export default function RiseIntoView({
     children
 }: Props) {
     const ref = useRef<HTMLDivElement>(null);
-    // Resting top in page pixels, and the screen height.
-    const place = useMotionValue({ top: 0, screen: 0 });
-
-    useEffect(() => {
-        const measure = () => {
-            const el = ref.current;
-            if (!el) return;
-            const lift = new DOMMatrix(getComputedStyle(el).transform).m42;
-            place.set({
-                top: el.getBoundingClientRect().top + window.scrollY - lift,
-                screen: document.documentElement.clientHeight
-            });
-        };
-        measure();
-        return layoutVersion.on("change", measure);
-    }, [layoutVersion, place]);
-
-    const y = useTransform(() => {
-        const { top, screen } = place.get();
-        const scroll = scrollY.get();
-        if (reduceMotion || screen <= 0) return "0cqw";
-        const at = (top - scroll) / screen;
-        return `${RISE * clamp01((at - END) / (START - END))}cqw`;
-    });
+    const place = useRestingPlace(ref, layoutVersion);
+    const risen = useScreenProgress(place, scrollY, "top", START, END);
+    const y = useTransform(risen, r =>
+        reduceMotion ? "0cqw" : `${RISE * (1 - r)}cqw`
+    );
 
     return (
         <motion.div ref={ref} className={className} style={{ y }}>

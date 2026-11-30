@@ -17,6 +17,7 @@ import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
 import RiseIntoView from "./RiseIntoView";
+import { useRestingPlace, useScreenProgress } from "./useRestingPlace";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
 import SequenceImage from "./SequenceImage";
 import BackgroundSlices, {
@@ -50,6 +51,7 @@ export default function FrontierExperience() {
     const roomRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<HTMLDivElement>(null);
+    const noteRef = useRef<HTMLDivElement>(null);
     const metrics = useRef<SaloonMetrics | null>(null);
     const metricsVersion = useMotionValue(0);
     const reduceMotion = useReducedMotion() ?? false;
@@ -164,40 +166,39 @@ export default function FrontierExperience() {
         reduceMotion ? ["0cqw", "0cqw"] : ["14cqw", "3cqw"]
     );
 
+    // The first cart starts just off the right edge and leaves off the left,
+    // so it needs no fade.
     const firstCartX = useTransform(
         progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["34cqw", "-128cqw"]
+        [0.76, 0.85],
+        reduceMotion ? ["0cqw", "0cqw"] : ["44cqw", "-128cqw"]
     );
     const firstCartY = useTransform(
         progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-15cqw", "56cqw"]
+        [0.76, 0.85],
+        reduceMotion ? ["0cqw", "0cqw"] : ["-19.4cqw", "56cqw"]
     );
-    const firstCartOpacity = useTransform(
-        progress,
-        [0.75, 0.77, 0.83, 0.855],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-    const noteOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
+    // The character cart rolls in from off screen as the letter comes up. It
+    // sets off when the letter's resting bottom is 1.9 screens down and is at
+    // rest while that bottom is still just below the screen (1.15), so with
+    // scroll smoothing it looks stopped as the whole letter comes into view.
+    const notePlace = useRestingPlace(noteRef, metricsVersion);
+    const cartArrived = useScreenProgress(
+        notePlace,
+        smoothScrollY,
+        "bottom",
+        1.9,
+        1.15
     );
     const characterCartX = useTransform(
-        progress,
-        [0.84, 0.915],
+        cartArrived,
+        [0, 1],
         reduceMotion ? ["0cqw", "0cqw"] : ["-108cqw", "-10cqw"]
     );
     const characterCartY = useTransform(
-        progress,
-        [0.84, 0.915],
+        cartArrived,
+        [0, 1],
         reduceMotion ? ["0cqw", "0cqw"] : ["-39cqw", "10cqw"]
-    );
-    const characterCartOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
     );
 
     const clouds = usePausedOffscreen<HTMLDivElement>();
@@ -375,8 +376,7 @@ export default function FrontierExperience() {
                         className={styles.firstMinecart}
                         style={{
                             x: firstCartX,
-                            y: firstCartY,
-                            opacity: firstCartOpacity
+                            y: firstCartY
                         }}
                         aria-hidden="true"
                     >
@@ -384,11 +384,9 @@ export default function FrontierExperience() {
                     </motion.div>
 
                     <motion.div
+                        ref={noteRef}
                         className={styles.howdyNote}
-                        style={{
-                            y: noteY,
-                            opacity: noteOpacity
-                        }}
+                        style={{ y: noteY }}
                     >
                         <SequenceImage
                             name="howdy-note"
@@ -402,8 +400,7 @@ export default function FrontierExperience() {
                         className={styles.characterCart}
                         style={{
                             x: characterCartX,
-                            y: characterCartY,
-                            opacity: characterCartOpacity
+                            y: characterCartY
                         }}
                         role="img"
                         aria-label="Three HackIllinois characters riding in a minecart"
