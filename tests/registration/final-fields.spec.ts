@@ -51,14 +51,10 @@ async function mockApi(
         })
     );
     await page.route(
-        /^https?:\/\/[^/]+\/(auth|registration|resume|newsletter)(\/|$)/,
+        /^https?:\/\/[^/]+\/(?:(auth|resume|newsletter)(\/|$)|registration(\/(status\/?|draft|submit))?$)/,
         async route => {
             const request = route.request();
             const path = new URL(request.url()).pathname;
-            if (path.startsWith("/registration/backgrounds/")) {
-                await route.continue();
-                return;
-            }
             const headers = {
                 "Access-Control-Allow-Origin": request.headers().origin || "*",
                 "Access-Control-Allow-Credentials": "true"
@@ -120,7 +116,7 @@ async function mockApi(
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
     page
         .getByRole("button", {
-            name: testInfo.project.name === "mobile" ? "NEXT" : desktopLabel,
+            name: testInfo.project.use.isMobile ? "NEXT" : desktopLabel,
             exact: true
         })
         .click();
@@ -158,6 +154,79 @@ const uploadResume = async (page: Page) => {
     await expect(page.getByText("Uploading...")).toHaveCount(0);
     await expect(page.getByText("Upload failed")).toHaveCount(0);
 };
+
+test("progress fits the viewport and each Back plaque points left", async ({
+    page
+}, testInfo) => {
+    await mockApi(page, { ...draft, application3: words(50) }, testInfo);
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+
+    const mobile = testInfo.project.use.isMobile;
+    const progress = page.getByRole("navigation", {
+        name: "Registration progress"
+    });
+    const checkStep = async (number: number, name: string) => {
+        await expect(progress.locator('[aria-current="step"]')).toHaveText(
+            name
+        );
+        await expect(progress.getByText(`Step ${number} of 6 · ${name}`))[
+            mobile ? "toBeVisible" : "toBeHidden"
+        ]();
+        const markers = progress.locator("svg");
+        await expect(markers).toHaveCount(6);
+        expect(
+            await markers.evaluateAll(nodes =>
+                nodes.every(node => {
+                    const { left, right, width } = node.getBoundingClientRect();
+                    return left >= 0 && right <= window.innerWidth && width > 0;
+                })
+            )
+        ).toBe(true);
+    };
+    const checkPlaque = async (name: string, transform: string) => {
+        const button = page.getByRole("button", { name, exact: true });
+        const artwork = button.locator("[aria-hidden=true]");
+        await expect(artwork).toHaveCSS("transform", transform);
+        await artwork.evaluate(async el => {
+            const image = new Image();
+            image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+            await image.decode();
+        });
+        return button;
+    };
+    const back = "matrix(-1, 0, 0, 1, 0, 0)";
+
+    await checkStep(3, "Application Questions");
+    await (await checkPlaque(mobile ? "BACK" : "BACKGROUND", back)).click();
+    await expect(page).toHaveURL(/#background-information$/);
+    await checkStep(2, "Background Information");
+    await (await checkPlaque(mobile ? "BACK" : "PERSONAL", back)).click();
+    await expect(page).toHaveURL(/#personal-information$/);
+    await checkStep(1, "Personal Details");
+
+    await (await checkPlaque(mobile ? "NEXT" : "BACKGROUND", "none")).click();
+    await expect(page).toHaveURL(/#background-information$/);
+    await progress
+        .getByRole("button", { name: "Application Questions" })
+        .press("Enter");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await expect(
+        progress.getByRole("button", { name: "Review & Submit" })
+    ).toHaveCount(0);
+
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+    await checkStep(4, "Attending HackIllinois");
+    await checkPlaque(mobile ? "BACK" : "APPLICATION", back);
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    await checkStep(5, "Review & Submit");
+    await checkPlaque(mobile ? "BACK" : "ATTENDING", back);
+    await checkPlaque("SUBMIT FORM", "none");
+});
 
 test("application questions follow the final spec order and limits", async ({
     page
@@ -703,6 +772,12 @@ test("one area suffices to submit with optional answers blank", async ({
     ]) {
         expect(submitted[0], key).toHaveProperty(key);
     }
+    await expect(page).toHaveURL(/#confirmation$/);
+    await expect(
+        page
+            .getByRole("navigation", { name: "Registration progress" })
+            .getByRole("button")
+    ).toHaveCount(0);
 });
 
 test("an uploaded resume is still there after the tab is reopened", async ({
