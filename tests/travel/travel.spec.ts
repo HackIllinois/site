@@ -18,8 +18,8 @@ test("the site navbar stays at the top past the travel scene", async ({
         await page.getByRole("button", { name: "Open menu" }).click();
     }
     await expect(navbar.getByRole("link", { name: "Schedule" })).toHaveCount(0);
-    await navbar.getByRole("link", { name: "Prizes" }).click();
-    await expect(page).toHaveURL(/\/prizes$/);
+    await navbar.getByRole("link", { name: "Job Board" }).click();
+    await expect(page).toHaveURL(/\/job-board$/);
 });
 
 test("travel policy stays readable in the new layout", async ({ page }) => {
@@ -46,6 +46,18 @@ test("travel policy stays readable in the new layout", async ({ page }) => {
         )
     ).toBeTruthy();
     await expect(page).toHaveTitle(/Travel.*HackIllinois/);
+});
+
+test("the footer starts directly below the reimbursement sign", async ({
+    page
+}) => {
+    const sign = page.getByRole("region", {
+        name: /offering travel reimbursements/
+    });
+    const footer = page.getByRole("contentinfo");
+    await footer.scrollIntoViewIfNeeded();
+    const box = (await sign.boundingBox())!;
+    expect((await footer.boundingBox())!.y).toBeCloseTo(box.y + box.height, 0);
 });
 
 test("ticket exposes existing international caps and closes with Escape", async ({

@@ -50,6 +50,37 @@ test("train crosses once from left to right on page load, without scroll", async
     ).toBeTruthy();
 });
 
+test("the station replays the train by pointer and keyboard", async ({
+    page
+}, testInfo) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/travel");
+    const train = page.locator('[data-scene-layer="train"] img');
+    const trainX = async () => (await train.boundingBox())!.x;
+    const width = await page.evaluate(() => innerWidth);
+    await expect.poll(trainX).toBeGreaterThanOrEqual(width);
+
+    // Hit the building in the artwork, including after it moves with scroll.
+    const mobile = testInfo.project.name === "mobile";
+    await page.evaluate(() => scrollTo(0, 120));
+    const backdrop = page.locator('[data-scene-layer="backdrop"]');
+    await expect.poll(() => top(backdrop)).toBeCloseTo(-60, 0);
+    const x = width * (mobile ? 324 / 402 : 981 / 1440);
+    const y = (await top(backdrop)) + width * (mobile ? 533 / 402 : 442 / 1440);
+    if (mobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await expect.poll(trainX).toBeLessThan(0);
+    await expect.poll(trainX).toBeGreaterThan(width / 4);
+
+    const station = page.getByRole("button", {
+        name: "Replay train animation"
+    });
+    await station.focus();
+    await station.press("Space");
+    await expect.poll(trainX).toBeLessThan(0);
+    await expect.poll(trainX).toBeGreaterThanOrEqual(width);
+});
+
 test("layers scroll at reference speeds from the top, then reverse", async ({
     page
 }) => {
@@ -96,6 +127,10 @@ test("reduced motion keeps the scene still, including preference changes", async
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/travel");
     await expect(page.getByTestId("travel-scene")).toBeVisible();
+    const station = page.getByRole("button", {
+        name: "Replay train animation"
+    });
+    await expect(station).toBeHidden();
     const heading = page.getByRole("heading", {
         name: "Travel Information",
         exact: true
@@ -110,6 +145,7 @@ test("reduced motion keeps the scene still, including preference changes", async
             .toEqual({ x: 0, y: 0 });
     }
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(station).toBeVisible();
     await page.evaluate(() => scrollTo(0, 400));
     await expect
         .poll(async () => (await translation(page, "backdrop")).y)
@@ -117,12 +153,27 @@ test("reduced motion keeps the scene still, including preference changes", async
     await expect
         .poll(async () => (await translation(page, "branch")).y)
         .toBeLessThan(0);
+    await station.click();
+    await expect
+        .poll(async () => (await translation(page, "train")).x)
+        .toBeLessThan(0);
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(station).toBeHidden();
     for (const layer of ["backdrop", "train", "branch"]) {
         await expect
             .poll(() => translation(page, layer))
             .toEqual({ x: 0, y: 0 });
     }
+    // Wait for the motion listener to cancel the pass, beyond the CSS override.
+    await expect
+        .poll(() =>
+            page
+                .locator('[data-scene-layer="train"]')
+                .evaluate(el => (el as HTMLElement).style.transform)
+        )
+        .toBe("none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(() => translation(page, "train")).toEqual({ x: 0, y: 0 });
 });
 
 test("scene stays visible without JavaScript", async ({
@@ -138,6 +189,9 @@ test("scene stays visible without JavaScript", async ({
     await page.goto(`${baseURL}/travel`);
     const scene = page.getByTestId("travel-scene");
     await expect(scene).toBeVisible();
+    await expect(
+        page.getByRole("button", { name: "Replay train animation" })
+    ).toBeHidden();
     await expect(scene.locator("img")).toHaveCount(4);
     for (const image of await scene.locator("img").all()) {
         expect(
