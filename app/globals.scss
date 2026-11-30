@@ -19,8 +19,12 @@ body {
     --max-width: 1100px;
     --border-radius: 12px;
     --font-family-primary: "Montserrat", sans-serif;
-    /* Room for the fixed navbar, which grows with the viewport on desktop. */
-    --navbar-clearance: max(68px, 9vw);
+    /* Reserve room for the desktop bar’s inset and its largest link. */
+    --navbar-clearance: calc(3.47vw + 4.3rem);
+
+    @media (max-width: 850px) {
+        --navbar-clearance: 68px;
+    }
 
     /* Shared site footer palette (warm canyon/wood Frontier theme). */
     --footer-bg-from: #983723;

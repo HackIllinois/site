@@ -34,7 +34,7 @@ export const NAV_BUTTON_THEMES: Record<NavButtonThemeId, NavButtonTheme> = {
     },
     sunset7: {
         id: "sunset7",
-        shadow: "#0B2D51",
+        shadow: "#2C167F",
         shadowOpacity: 0.8,
         shadowY: 6
     },
@@ -59,7 +59,7 @@ export const STEP_NAV_BUTTON_THEME: Record<string, NavButtonThemeId> = {
 
 /** One right-pointing plaque per theme; NavigationButton mirrors for back. */
 export function navButtonAsset(theme: NavButtonThemeId): string {
-    return `/registration/buttons/right-${theme}.svg?v=5`;
+    return `/registration/buttons/right-${theme}.svg?v=6`;
 }
 
 /** Flat rectangular plank used only for the final Submit button. */

@@ -61,8 +61,11 @@ const STAGE_WIDTH = frames[LAST_FRAME_INDEX].width;
 const STAGE_HEIGHT = frames[LAST_FRAME_INDEX].height;
 const FINAL_DRINK_ANCHOR = frames[LAST_FRAME_INDEX].drinkAnchor;
 
+// Every frame is rendered up front, stacked, and only the current one is
+// shown.
 export default function CactusAnimation() {
     const stageRef = useRef<HTMLDivElement>(null);
+    const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
     const hasPlayedRef = useRef(false);
     const [frameIndex, setFrameIndex] = useState(0);
 
@@ -79,16 +82,6 @@ export default function CactusAnimation() {
             setFrameIndex(LAST_FRAME_INDEX);
             return;
         }
-
-        const preloadFrames = frames.map(
-            frame =>
-                new Promise<void>(resolve => {
-                    const image = new window.Image();
-                    image.onload = () => resolve();
-                    image.onerror = () => resolve();
-                    image.src = frame.src;
-                })
-        );
 
         const play = () => {
             if (hasPlayedRef.current) {
@@ -109,7 +102,13 @@ export default function CactusAnimation() {
             }, FRAME_DURATION_MS);
         };
 
-        void Promise.all(preloadFrames).then(() => {
+        // Wait until every frame is downloaded and decoded, so no frame is
+        // shown before its pixels are ready.
+        const ready = imageRefs.current.map(image =>
+            image ? image.decode().catch(() => undefined) : undefined
+        );
+
+        void Promise.all(ready).then(() => {
             if (cancelled || !stageRef.current) {
                 return;
             }
@@ -138,31 +137,35 @@ export default function CactusAnimation() {
         };
     }, []);
 
-    const frame = frames[frameIndex];
-
     return (
         <div
             ref={stageRef}
             className={styles.cactusAnimation}
             aria-hidden="true"
         >
-            {/* These frames are pre-encoded and preloaded before playback. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-                className={styles.cactusFrame}
-                src={frame.src}
-                width={frame.width}
-                height={frame.height}
-                alt=""
-                draggable={false}
-                decoding="sync"
-                style={{
-                    width: `${(frame.width / STAGE_WIDTH) * 100}%`,
-                    left: `${(FINAL_DRINK_ANCHOR.x / STAGE_WIDTH) * 100}%`,
-                    top: `${(FINAL_DRINK_ANCHOR.y / STAGE_HEIGHT) * 100}%`,
-                    transform: `translate(-${(frame.drinkAnchor.x / frame.width) * 100}%, -${(frame.drinkAnchor.y / frame.height) * 100}%)`
-                }}
-            />
+            {frames.map((frame, index) => (
+                // Plain <img> so every frame loads eagerly at its own size.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                    key={frame.src}
+                    ref={image => {
+                        imageRefs.current[index] = image;
+                    }}
+                    className={styles.cactusFrame}
+                    src={frame.src}
+                    width={frame.width}
+                    height={frame.height}
+                    alt=""
+                    draggable={false}
+                    style={{
+                        visibility: index === frameIndex ? "visible" : "hidden",
+                        width: `${(frame.width / STAGE_WIDTH) * 100}%`,
+                        left: `${(FINAL_DRINK_ANCHOR.x / STAGE_WIDTH) * 100}%`,
+                        top: `${(FINAL_DRINK_ANCHOR.y / STAGE_HEIGHT) * 100}%`,
+                        transform: `translate(-${(frame.drinkAnchor.x / frame.width) * 100}%, -${(frame.drinkAnchor.y / frame.height) * 100}%)`
+                    }}
+                />
+            ))}
         </div>
     );
 }
