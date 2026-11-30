@@ -1,11 +1,11 @@
-// The desktop Figma window stays above the navbar as the saloon scrolls.
+// Fixed window-frame shadow: above scrolling saloon art, below site chrome (navbar, footer).
 // Keep it outside the scene's size container so its containing block is the viewport.
 @media screen and (width > 850px) and (forced-colors: none) {
     :global(body):has(.saloon)::after {
         content: "";
         position: fixed;
         inset: 0;
-        z-index: 1101;
+        z-index: 100;
         pointer-events: none;
         background: url("/challenge/saloon/window-shadow.webp") left top / 100%
             auto no-repeat;
