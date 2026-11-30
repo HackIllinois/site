@@ -8,7 +8,7 @@ import { LOCAL_AUTH_ENABLED } from "@/util/api-config";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { FINAL_DEADLINE, PRIORITY_DEADLINE } from "../constants/registration";
+import { GENERAL_DEADLINE, PRIORITY_DEADLINE } from "../constants/registration";
 
 const authButtonSx = {
     backgroundColor: "#75462d",
@@ -214,7 +214,7 @@ const GithubAuthPage = ({
                     <br />
                     <strong>Priority deadline:</strong> {PRIORITY_DEADLINE}
                     <br />
-                    <strong>Final deadline:</strong> {FINAL_DEADLINE}
+                    <strong>General deadline:</strong> {GENERAL_DEADLINE}
                     <br />
                     Apply by the priority deadline for priority consideration.
                 </Typography>

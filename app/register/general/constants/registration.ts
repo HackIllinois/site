@@ -96,11 +96,19 @@ export const PRO_LEVEL_URL = "/challenge";
 export const HARDWARE_INTEREST_FORM_URL =
     "https://docs.google.com/forms/d/e/1FAIpQLSdIa_gWdOqxJYPPtwq1R4JE-73zV955AR1f090xjdY6o7i-4Q/viewform";
 
-/** Apply (and finish the Pro Level challenge) by this date for priority consideration. */
-export const PRIORITY_DEADLINE = "January 15, 2027 at 11:59 p.m. CT";
+const DEADLINE_TIME = "11:59 p.m. CT";
 
-/** Registration closes at this date. */
-export const FINAL_DEADLINE = "January 29, 2027 at 11:59 p.m. CT";
+/** Apply (and finish the Pro Level challenge) by this date for priority consideration. */
+export const PRIORITY_DEADLINE_DATE = "January 15, 2027";
+
+/** Registration closes on this date. */
+export const GENERAL_DEADLINE_DATE = "January 29, 2027";
+
+export const PRIORITY_DEADLINE = `${PRIORITY_DEADLINE_DATE} at ${DEADLINE_TIME}`;
+export const GENERAL_DEADLINE = `${GENERAL_DEADLINE_DATE} at ${DEADLINE_TIME}`;
+
+/** Both deadlines in one sentence, as shown during registration. */
+export const DEADLINES_SENTENCE = `The priority deadline is ${PRIORITY_DEADLINE_DATE}, and the general deadline is ${GENERAL_DEADLINE_DATE}, both at ${DEADLINE_TIME}.`;
 
 export const RESPONSE_LIMITS = {
     firstHackathonReason: 1500,
