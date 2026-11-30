@@ -307,8 +307,9 @@
     position: absolute;
     z-index: 1;
     inset: 0 0 auto;
-    height: 9.5cqw;
-    background: #18052f;
+    // Keep the navigation drawn into the sky covered before fading into the art.
+    height: 19cqw;
+    background: linear-gradient(#18052f 9.5cqw, transparent);
     pointer-events: none;
 }
 
@@ -1052,9 +1053,6 @@
 }
 
 @media (max-width: 850px) {
-    .navCover {
-        height: 74px;
-    }
     .cloudTrack {
         animation-duration: 88s;
     }
