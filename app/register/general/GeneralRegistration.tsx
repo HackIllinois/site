@@ -292,25 +292,22 @@ export const GeneralRegistration = () => {
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
-            try {
-                if (!formik.values.email) {
-                    setIsLoadingComponent(false);
-                    return; // This should not happen; email is a required field.
-                }
-                await subscribe(
-                    "hackillinois2026_interest",
-                    formik.values.email
+            // Newsletter enrollment must never block an application. A failed
+            // list is logged so staff can add the applicant by hand later.
+            const email = formik.values.email;
+            if (email) {
+                const lists = ["hackillinois2026_interest", "2026_applicants"];
+                const results = await Promise.allSettled(
+                    lists.map(list => subscribe(list, email))
                 );
-                await subscribe("2026_applicants", formik.values.email);
-            } catch (error: any) {
-                console.error("Failed to subscribe to newsletters:", error);
-                setErrorMessage(
-                    error?.message ||
-                        "Failed to subscribe to HackIllinois newsletters. Please try again."
-                );
-                setShowErrorAlert(true);
-                setIsLoadingComponent(false);
-                return;
+                results.forEach((result, i) => {
+                    if (result.status === "rejected") {
+                        console.error(
+                            `[newsletter] Failed to add ${email} to ${lists[i]}:`,
+                            result.reason
+                        );
+                    }
+                });
             }
             try {
                 const body = valuesToDraftContent(formik.values);

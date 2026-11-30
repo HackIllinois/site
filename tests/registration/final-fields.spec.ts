@@ -34,7 +34,12 @@ const draft = {
     hardwareInterest: "Arduino kits"
 };
 
-async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
+async function mockApi(
+    page: Page,
+    saved: object,
+    testInfo: TestInfo,
+    newsletterStatus = 200
+) {
     const submitted: Record<string, unknown>[] = [];
     const newsletterSubs: Record<string, unknown>[] = [];
     await page.route("https://upload.test/**", route =>
@@ -72,6 +77,7 @@ async function mockApi(page: Page, saved: object, testInfo: TestInfo) {
                 submitted.push(request.postDataJSON());
             } else if (path === "/newsletter/subscribe/") {
                 newsletterSubs.push(request.postDataJSON());
+                status = newsletterStatus;
             } else if (path === "/registration") {
                 status = 404;
                 data = { error: "NotFound" };
@@ -419,4 +425,57 @@ test("VC and event suggestions can be left blank through submit", async ({
     ]) {
         expect(submitted[0], key).toHaveProperty(key);
     }
+});
+
+test("a newsletter failure is logged and does not block submit", async ({
+    page
+}, testInfo) => {
+    const { submitted, newsletterSubs } = await mockApi(
+        page,
+        { ...draft, application3: words(50) },
+        testInfo,
+        500
+    );
+    const errors: string[] = [];
+    const dialogs: string[] = [];
+    page.on("dialog", dialog => {
+        dialogs.push(dialog.message());
+        void dialog.dismiss();
+    });
+    page.on("console", msg => {
+        if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await next(page, testInfo, "ATTENDING");
+    await page.getByText("I understand", { exact: true }).click();
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+
+    await expect.poll(() => submitted.length).toBe(1);
+    // Both lists are tried even when the first one fails.
+    expect(newsletterSubs.map(s => s.listName)).toEqual([
+        "hackillinois2026_interest",
+        "2026_applicants"
+    ]);
+    await expect(page.getByText(/newsletter/i)).toHaveCount(0);
+    expect(dialogs).toEqual([]);
+    expect(
+        errors.some(
+            e => e.includes("[newsletter]") && e.includes(personal.email)
+        )
+    ).toBe(true);
 });

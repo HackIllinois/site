@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "./api-config";
+import { APIError } from "./error";
 import { handleError } from "./helpers";
 import {
     AcceptAdmissionRSVPRequest,
@@ -177,15 +178,17 @@ export async function submitChallenge(
     return { status: response.status, body: responseJSON };
 }
 
+// Throws an APIError without an alert; each caller shows its own message.
 export async function subscribe(
     listName: string,
     emailAddress: string
 ): Promise<string> {
-    const res = await requestv2("POST", "/newsletter/subscribe/", {
+    return await requestv2("POST", "/newsletter/subscribe/", {
         listName,
         emailAddress
-    }).catch(body => handleError(body));
-    return res;
+    }).catch(body => {
+        throw new APIError(body);
+    });
 }
 
 export async function saveDraft(data: RegistrationApplicationDraftBody) {
