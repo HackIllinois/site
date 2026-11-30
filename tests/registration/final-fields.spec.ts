@@ -664,6 +664,46 @@ test("one area suffices to submit with optional answers blank", async ({
     }
 });
 
+test("an uploaded resume is still there after the tab is reopened", async ({
+    page
+}, testInfo) => {
+    await mockApi(page, { ...draft, userId: "test-user" }, testInfo);
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+
+    // Closing the tab and reopening it loads the draft from scratch.
+    await page.goto("about:blank");
+    await page.goto("/register/general");
+    await expect(page.getByText("resume.pdf")).toBeVisible();
+    await page.locator("textarea[name=application3]").fill(words(20));
+    await next(page, testInfo, "ATTENDING");
+    await expect(page).toHaveURL(/#attending-hackillinois$/);
+
+    // Another applicant on the same browser still has to upload their own.
+    await page.goto("about:blank");
+    await page.route(/\/registration\/draft$/, route =>
+        route.fulfill({
+            headers: {
+                "Access-Control-Allow-Origin":
+                    route.request().headers().origin || "*",
+                "Access-Control-Allow-Credentials": "true"
+            },
+            json:
+                route.request().method() === "GET"
+                    ? {
+                          ...draft,
+                          userId: "other-user",
+                          email: personal.email
+                      }
+                    : {}
+        })
+    );
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await expect(page.getByText("resume.pdf")).toHaveCount(0);
+});
+
 test("a newsletter failure is logged and does not block submit", async ({
     page
 }, testInfo) => {
