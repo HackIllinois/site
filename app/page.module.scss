@@ -358,17 +358,33 @@
     pointer-events: auto;
 }
 
+// The "Learn more" plank at x 852-1118, y 466-597 in saloon-facade.webp
+// (1969 x 1561), clipped to its outline (skewed face plus the thick right
+// edge) so hovering darkens the plank itself rather than a box around it.
 .challengeHotspot {
-    top: 30%;
-    left: 43.2%;
-    width: 14.5%;
-    height: 8.5%;
+    top: 29.853%;
+    left: 43.271%;
+    width: 13.509%;
+    height: 8.392%;
+    border-radius: 0;
+    clip-path: polygon(
+        0.4% 5.3%,
+        94% 0.8%,
+        100% 14.5%,
+        100% 90.1%,
+        95.9% 94.7%,
+        1.9% 100%
+    );
+    transition: background-color 0.15s ease;
+}
+
+.challengeHotspot:hover,
+.challengeHotspot:focus-visible {
+    background-color: rgb(0 0 0 / 22%);
 }
 
 .registerHotspot:hover,
-.registerHotspot:focus-visible,
-.challengeHotspot:hover,
-.challengeHotspot:focus-visible {
+.registerHotspot:focus-visible {
     background: #fff2;
     box-shadow: 0 0 1.1cqw #ffe090aa;
 }
