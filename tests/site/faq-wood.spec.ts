@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // The FAQ uses the wood, paper and nail art exported from the Figma FAQ
 // frame as-is: no colour filters and no soft shadows.
 
-test("the semantic FAQ title does not double the title painted in the art", async ({
+test("the FAQ title uses the shared visually-hidden heading pattern", async ({
     page
 }) => {
     await page.goto("/");
@@ -11,14 +11,18 @@ test("the semantic FAQ title does not double the title painted in the art", asyn
     const style = await title.evaluate(el => {
         const c = getComputedStyle(el);
         return {
-            color: c.color,
-            stroke: c.webkitTextStrokeWidth,
-            shadow: c.textShadow
+            position: c.position,
+            width: c.width,
+            height: c.height,
+            clipPath: c.clipPath
         };
     });
-    expect(style.color).toBe("rgba(0, 0, 0, 0)");
-    expect(style.stroke).toBe("0px");
-    expect(style.shadow).toBe("none");
+    expect(style).toEqual({
+        position: "absolute",
+        width: "1px",
+        height: "1px",
+        clipPath: "inset(50%)"
+    });
 });
 test("FAQ planks use the Figma wood with a hard shadow", async ({ page }) => {
     await page.goto("/");

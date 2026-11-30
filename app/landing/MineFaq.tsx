@@ -1,5 +1,6 @@
 "use client";
 
+import shared from "@/components/Frontier/Frontier.module.scss";
 import Link from "next/link";
 import { useState } from "react";
 import styles from "../page.module.scss";
@@ -118,7 +119,9 @@ export default function MineFaq() {
             aria-labelledby="faq-title"
             tabIndex={-1}
         >
-            <h2 id="faq-title">FAQ</h2>
+            <h2 id="faq-title" className={shared.hidden}>
+                FAQ
+            </h2>
             <div className={styles.columns}>
                 <div>{indices.slice(0, split).map(item)}</div>
                 <div>{indices.slice(split).map(item)}</div>

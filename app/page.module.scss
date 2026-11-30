@@ -685,25 +685,13 @@
     box-shadow: none;
 }
 
-// Sizes follow the Figma FAQ frame (1440 wide, so 1cqw = 14.4px).
-.questions h2 {
-    // The background art already has "FAQ" painted in. Keep the real heading
-    // for semantics and layout, but do not render a second antialiased copy on
-    // top of the artwork; even aligned glyphs leave a pale halo at their edges.
-    position: relative;
-    left: 0.22cqw;
-    top: 0.16cqw;
-    margin: 0;
-    color: transparent;
-    font: 400 3.33cqw/1 var(--display);
-    text-shadow: none;
-}
-
 .columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.11cqw;
-    margin-top: 2.2cqw;
+    // Reserve the same space the old visible 3.33cqw title plus its 2.2cqw
+    // margin occupied. The painted title remains part of the background art.
+    margin-top: 5.53cqw;
 }
 
 .columns > div {
