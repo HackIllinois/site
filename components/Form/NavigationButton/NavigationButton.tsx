@@ -110,14 +110,14 @@ const NavigationButton: React.FC<NavButtonProps> = ({
                     color: "white",
                     textAlign: "center",
                     fontFamily: "var(--font-oswald), 'Oswald', sans-serif",
-                    fontWeight: 700,
-                    fontSize: {
-                        xs: "13px",
-                        md: text.length > 12 ? "16px" : "18px"
-                    },
-                    letterSpacing: text.length > 12 ? "0.02em" : "0.04em",
-                    textShadow: "0 1px 2px rgba(0,0,0,0.35)",
+                    fontWeight: 400,
+                    fontSize: { xs: "18px", md: "24px" },
+                    letterSpacing: "0.02em",
+                    WebkitTextStroke: "1px rgba(0, 0, 0, 0.8)",
+                    paintOrder: "stroke fill",
+                    textShadow: "0 2px 1px rgba(0, 0, 0, 0.7)",
                     position: "relative",
+                    top: submitPlank ? 0 : -2,
                     zIndex: 1,
                     lineHeight: 1.1
                 }}
