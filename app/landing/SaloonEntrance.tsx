@@ -14,6 +14,7 @@ import BackgroundSlices, {
     desertSlices,
     saloonSlices
 } from "./BackgroundSlices";
+import HangingLight from "./HangingLight";
 import SequenceImage from "./SequenceImage";
 import usePausedOffscreen from "./usePausedOffscreen";
 
@@ -316,16 +317,13 @@ export default function SaloonEntrance({
                                 decodeEarly
                             />
                         </div>
-                        <div
-                            className={`${styles.hangingLight} ${styles.interiorLightOne}`}
+                        <HangingLight className={styles.interiorLightOne} />
+                        <HangingLight className={styles.interiorLightTwo} />
+                        <p
+                            className={`${styles.lastYear} ${styles.interiorLastYear}`}
                         >
-                            <SequenceImage name="hanging-light" />
-                        </div>
-                        <div
-                            className={`${styles.hangingLight} ${styles.interiorLightTwo}`}
-                        >
-                            <SequenceImage name="hanging-light" />
-                        </div>
+                            Last year we had...
+                        </p>
                         <motion.div
                             className={`${styles.bartender} ${styles.interiorBartender}`}
                             style={{ y: bartenderY }}

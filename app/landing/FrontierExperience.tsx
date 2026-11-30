@@ -13,6 +13,7 @@ import {
 import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
+import HangingLight from "./HangingLight";
 import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
@@ -288,30 +289,16 @@ export default function FrontierExperience() {
                         bartenderY={bartenderY}
                     />
 
-                    <div
-                        ref={lightOne}
-                        className={`${styles.hangingLight} ${styles.lightOne}`}
-                        aria-hidden="true"
-                    >
-                        <SequenceImage name="hanging-light" />
-                    </div>
-                    <div
-                        ref={lightTwo}
-                        className={`${styles.hangingLight} ${styles.lightTwo}`}
-                        aria-hidden="true"
-                    >
-                        <SequenceImage name="hanging-light" />
-                    </div>
+                    <HangingLight ref={lightOne} className={styles.lightOne} />
+                    <HangingLight ref={lightTwo} className={styles.lightTwo} />
+
+                    <p className={styles.lastYear}>Last year we had...</p>
 
                     <motion.div
                         className={styles.bartender}
                         style={{ y: bartenderY }}
                     >
-                        <SequenceImage
-                            name="bartender"
-                            alt="Last year at HackIllinois"
-                            sizes="63vw"
-                        />
+                        <SequenceImage name="bartender" sizes="63vw" />
                     </motion.div>
 
                     <h2 className={styles.hackersHeading}>
