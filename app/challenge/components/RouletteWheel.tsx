@@ -7,13 +7,13 @@ import styles from "../track.module.scss";
 // cone and hub cut out of that artwork; pockets are 10° wide, starting at 0°.
 const POCKET_COUNT = 36;
 const POCKET_DEGREES = 360 / POCKET_COUNT;
-// Ball travel from the hub to the inner pocket band, as a multiple of the
-// ball's own width (pocket band radius 137px, ball 12px).
-const POCKET_DISTANCE = 137 / 12;
-
-const RETURN_MS = 650;
-const DROP_MS = 1500;
-const SPIN_MS = 4600;
+// Track and pocket radii as percentages of the 1440px scene width.
+const TRACK_DISTANCE = (244 / 1440) * 100;
+const POCKET_DISTANCE = (137 / 1440) * 100;
+const LAUNCH_ANGLE = 180;
+const ORBIT_MS = 2700;
+const LAND_MS = 4200;
+const SPIN_MS = 5200;
 
 type Pose = {
     wheel: number;
@@ -34,9 +34,12 @@ export default function RouletteWheel() {
     const wheelRef = useRef<HTMLButtonElement>(null);
     const rotorRef = useRef<HTMLDivElement>(null);
     const ballRef = useRef<HTMLSpanElement>(null);
-    const poseRef = useRef<Pose>({ wheel: 0, ballAngle: 0, ballDistance: 0 });
+    const poseRef = useRef<Pose>({
+        wheel: 0,
+        ballAngle: LAUNCH_ANGLE,
+        ballDistance: TRACK_DISTANCE
+    });
     const frameRef = useRef<number | undefined>(undefined);
-    const spinningRef = useRef(false);
     const reducedMotionRef = useRef(false);
 
     const render = useCallback(() => {
@@ -45,75 +48,63 @@ export default function RouletteWheel() {
             rotorRef.current.style.transform = `rotate(${wheel}deg)`;
         }
         if (ballRef.current) {
-            // The ball rides on the rotor, but its highlight and shadow stay
-            // lit from the same side of the room.
+            // Keep the ball's shading fixed as it travels around the wheel.
             ballRef.current.style.transform =
                 `translate(-50%, -50%) rotate(${ballAngle}deg) ` +
-                `translateX(${ballDistance * POCKET_DISTANCE * 100}%) ` +
-                `rotate(${-ballAngle - wheel}deg)`;
+                `translateX(${ballDistance}cqw) rotate(${-ballAngle}deg)`;
         }
     }, []);
 
-    const animate = useCallback(
-        (duration: number, step: (progress: number) => void) =>
-            new Promise<void>(resolve => {
-                const start = performance.now();
-                const tick = (now: number) => {
-                    const progress = Math.min((now - start) / duration, 1);
-                    step(progress);
-                    render();
-                    if (progress < 1) {
-                        frameRef.current = requestAnimationFrame(tick);
-                    } else {
-                        resolve();
-                    }
-                };
-                frameRef.current = requestAnimationFrame(tick);
-            }),
-        [render]
-    );
-
-    const spin = useCallback(async () => {
-        if (spinningRef.current) {
+    const spin = useCallback(() => {
+        if (frameRef.current !== undefined) {
             return;
         }
         const pose = poseRef.current;
 
         if (reducedMotionRef.current) {
-            pose.ballAngle = randomPocketAngle();
-            pose.ballDistance = 1;
+            pose.ballAngle = pose.wheel + randomPocketAngle();
+            pose.ballDistance = POCKET_DISTANCE;
             render();
             return;
         }
 
-        spinningRef.current = true;
-
-        // Bring the ball back to the hub before the next run.
-        if (pose.ballDistance > 0) {
-            const from = pose.ballDistance;
-            await animate(RETURN_MS, t => {
-                pose.ballDistance = from * (1 - easeInOutCubic(t));
-            });
-        }
-
-        // Roll out from the hub, curving against the wheel, into a pocket.
-        const target = randomPocketAngle();
-        const sweep = 300 + Math.random() * 120;
-        await animate(DROP_MS, t => {
-            pose.ballAngle = target + sweep * (1 - easeOutCubic(t));
-            pose.ballDistance = easeInOutCubic(t);
-        });
-
-        // Spin the wheel with the ball seated in it.
         const from = pose.wheel;
         const turn = 720 + Math.random() * 360;
-        await animate(SPIN_MS, t => {
-            pose.wheel = from + turn * easeOutCubic(t);
-        });
-        pose.wheel %= 360;
+        const landingWheel = from + turn * easeOutCubic(LAND_MS / SPIN_MS);
+        const toPocket =
+            (LAUNCH_ANGLE - landingWheel - randomPocketAngle()) % 360;
+        const ballTurn = 5 * 360 + ((toPocket + 360) % 360);
+        const start = performance.now();
 
-        spinningRef.current = false;
-    }, [animate, render]);
+        const tick = (now: number) => {
+            const elapsed = Math.min(now - start, SPIN_MS);
+            const flight = Math.min(elapsed, LAND_MS);
+            const drop = Math.max(
+                0,
+                (flight - ORBIT_MS) / (LAND_MS - ORBIT_MS)
+            );
+            pose.wheel = from + turn * easeOutCubic(elapsed / SPIN_MS);
+
+            // ponytail: Ease into the pocket. Add deflector bounces during the drop if needed.
+            pose.ballAngle =
+                LAUNCH_ANGLE -
+                ballTurn * easeOutCubic(flight / LAND_MS) +
+                (pose.wheel - landingWheel) * drop;
+            pose.ballDistance =
+                TRACK_DISTANCE +
+                (POCKET_DISTANCE - TRACK_DISTANCE) * easeInOutCubic(drop);
+            render();
+
+            if (elapsed < SPIN_MS) {
+                frameRef.current = requestAnimationFrame(tick);
+            } else {
+                pose.wheel %= 360;
+                frameRef.current = undefined;
+            }
+        };
+
+        frameRef.current = requestAnimationFrame(tick);
+    }, [render]);
 
     useEffect(() => {
         const reducedMotion = window.matchMedia(
@@ -123,7 +114,7 @@ export default function RouletteWheel() {
         render();
 
         if (reducedMotion.matches) {
-            void spin();
+            spin();
             return;
         }
 
@@ -135,7 +126,7 @@ export default function RouletteWheel() {
             entries => {
                 if (entries.some(entry => entry.isIntersecting)) {
                     observer.disconnect();
-                    void spin();
+                    spin();
                 }
             },
             { rootMargin: "0px 0px -35% 0px", threshold: 0.4 }
@@ -146,8 +137,8 @@ export default function RouletteWheel() {
             observer.disconnect();
             if (frameRef.current !== undefined) {
                 cancelAnimationFrame(frameRef.current);
+                frameRef.current = undefined;
             }
-            spinningRef.current = false;
         };
     }, [render, spin]);
 
@@ -156,12 +147,10 @@ export default function RouletteWheel() {
             ref={wheelRef}
             type="button"
             className={styles.wheel}
-            onClick={() => void spin()}
+            onClick={spin}
             aria-label="Spin the roulette wheel"
         >
-            <div ref={rotorRef} className={styles.rotor}>
-                <span ref={ballRef} className={styles.ball} />
-            </div>
+            <div ref={rotorRef} className={styles.rotor} />
             <svg
                 className={styles.hubShadow}
                 viewBox="0 0 412 412"
@@ -187,6 +176,7 @@ export default function RouletteWheel() {
                     />
                 </g>
             </svg>
+            <span ref={ballRef} className={styles.ball} />
         </button>
     );
 }

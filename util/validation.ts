@@ -1,4 +1,7 @@
-import { OTHER_SCHOOL_OPTION } from "@/app/register/general/constants/registration";
+import {
+    OTHER_SCHOOL_OPTION,
+    RESPONSE_LIMITS
+} from "@/app/register/general/constants/registration";
 import {
     FIRST_HACKATHON_OPTION,
     OTHER_MAJOR_OPTION,
@@ -8,25 +11,17 @@ import {
     schoolOptions,
     US_COUNTRY_OPTION
 } from "@/util/options";
-import { isValidPhoneNumber } from "@/util/helpers";
+import { isValidEmail, isValidPhoneNumber } from "@/util/helpers";
 import {
     ProfileFormInfo,
     RegistrationApplicationDraftBodyForm
 } from "@/util/types";
 import * as Yup from "yup";
 
-const maxWordsTest = (maxWords: number) =>
-    Yup.string().test(
-        `max-${maxWords}-words`,
-        `Response cannot be over ${maxWords} words`,
-        value => {
-            if (!value || !value.trim()) return true;
-            const wordCount = value
-                .trim()
-                .split(/\s+/)
-                .filter(word => word.length > 0).length;
-            return wordCount <= maxWords;
-        }
+const maxCharacters = (field: keyof typeof RESPONSE_LIMITS) =>
+    Yup.string().max(
+        RESPONSE_LIMITS[field],
+        `Response cannot be over ${RESPONSE_LIMITS[field]} characters`
     );
 
 /**
@@ -88,8 +83,7 @@ export const initialValues: RegistrationApplicationDraftBodyForm = {
     codeOfConductAcknowledge: false,
     mlhDataSharingAcknowledge: false,
     mlhNewsletter: false,
-    legalAcknowledge: false,
-    optInHackNewsletter: true
+    legalAcknowledge: false
 };
 
 const FRONTEND_ONLY_KEYS: (keyof RegistrationApplicationDraftBodyForm)[] = [
@@ -97,7 +91,6 @@ const FRONTEND_ONLY_KEYS: (keyof RegistrationApplicationDraftBodyForm)[] = [
     "reviewedAcknowledge",
     "codeOfConductAcknowledge",
     "mlhDataSharingAcknowledge",
-    "optInHackNewsletter",
     "otherSchool",
     "otherMajor",
     "otherAttribution",
@@ -164,6 +157,10 @@ export const hydrateDraftFormValues = (
         ...draft
     };
 
+    // Submitted records use zero for an unselected area.
+    if (merged.interestSoftware === "0") merged.interestSoftware = "";
+    if (merged.interestHardware === "0") merged.interestHardware = "";
+
     const savedSchool = (draft.school ?? "").trim();
     const isListedSchool =
         savedSchool === "" ||
@@ -209,7 +206,8 @@ export const hydrateDraftFormValues = (
     merged.vcInvolvement = vcInvolvement.values;
     merged.otherVcInvolvement = vcInvolvement.custom;
 
-    // Resume uploads are session-scoped; draft reload still requires re-upload.
+    // The draft API does not record resumes; GeneralRegistration restores
+    // one remembered in this browser (util/registration/resumeMemory).
     merged.hasResume = false;
     merged.resumeFileName = "";
     merged.proChallengeAcknowledge = false;
@@ -241,6 +239,11 @@ export const valuesToDraftContent = (
                 value as any;
         }
     }
+
+    // Adonix updates existing drafts by field, so send cleared area selections.
+    // It only accepts "0" (unselected), "1" or "2"; the form uses "" for "0".
+    draftContent.interestSoftware = values.interestSoftware || "0";
+    draftContent.interestHardware = values.interestHardware || "0";
 
     if (draftContent.school === OTHER_SCHOOL_OPTION) {
         draftContent.school = (draftContent.otherSchool || "").trim();
@@ -297,7 +300,11 @@ export const draftValidationSchemas = [
         lastName: Yup.string(),
         preferredName: Yup.string().nullable(),
         age: Yup.string(),
-        email: Yup.string().email("Invalid email address"),
+        email: Yup.string().test(
+            "email-format",
+            "Enter a valid email address",
+            value => !value || isValidEmail(value)
+        ),
         phoneNumber: Yup.string()
     }),
 
@@ -323,17 +330,17 @@ export const draftValidationSchemas = [
         gender: Yup.string(),
         underrepresented: Yup.string(),
         hackathonsParticipated: Yup.string(),
-        firstHackathonReason: maxWordsTest(150)
+        firstHackathonReason: maxCharacters("firstHackathonReason")
     }),
 
     // 2. Application Questions
     Yup.object({
         interestSoftware: Yup.string(),
         interestHardware: Yup.string(),
-        application1: maxWordsTest(150),
-        application2: maxWordsTest(150),
-        application3: maxWordsTest(50),
-        applicationOptional: maxWordsTest(200),
+        application1: maxCharacters("application1"),
+        application2: maxCharacters("application2"),
+        application3: maxCharacters("application3"),
+        applicationOptional: maxCharacters("applicationOptional"),
         pro: Yup.boolean(),
         hasResume: Yup.boolean(),
         portfolioLink: Yup.string().url("Please enter a valid URL")
@@ -362,8 +369,7 @@ export const draftValidationSchemas = [
             then: schema => schema.trim().required("Please specify"),
             otherwise: schema => schema.notRequired()
         }),
-        hardwareInterest: maxWordsTest(100),
-        eventSuggestions: maxWordsTest(150),
+        eventSuggestions: maxCharacters("eventSuggestions"),
         requestTravelReimbursement: Yup.boolean().nullable(),
         travelAcknowledge: Yup.boolean()
     }),
@@ -394,8 +400,12 @@ export const validationSchemas = [
         preferredName: Yup.string().nullable(),
         age: Yup.string().required("Age is required"),
         email: Yup.string()
-            .email("Invalid email address")
-            .required("Email is required"),
+            .required("Email is required")
+            .test(
+                "email-format",
+                "Enter a valid email address",
+                value => !value || isValidEmail(value)
+            ),
         phoneNumber: Yup.string()
             .required("Phone number is required")
             .test(
@@ -435,11 +445,12 @@ export const validationSchemas = [
         hackathonsParticipated: Yup.string().required("This field is required"),
         firstHackathonReason: Yup.string().when("hackathonsParticipated", {
             is: FIRST_HACKATHON_OPTION,
-            then: schema =>
-                schema
-                    .trim()
-                    .required("This field is required")
-                    .concat(maxWordsTest(150)),
+            then: _schema =>
+                maxCharacters("firstHackathonReason").test(
+                    "nonblank",
+                    "This field is required",
+                    value => Boolean(value?.trim())
+                ),
             otherwise: schema => schema.notRequired()
         })
     }),
@@ -467,19 +478,19 @@ export const validationSchemas = [
                     return value !== interestSoftware;
                 }
             ),
-        application1: Yup.string()
-            .required("This essay is required")
-            .concat(maxWordsTest(150)),
-        application2: Yup.string()
-            .required("This essay is required")
-            .concat(maxWordsTest(150)),
+        application1: maxCharacters("application1").required(
+            "This essay is required"
+        ),
+        application2: maxCharacters("application2").required(
+            "This essay is required"
+        ),
         hasResume: Yup.boolean()
             .required("Please upload your resume")
             .oneOf([true], "Please upload your resume"),
-        application3: Yup.string()
-            .required("This essay is required")
-            .concat(maxWordsTest(50)),
-        applicationOptional: maxWordsTest(200),
+        application3: maxCharacters("application3").required(
+            "This essay is required"
+        ),
+        applicationOptional: maxCharacters("applicationOptional"),
         pro: Yup.boolean(),
         portfolioLink: Yup.string().url(
             "Please enter a valid URL (including https://)"
@@ -513,10 +524,7 @@ export const validationSchemas = [
             then: schema => schema.trim().required("Please specify"),
             otherwise: schema => schema.notRequired()
         }),
-        hardwareInterest: Yup.string()
-            .required("This field is required")
-            .concat(maxWordsTest(100)),
-        eventSuggestions: maxWordsTest(150),
+        eventSuggestions: maxCharacters("eventSuggestions"),
         requestTravelReimbursement: Yup.boolean().required(
             "Please select Yes or No"
         ),

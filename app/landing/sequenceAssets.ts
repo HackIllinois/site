@@ -1,7 +1,8 @@
 // Generated from the landing page's source art; regenerate rather than edit.
 // width/height are the files' pixel sizes; `small` is the width of the
-// <name>-small.webp variant; `y` is a slice's top row in the original
-// 1440px-wide background (14.4px = 1cqw).
+// <name>-small.webp variant; `large` is the width of the <name>-2x.webp
+// variant (art with baked-in text, for retina screens); `y` is a slice's top
+// row in the original 1440px-wide background (14.4px = 1cqw).
 export const sequenceAssets = {
     "bg-desert-1": { width: 1440, height: 1196, small: 720, y: 0 },
     "bg-desert-2": { width: 1440, height: 1196, small: 720, y: 1194 },
@@ -19,7 +20,7 @@ export const sequenceAssets = {
     "bg-saloon-1": { width: 1440, height: 2118, small: 720, y: 3335 },
     "bg-saloon-2": { width: 1440, height: 2118, small: 720, y: 5451 },
     "bg-saloon-3": { width: 1440, height: 2118, small: 720, y: 7567 },
-    "bg-saloon-4": { width: 1440, height: 2116, small: 720, y: 9683 },
+    "bg-saloon-4-clean": { width: 1440, height: 2116, small: 720, y: 9683 },
     "saloon-facade": { width: 1969, height: 1561, small: 985 },
     "saloon-doors-closed": { width: 225, height: 293 },
     "saloon-doors-opening": { width: 225, height: 293 },
@@ -27,13 +28,13 @@ export const sequenceAssets = {
     "marquee-sign": { width: 1181, height: 1459, small: 591 },
     "marquee-sign-bulbs": { width: 1181, height: 1459 },
     "minecart-1": { width: 607, height: 574 },
-    "howdy-note": { width: 681, height: 807 },
+    "howdy-note": { width: 658, height: 784, small: 329, large: 1316 },
     clouds: { width: 2189, height: 486, small: 1095 },
     "rocks-behind-building": { width: 1440, height: 1601, small: 720 },
     bartender: { width: 899, height: 985, small: 450 },
-    "testimonial-1": { width: 1390, height: 1095, small: 695 },
-    "testimonial-2": { width: 1406, height: 993, small: 703 },
-    "testimonial-3": { width: 1317, height: 1004, small: 659 },
+    "testimonial-1": { width: 1440, height: 1134, small: 720, large: 2780 },
+    "testimonial-2": { width: 1440, height: 1017, small: 720, large: 2812 },
+    "testimonial-3": { width: 1440, height: 1098, small: 720, large: 2634 },
     "minecart-back": { width: 746, height: 657 },
     "minecart-front": { width: 746, height: 657 },
     "character-orange": { width: 421, height: 354 },
