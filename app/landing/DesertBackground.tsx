@@ -12,9 +12,9 @@ const PX_PER_CQW = 14.4;
 // one travels either side of where the art places it: nearer planes travel
 // further, so they rise past the sky faster as the page scrolls.
 const planes = [
-    { name: "desert-rocks-far", depth: 1.5 },
-    { name: "desert-floor", depth: 3 },
-    { name: "desert-rocks-near", depth: 3.5 }
+    { name: "desert-rocks-far", depth: 4 },
+    { name: "desert-floor", depth: 9 },
+    { name: "desert-rocks-near", depth: 12 }
 ] as const;
 
 type Plane = (typeof planes)[number];

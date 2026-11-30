@@ -55,9 +55,13 @@ test("the middle desert scrolls as separate depth planes", async ({ page }) => {
     const after = await planeOffsets(page, await beforePin(page));
     const moved = before.map((v, i) => after[i] - v);
 
-    // Nearer planes rise faster than the sky as the page scrolls down.
+    // Nearer planes rise faster than the sky as the page scrolls down, by
+    // enough to read as depth: the near rock gains over an eighth of the
+    // screen width on the sky before the saloon pins.
     for (const shift of moved) expect(shift).toBeLessThan(-5);
+    const cq = await page.evaluate(() => window.innerWidth / 100);
     const [far, floor, near] = moved;
+    expect(-near / cq).toBeGreaterThan(12);
     expect(Math.abs(far)).toBeLessThan(Math.abs(floor));
     expect(Math.abs(floor)).toBeLessThan(Math.abs(near));
 });
