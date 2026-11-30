@@ -33,3 +33,6 @@ yarn-error.log*
 .env
 /test-results/
 /playwright-report/
+
+# Local-only screenshots and notes (not for PRs)
+/docs/

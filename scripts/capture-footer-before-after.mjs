@@ -98,10 +98,10 @@ async function shotFooter(page, name) {
     await page.screenshot({
         path: join(outDir, `${name}.png`),
         clip: {
-            x: Math.max(0, box.x - 40),
-            y: Math.max(0, box.y - 200),
-            width: Math.min(1440, box.width + 80),
-            height: box.height + 220
+            x: Math.max(0, box.x - 24),
+            y: Math.max(0, box.y - 100),
+            width: Math.min(1440, box.width + 48),
+            height: box.height + 48
         },
         type: "png"
     });
@@ -199,28 +199,31 @@ async function buildComparisons() {
     ];
     for (const [slug, label] of pairs) {
         const html = `<!DOCTYPE html><html><head><style>
-body{margin:0;background:#111;color:#fff;font-family:system-ui,sans-serif}
-h1{font-size:18px;font-weight:600;padding:16px 20px 8px;margin:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 16px}
-.cell{border:1px solid #333;border-radius:10px;overflow:hidden;background:#1a1a1a}
-.cap{padding:8px 12px;font-size:12px;font-weight:600;opacity:.85}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#1a1a1a;color:#fff;font-family:system-ui,sans-serif}
+#card{display:inline-block;max-width:100%}
+h1{font-size:17px;font-weight:600;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{border:1px solid #444;border-radius:8px;overflow:hidden;background:#0d0d0d}
+.cap{padding:6px 10px;font-size:11px;font-weight:600}
 .cap.before{color:#f4a582}.cap.after{color:#8fd4a8}
-img{display:block;width:100%;height:auto}
+img{display:block;width:100%;height:auto;vertical-align:bottom}
 </style></head><body>
+<div id="card">
 <h1>${label}</h1>
 <div class="grid">
 <div class="cell"><div class="cap before">Before — solid gradient</div><img src="file:///${join(outDir, `before-${slug}.png`).replace(/\\/g, "/")}"/></div>
 <div class="cell"><div class="cap after">After — glass</div><img src="file:///${join(outDir, `after-${slug}.png`).replace(/\\/g, "/")}"/></div>
-</div></body></html>`;
+</div></div></body></html>`;
         const htmlPath = join(outDir, `compare-${slug}.html`);
         writeFileSync(htmlPath, html);
         await page.goto(`file:///${htmlPath.replace(/\\/g, "/")}`, {
             waitUntil: "load"
         });
         await page.waitForTimeout(400);
-        await page.screenshot({
+        const card = page.locator("#card");
+        await card.screenshot({
             path: join(outDir, `compare-${slug}.png`),
-            fullPage: true,
             type: "png"
         });
         console.log("wrote compare-" + slug + ".png");
