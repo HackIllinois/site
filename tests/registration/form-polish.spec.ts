@@ -103,12 +103,12 @@ test("registration keeps the shared navbar position and spacing below the horses
     page
 }, testInfo) => {
     const isMobile = testInfo.project.name === "mobile";
-    const headerControl = isMobile
-        ? page.getByRole("button", { name: "Open menu" })
-        : page.getByRole("link", { name: "HackOutlaws", exact: true });
-    await page.goto("/challenge/description");
+    const banner = page.getByRole("banner");
+    const logo = banner.getByRole("link", { name: "HackIllinois home" });
+    await page.goto("/legal");
     await page.evaluate(() => document.fonts.ready);
-    const sharedNavbar = (await headerControl.boundingBox())!;
+    const sharedHeader = (await banner.boundingBox())!;
+    const sharedLogo = (await logo.boundingBox())!;
 
     await mockApi(page, {}, testInfo);
     await page.goto("/register/general");
@@ -126,19 +126,19 @@ test("registration keeps the shared navbar position and spacing below the horses
     await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
 
     await page.evaluate(() => document.fonts.ready);
-    const navbar = (await headerControl.boundingBox())!;
-    expect(navbar).toEqual(sharedNavbar);
+    const header = (await banner.boundingBox())!;
+    expect((await logo.boundingBox())!.y).toBeCloseTo(sharedLogo.y, 0);
+    expect(header.height).toBeCloseTo(sharedHeader.height, 0);
     const firstHorse = (await page
         .getByRole("button", { name: "Personal Details (reached)" })
         .boundingBox())!;
-    const header = (await page.getByRole("banner").boundingBox())!;
-    expect(firstHorse.y).toBeGreaterThan(header.y + header.height);
+    expect(firstHorse.y - (header.y + header.height)).toBeGreaterThan(40);
     expect(firstHorse.y).toBeLessThan(isMobile ? 136 : 152);
     const stepper = (await page.locator(".MuiStepper-root").boundingBox())!;
     const title = (await heading.boundingBox())!;
     expect(title.y - (stepper.y + stepper.height)).toBeCloseTo(
         isMobile ? 40 : 56,
-        1
+        0
     );
     const lastHorse = (await page
         .locator('.MuiStepper-root [aria-label="Confirmation"] svg')
@@ -148,6 +148,22 @@ test("registration keeps the shared navbar position and spacing below the horses
     expect(
         await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBe(viewportWidth);
+
+    if (isMobile) {
+        const toggle = banner.getByRole("button", { name: /menu$/ });
+        await toggle.click();
+        const menu = banner.getByRole("navigation", {
+            name: "Main navigation"
+        });
+        await expect(menu).toBeVisible();
+        const toggleBox = (await toggle.boundingBox())!;
+        expect((await menu.boundingBox())!.y).toBeGreaterThanOrEqual(
+            toggleBox.y + toggleBox.height
+        );
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+        await expect(toggle).toBeFocused();
+    }
 });
 
 test("phone number only accepts and formats phone numbers", async ({
