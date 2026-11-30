@@ -422,7 +422,7 @@ export const validationSchemas = [
             otherwise: schema => schema.notRequired()
         }),
         country: Yup.string()
-            .notOneOf(["Yugoslavia"], "Choose a current country of residence")
+            .notOneOf(["Yugoslavia"], "Country is required")
             .required("Country is required"),
         state: Yup.string().when("country", {
             is: US_COUNTRY_OPTION,
