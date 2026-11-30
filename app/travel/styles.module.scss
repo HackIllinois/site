@@ -46,11 +46,9 @@
         text-align: center;
         letter-spacing: 0.02em;
         color: white;
-        text-shadow:
-            2px 4px #6b1d10,
-            -1px -1px #6b1d10,
-            1px -1px #6b1d10,
-            -1px 1px #6b1d10;
+        -webkit-text-stroke: 2px #6b1d10;
+        paint-order: stroke fill;
+        text-shadow: 0 4px #6b1d10;
     }
 }
 // The board art is sliced from the Figma vector export into a sign cap, a
@@ -104,7 +102,9 @@
             serif;
         letter-spacing: -0.022em;
         color: #dbc49e;
-        text-shadow: 1px 3px #68481e;
+        -webkit-text-stroke: 2px #3d2706;
+        paint-order: stroke fill;
+        text-shadow: 0 4px #7b5419;
     }
 }
 .introCopy {
@@ -249,6 +249,8 @@
         padding: 18px 10px;
         font-size: clamp(17px, 4.3vw, 25px);
         line-height: 1.4;
+        -webkit-text-stroke-width: 1.12px;
+        text-shadow: 0 2.23px #7b5419;
         box-shadow: 0 4px 5px #28150880;
     }
     .introCopy {

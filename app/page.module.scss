@@ -478,7 +478,12 @@
     pointer-events: auto;
 }
 
-.hangingLight {
+// The wrapper stays out of the stacking order (no z-index) so the glow can
+// blend with the wall: a stacking context here would blend it with the lamp
+// alone. Its pieces take the layer instead.
+.hangingLight::before,
+.hangingLight img,
+.lightGlow {
     z-index: 6;
 }
 
@@ -502,8 +507,47 @@
 
 // The sway lives on the image so a wrapper transform can't override it.
 .hangingLight img {
+    position: relative;
     transform-origin: 50% 0;
     animation: light-sway 5.8s ease-in-out infinite;
+}
+
+// The design's glow: three soft-light circles around the bulb, placed in the
+// 240 x 504 lantern frame. Each sways itself (a transformed wrapper would
+// isolate the blend), pivoting on the top of the chain like the lamp.
+.lightGlow {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(235 233 208 / 25%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+    animation: light-sway 5.8s ease-in-out infinite;
+}
+
+// Circle at (0, 264), 240 across.
+.lightGlowOuter {
+    top: 52.381%;
+    left: 0;
+    width: 100%;
+    transform-origin: 50% -110%;
+}
+
+// Circle at (51.88, 308.47), 133.97 across.
+.lightGlowMiddle {
+    top: 61.204%;
+    left: 21.617%;
+    width: 55.82%;
+    transform-origin: 50.85% -230.25%;
+}
+
+// Circle at (81.52, 336.97), 77.53 across.
+.lightGlowInner {
+    top: 66.859%;
+    left: 33.967%;
+    width: 32.304%;
+    background: rgb(235 233 208 / 47%);
+    transform-origin: 49.63% -434.6%;
 }
 
 // Sized so the top of each chain meets the top of the wall (239.2cqw, where
@@ -530,7 +574,9 @@
 }
 
 .lightTwo img,
-.interiorLightTwo img {
+.lightTwo .lightGlow,
+.interiorLightTwo img,
+.interiorLightTwo .lightGlow {
     animation-delay: -2.7s;
 }
 
@@ -582,6 +628,38 @@
     width: 62.4%;
 }
 
+// "Last year we had..." on the stair rail, leading into the stat frames.
+// Ultra 48 / 44 on the 1440px design, cream with a thin dark brown outline
+// and a 4px hard drop.
+.lastYear {
+    position: absolute;
+    z-index: 7;
+    top: calc(274.6cqw + var(--door-shift));
+    left: 7.1%;
+    width: 23cqw;
+    margin: 0;
+    pointer-events: none;
+    color: #ffefdb;
+    font: 400 3.333cqw/3.056cqw var(--display);
+    text-shadow:
+        0.07cqw 0 0 #381d09,
+        -0.07cqw 0 0 #381d09,
+        0 0.07cqw 0 #381d09,
+        0 -0.07cqw 0 #381d09,
+        0.05cqw 0.05cqw 0 #381d09,
+        -0.05cqw 0.05cqw 0 #381d09,
+        0.05cqw -0.05cqw 0 #381d09,
+        -0.05cqw -0.05cqw 0 #381d09,
+        0 0.14cqw 0 #381d09,
+        0 0.21cqw 0 #381d09,
+        0 0.278cqw 0 #381d09;
+}
+
+// The same spot in the door's interior coordinates (0 = 231.597cqw).
+.lastYear.interiorLastYear {
+    top: 43.003cqw;
+}
+
 // Cream lettering with a dark brown outline and a hard drop, per the design.
 .hackersHeading {
     position: absolute;
@@ -591,33 +669,25 @@
     width: 100%;
     margin: 0;
     pointer-events: none;
-    color: #fff1dc;
+    color: #ffefdb;
     text-align: center;
     font: 400 3.3cqw/1 var(--display);
     letter-spacing: 0.01em;
-    // A ring of hard shadows draws the outline (text-stroke with paint-order
-    // isn't reliable on HTML text), then a short extrude and a soft drop.
+    // Offset shadows keep Ultra's overlapping glyphs free of stroke seams.
+    --outline: 1px;
+    --drop-shadow: 0 4px #381d09, 0 4px 30px #3d2b54;
+    --outline-diagonal: calc(var(--outline) * 0.7071);
     text-shadow:
-        0.24cqw 0cqw 0 #4a2311,
-        0.222cqw 0.092cqw 0 #4a2311,
-        0.17cqw 0.17cqw 0 #4a2311,
-        0.092cqw 0.222cqw 0 #4a2311,
-        0cqw 0.24cqw 0 #4a2311,
-        -0.092cqw 0.222cqw 0 #4a2311,
-        -0.17cqw 0.17cqw 0 #4a2311,
-        -0.222cqw 0.092cqw 0 #4a2311,
-        -0.24cqw 0cqw 0 #4a2311,
-        -0.222cqw -0.092cqw 0 #4a2311,
-        -0.17cqw -0.17cqw 0 #4a2311,
-        -0.092cqw -0.222cqw 0 #4a2311,
-        -0cqw -0.24cqw 0 #4a2311,
-        0.092cqw -0.222cqw 0 #4a2311,
-        0.17cqw -0.17cqw 0 #4a2311,
-        0.222cqw -0.092cqw 0 #4a2311,
-        0.12cqw 0.17cqw 0 #4a2311,
-        0.24cqw 0.34cqw 0 #4a2311,
-        0.36cqw 0.51cqw 0 #4a2311,
-        0.3cqw 0.6cqw 1.2cqw #1d0b0499;
+        var(--outline) 0 #381d09,
+        calc(-1 * var(--outline)) 0 #381d09,
+        0 var(--outline) #381d09,
+        0 calc(-1 * var(--outline)) #381d09,
+        var(--outline-diagonal) var(--outline-diagonal) #381d09,
+        calc(-1 * var(--outline-diagonal)) var(--outline-diagonal) #381d09,
+        var(--outline-diagonal) calc(-1 * var(--outline-diagonal)) #381d09,
+        calc(-1 * var(--outline-diagonal)) calc(-1 * var(--outline-diagonal))
+            #381d09,
+        var(--drop-shadow);
 }
 
 .testimonial {
@@ -710,9 +780,9 @@
     margin: 0;
     color: #ffefdb;
     font: 400 max(1.5rem, 3.33cqw) / 1 var(--display);
-    -webkit-text-stroke: 0.07cqw #381d09;
+    -webkit-text-stroke: 2px #381d09;
     paint-order: stroke fill;
-    text-shadow: 0 0.28cqw 0 #381d09;
+    text-shadow: 0 4px #381d09;
 }
 
 .columns {
@@ -846,9 +916,9 @@
 
 .howdyNote {
     z-index: 9;
-    top: calc(699.863cqw + var(--door-shift));
-    left: -1.41%;
-    width: 46.573%;
+    top: calc(700cqw + var(--door-shift));
+    left: -1%;
+    width: 45.07%;
 }
 
 .characterCart {
@@ -986,10 +1056,11 @@
 
     h2 {
         font: 400 clamp(1.5rem, 1rem + 2.35cqw, 3.125rem) / 1.15 var(--display);
-        // Figma: 1px outside stroke and a 0 4px hard shadow at 48px.
+        color: #ffefdb;
+        // Figma uses a 1px outside stroke and 4px shadow at both sizes.
         -webkit-text-stroke: 2px #381d09;
         paint-order: stroke fill;
-        text-shadow: 0 0.0833em #381d09;
+        text-shadow: 0 4px #381d09;
     }
 }
 
@@ -1140,6 +1211,10 @@
     .clock {
         font-size: 3.8cqw;
     }
+    .hackersHeading {
+        --outline: 0.45px;
+        --drop-shadow: 0 1.81px #381d09;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1148,6 +1223,7 @@
     }
     .cloudTrack,
     .hangingLight img,
+    .lightGlow,
     .cartCharacter {
         animation: none;
     }

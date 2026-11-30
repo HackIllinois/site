@@ -13,9 +13,12 @@ import {
 import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
 import FrontierNewsletter from "./FrontierNewsletter";
+import HangingLight from "./HangingLight";
 import MarqueeClock from "./MarqueeClock";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
+import RiseIntoView from "./RiseIntoView";
+import { useRestingPlace, useScreenProgress } from "./useRestingPlace";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
 import SequenceImage from "./SequenceImage";
 import BackgroundSlices, {
@@ -30,6 +33,8 @@ const LEGACY_HEIGHT = 11799 / 14.4;
 // The saloon starts at this row of that background.
 const SALOON_ROW = 3335;
 const SALOON_TOP = SALOON_ROW / 14.4;
+// Smooths scroll-driven motion.
+const scrollSpring = { stiffness: 90, damping: 24, mass: 0.42 };
 const socialOrder = [
     "Instagram",
     "Facebook",
@@ -47,6 +52,7 @@ export default function FrontierExperience() {
     const roomRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<HTMLDivElement>(null);
+    const noteRef = useRef<HTMLDivElement>(null);
     const metrics = useRef<SaloonMetrics | null>(null);
     const metricsVersion = useMotionValue(0);
     const prefersReducedMotion = useReducedMotion();
@@ -127,11 +133,9 @@ export default function FrontierExperience() {
         const scrollable = LEGACY_HEIGHT * m.cq - window.innerHeight;
         return clamp01(legacyY / scrollable);
     });
-    const progress = useSpring(legacyProgress, {
-        stiffness: 90,
-        damping: 24,
-        mass: 0.42
-    });
+    const progress = useSpring(legacyProgress, scrollSpring);
+    // Same smoothing for art that tracks its own place on screen.
+    const smoothScrollY = useSpring(scrollY, scrollSpring);
 
     const mountainY = useTransform(
         progress,
@@ -169,56 +173,39 @@ export default function FrontierExperience() {
         reduceMotion ? ["0cqw", "0cqw"] : ["14cqw", "3cqw"]
     );
 
-    const storyOneY = useTransform(
-        progress,
-        [0.34, 0.405],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
-    );
-    const storyTwoY = useTransform(
-        progress,
-        [0.39, 0.455],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
-    );
-    const storyThreeY = useTransform(
-        progress,
-        [0.44, 0.485],
-        reduceMotion ? ["0cqw", "0cqw"] : ["10cqw", "0cqw"]
-    );
-
+    // The first cart starts just off the right edge and leaves off the left,
+    // so it needs no fade.
     const firstCartX = useTransform(
         progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["34cqw", "-128cqw"]
+        [0.76, 0.85],
+        reduceMotion ? ["0cqw", "0cqw"] : ["44cqw", "-128cqw"]
     );
     const firstCartY = useTransform(
         progress,
-        [0.765, 0.85],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-15cqw", "56cqw"]
+        [0.76, 0.85],
+        reduceMotion ? ["0cqw", "0cqw"] : ["-19.4cqw", "56cqw"]
     );
-    const firstCartOpacity = useTransform(
-        progress,
-        [0.75, 0.77, 0.83, 0.855],
-        reduceMotion ? [1, 1, 1, 1] : [0, 1, 1, 0]
-    );
-    const noteOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
+    // The character cart rolls in from off screen as the letter comes up. It
+    // sets off when the letter's resting bottom is 1.9 screens down and is at
+    // rest while that bottom is still just below the screen (1.15), so with
+    // scroll smoothing it looks stopped as the whole letter comes into view.
+    const notePlace = useRestingPlace(noteRef, metricsVersion);
+    const cartArrived = useScreenProgress(
+        notePlace,
+        smoothScrollY,
+        "bottom",
+        1.9,
+        1.15
     );
     const characterCartX = useTransform(
-        progress,
-        [0.84, 0.915],
+        cartArrived,
+        [0, 1],
         reduceMotion ? ["0cqw", "0cqw"] : ["-108cqw", "-10cqw"]
     );
     const characterCartY = useTransform(
-        progress,
-        [0.84, 0.915],
+        cartArrived,
+        [0, 1],
         reduceMotion ? ["0cqw", "0cqw"] : ["-39cqw", "10cqw"]
-    );
-    const characterCartOpacity = useTransform(
-        progress,
-        [0.83, 0.85, 0.915],
-        reduceMotion ? [1, 1, 1] : [0, 1, 1]
     );
 
     const clouds = usePausedOffscreen<HTMLDivElement>();
@@ -294,65 +281,57 @@ export default function FrontierExperience() {
                         bartenderY={bartenderY}
                     />
 
-                    <div
-                        ref={lightOne}
-                        className={`${styles.hangingLight} ${styles.lightOne}`}
-                        aria-hidden="true"
-                    >
-                        <SequenceImage name="hanging-light" />
-                    </div>
-                    <div
-                        ref={lightTwo}
-                        className={`${styles.hangingLight} ${styles.lightTwo}`}
-                        aria-hidden="true"
-                    >
-                        <SequenceImage name="hanging-light" />
-                    </div>
+                    <HangingLight ref={lightOne} className={styles.lightOne} />
+                    <HangingLight ref={lightTwo} className={styles.lightTwo} />
+
+                    <p className={styles.lastYear}>Last year we had...</p>
 
                     <motion.div
                         className={styles.bartender}
                         style={{ y: bartenderY }}
                     >
-                        <SequenceImage
-                            name="bartender"
-                            alt="Last year at HackIllinois"
-                            sizes="63vw"
-                        />
+                        <SequenceImage name="bartender" sizes="63vw" />
                     </motion.div>
 
                     <h2 className={styles.hackersHeading}>
                         Hear from the Hackers
                     </h2>
-                    <motion.div
+                    <RiseIntoView
                         className={`${styles.testimonial} ${styles.testimonialOne}`}
-                        style={{ y: storyOneY }}
+                        scrollY={smoothScrollY}
+                        layoutVersion={metricsVersion}
+                        reduceMotion={reduceMotion}
                     >
                         <SequenceImage
                             name="testimonial-1"
                             alt="A HackVoyagers participant testimonial"
                             sizes="94vw"
                         />
-                    </motion.div>
-                    <motion.div
+                    </RiseIntoView>
+                    <RiseIntoView
                         className={`${styles.testimonial} ${styles.testimonialTwo}`}
-                        style={{ y: storyTwoY }}
+                        scrollY={smoothScrollY}
+                        layoutVersion={metricsVersion}
+                        reduceMotion={reduceMotion}
                     >
                         <SequenceImage
                             name="testimonial-2"
                             alt="A first-year participant testimonial"
                             sizes="94vw"
                         />
-                    </motion.div>
-                    <motion.div
+                    </RiseIntoView>
+                    <RiseIntoView
                         className={`${styles.testimonial} ${styles.testimonialThree}`}
-                        style={{ y: storyThreeY }}
+                        scrollY={smoothScrollY}
+                        layoutVersion={metricsVersion}
+                        reduceMotion={reduceMotion}
                     >
                         <SequenceImage
                             name="testimonial-3"
                             alt="A hardware track participant testimonial"
                             sizes="94vw"
                         />
-                    </motion.div>
+                    </RiseIntoView>
 
                     <motion.div
                         className={styles.saloonShader}
@@ -390,8 +369,7 @@ export default function FrontierExperience() {
                         className={styles.firstMinecart}
                         style={{
                             x: firstCartX,
-                            y: firstCartY,
-                            opacity: firstCartOpacity
+                            y: firstCartY
                         }}
                         aria-hidden="true"
                     >
@@ -399,15 +377,14 @@ export default function FrontierExperience() {
                     </motion.div>
 
                     <motion.div
+                        ref={noteRef}
                         className={styles.howdyNote}
-                        style={{
-                            y: noteY,
-                            opacity: noteOpacity
-                        }}
+                        style={{ y: noteY }}
                     >
                         <SequenceImage
                             name="howdy-note"
                             alt="A welcome note from the HackIllinois team"
+                            sizes="45.07vw"
                         />
                     </motion.div>
 
@@ -416,8 +393,7 @@ export default function FrontierExperience() {
                         className={styles.characterCart}
                         style={{
                             x: characterCartX,
-                            y: characterCartY,
-                            opacity: characterCartOpacity
+                            y: characterCartY
                         }}
                         role="img"
                         aria-label="Three HackIllinois characters riding in a minecart"
