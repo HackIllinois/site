@@ -204,7 +204,9 @@ export async function loadDraft() {
     };
 }
 
-export async function submitDraft(body: RegistrationApplicationDraftBody) {
+export async function submitDraft(
+    body: RegistrationApplicationDraftBody
+): Promise<RegistrationApplicationSubmitted> {
     return await requestv2("POST", "/registration/submit", body);
 }
 
@@ -295,8 +297,7 @@ export async function getJudges(): Promise<JudgeProfile[]> {
 }
 
 export async function getUserInfo(): Promise<UserInfo> {
-    const res = await requestv2("GET", "/user").catch(handleError);
-    return res as UserInfo;
+    return await requestv2("GET", "/user");
 }
 
 async function requestDevApi<T>(

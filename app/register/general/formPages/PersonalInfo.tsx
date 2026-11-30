@@ -19,7 +19,7 @@ const PersonalInfo = ({ formik, accentColor }: PersonalInfoProps) => {
         <Box sx={{ px: { xs: 3, md: 6 }, width: "100%" }}>
             <SectionHeader
                 title="PERSONAL DETAILS"
-                description="Basic information so we can confirm your registration."
+                description="We’ll send registration updates to your sign-in email."
             />
             <Grid container columnSpacing={3} rowSpacing={{ xs: 2, md: 3 }}>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -108,20 +108,6 @@ const PersonalInfo = ({ formik, accentColor }: PersonalInfoProps) => {
                         onChange={value => setFieldValue("age", value)}
                         error={!!touched.age && Boolean(errors.age)}
                         helperText={touched.age ? errors.age : ""}
-                    />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextInput
-                        name="email"
-                        label="Email"
-                        accentColor={accentColor}
-                        required
-                        type="email"
-                        value={values.email}
-                        onChange={handleChange}
-                        error={!!touched.email && Boolean(errors.email)}
-                        helperText={touched.email ? errors.email : ""}
-                        inputProps={{ maxLength: 200 }}
                     />
                 </Grid>
             </Grid>

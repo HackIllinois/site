@@ -31,12 +31,14 @@ import RegistrationBackground from "@/components/RegistrationBackground/Registra
 import { useRegistrationAuth } from "@/hooks/use-registration-auth";
 import theme from "@/theme";
 import {
+    getUserInfo,
     loadSubmission,
     loadDraft,
     saveDraft,
     submitDraft,
     subscribe
 } from "@/util/api";
+import { isValidEmail } from "@/util/helpers";
 import RegistrationStepper from "./components/RegistrationStepper";
 import { steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
@@ -318,6 +320,7 @@ export const GeneralRegistration = () => {
             setShowClickOffAlert(false);
             setIsLoadingComponent(true);
 
+            let submittingUserId: string | undefined;
             try {
                 const body = valuesToDraftContent(formik.values);
                 // Optional here, but adonix requires the key on submit.
@@ -325,15 +328,28 @@ export const GeneralRegistration = () => {
                 // ponytail: Adonix still requires a nonempty string on submit.
                 // Drop this fallback when the submitted schema makes it optional.
                 body.hardwareInterest ||= "Not collected in registration";
-                await submitDraft(body);
-                enrollInApplicantNewsletters(formik.values.email);
+                // ponytail: Older Adonix releases still require email in the submit body.
+                // Drop the profile lookup when those releases are out of service.
+                const { email, userId } = await getUserInfo();
+                if (!email || !isValidEmail(email)) {
+                    throw new Error(
+                        "Your sign-in account needs a valid email address to submit your application."
+                    );
+                }
+                submittingUserId = userId;
+                const submission = await submitDraft({ ...body, email });
+                enrollInApplicantNewsletters(submission.email);
                 setIsSubmitted(true);
             } catch (error: any) {
-                // The API can persist the application before email delivery fails.
-                const submission = await loadSubmission().catch(() => null);
-                if (submission) {
+                // A failed response can arrive after the application has been saved.
+                const submission = submittingUserId
+                    ? await loadSubmission().catch(() => null)
+                    : null;
+                if (submission && submission.userId === submittingUserId) {
                     formik.setValues(hydrateDraftFormValues(submission));
-                    enrollInApplicantNewsletters(formik.values.email);
+                    if (error?.error !== "AlreadySubmitted") {
+                        enrollInApplicantNewsletters(submission.email);
+                    }
                     setIsSubmitted(true);
                     skipToStep(steps.length - 1);
                     return;
