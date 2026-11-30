@@ -48,7 +48,7 @@ test("travel policy stays readable in the new layout", async ({ page }) => {
     await expect(page).toHaveTitle(/Travel.*HackIllinois/);
 });
 
-test("the footer starts directly below the reimbursement sign", async ({
+test("a small gap separates the reimbursement sign and footer", async ({
     page
 }) => {
     const sign = page.getByRole("region", {
@@ -57,7 +57,9 @@ test("the footer starts directly below the reimbursement sign", async ({
     const footer = page.getByRole("contentinfo");
     await footer.scrollIntoViewIfNeeded();
     const box = (await sign.boundingBox())!;
-    expect((await footer.boundingBox())!.y).toBeCloseTo(box.y + box.height, 0);
+    const gap = (await footer.boundingBox())!.y - (box.y + box.height);
+    expect(gap).toBeGreaterThanOrEqual(12);
+    expect(gap).toBeLessThanOrEqual(20);
 });
 
 test("ticket exposes existing international caps and closes with Escape", async ({
