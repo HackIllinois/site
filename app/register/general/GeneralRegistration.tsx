@@ -40,6 +40,7 @@ import RegistrationStepper from "./components/RegistrationStepper";
 import { steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
+import { scrollToLastInvalidField } from "./scrollToLastInvalidField";
 
 export const GeneralRegistration = () => {
     const [showSaveAlert, setShowSaveAlert] = useState(false);
@@ -239,6 +240,17 @@ export const GeneralRegistration = () => {
         registrationAuth.authenticated
     ]);
 
+    // Bumped after a failed step change. The scroll runs in an effect so it
+    // sees the error states that setTouched rendered.
+    const [invalidFieldScrollRequest, setInvalidFieldScrollRequest] =
+        useState(0);
+    const requestScrollToLastInvalidField = () =>
+        setInvalidFieldScrollRequest(n => n + 1);
+
+    useEffect(() => {
+        if (invalidFieldScrollRequest > 0) scrollToLastInvalidField();
+    }, [invalidFieldScrollRequest]);
+
     const handleNextOrSubmit = async () => {
         try {
             await validationSchemas[currentStep].validate(formik.values, {
@@ -250,23 +262,8 @@ export const GeneralRegistration = () => {
                 error.inner.forEach(err => {
                     if (err.path) touchedFields[err.path] = true;
                 });
-                formik.setTouched(touchedFields);
-
-                // Scroll to the first error field
-                const firstErrorPath = error.inner[0]?.path || error.path;
-                if (firstErrorPath) {
-                    const el = document.querySelector(
-                        `[name="${firstErrorPath}"], [id="${firstErrorPath}"]`
-                    ) as HTMLElement | null;
-
-                    if (el) {
-                        el.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-                        (el as any).focus?.();
-                    }
-                }
+                await formik.setTouched(touchedFields);
+                requestScrollToLastInvalidField();
             }
             return;
         }
@@ -415,6 +412,7 @@ export const GeneralRegistration = () => {
             setErrorMessage(
                 "Please complete and correct all required fields before proceeding."
             );
+            requestScrollToLastInvalidField();
         }
     };
 
