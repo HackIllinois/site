@@ -546,6 +546,8 @@ export default function MobileSaloon({
                                 width: cq(BIRD.w),
                                 height: cq(BIRD.h)
                             }}
+                            loading="lazy"
+                            decoding="async"
                             draggable={false}
                         />
                         {doorStates.map((state, i) => (
