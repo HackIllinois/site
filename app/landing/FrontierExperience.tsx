@@ -196,13 +196,14 @@ export default function FrontierExperience() {
 
     const firstCartX = useTransform(
         progress,
-        [0.69, 0.83],
-        reduceMotion ? ["0cqw", "0cqw"] : ["44cqw", "-128cqw"]
+        // The first leg is slower so the cart eases into view under the FAQ.
+        [0.66, 0.75, 0.83],
+        reduceMotion ? ["0cqw", "0cqw", "0cqw"] : ["44cqw", "-30cqw", "-128cqw"]
     );
     const firstCartY = useTransform(
         progress,
-        [0.69, 0.83],
-        reduceMotion ? ["0cqw", "0cqw"] : ["-19.4cqw", "56cqw"]
+        [0.66, 0.75, 0.83],
+        reduceMotion ? ["0cqw", "0cqw", "0cqw"] : ["-19.4cqw", "13cqw", "56cqw"]
     );
     const characterCartX = useTransform(
         progress,
