@@ -144,8 +144,8 @@
             cursive;
         text-align: center;
         transition: transform 160ms ease;
-        // Wax seal, drawn as a vector over the card (viewBox 82 272 76 76 of
-        // the 240 × 400 card) so it stays sharp at any size.
+        // Figma wax seal overlay, positioned from the 76 × 76 crop at
+        // (82, 272) in the 240 × 400 card.
         &::after {
             content: "";
             position: absolute;
