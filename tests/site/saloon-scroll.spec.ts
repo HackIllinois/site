@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+const roomArtSelector =
+    'img[src$="/bg-saloon-1.webp"], picture:has(source[srcset*="/bg-saloon-1.webp"]) img';
+
 test("the saloon zoom starts before the pin and carries into page scrolling", async ({
     page
 }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const track = page.locator('[class*="_doorTrack__"]');
-    const roomArt = page.locator('img[src$="/bg-saloon-1.webp"]');
+    const roomArt = page.locator(roomArtSelector);
     await expect(roomArt).toHaveCount(2);
     await expect
         .poll(() =>
@@ -16,13 +19,11 @@ test("the saloon zoom starts before the pin and carries into page scrolling", as
         )
         .toBeGreaterThan(0.25);
 
-    const samples = await track.evaluate(async track => {
+    const samples = await track.evaluate(async (track, selector) => {
         const scene = track.firstElementChild as HTMLElement;
         const start = scrollY + track.getBoundingClientRect().top;
         const pin = track.clientHeight - scene.clientHeight;
-        const [inPage, duringZoom] = document.querySelectorAll(
-            'img[src$="/bg-saloon-1.webp"]'
-        );
+        const [inPage, duringZoom] = document.querySelectorAll(selector);
         const positions = [
             -0.08 * pin,
             -0.01 * pin,
@@ -50,7 +51,7 @@ test("the saloon zoom starts before the pin and carries into page scrolling", as
             });
         }
         return samples;
-    });
+    }, roomArtSelector);
 
     expect.soft(samples[1].scale / samples[0].scale).toBeGreaterThan(1.02);
     const zoom = samples.slice(2, 12).map(sample => Math.log(sample.scale));

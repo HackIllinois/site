@@ -29,6 +29,7 @@ import usePausedOffscreen from "./usePausedOffscreen";
 import styles from "../page.module.scss";
 import MobileLanding from "./MobileLanding";
 import mobileStyles from "./MobileLanding.module.scss";
+import { MOBILE_LAYOUT_QUERY } from "./constants";
 
 // The page art was laid out on one 1440 x 11799 background; 14.4px = 1cqw.
 const LEGACY_HEIGHT = 11799 / 14.4;
@@ -474,11 +475,8 @@ function DesktopFrontier({ className }: { className?: string }) {
     );
 }
 
-// Below this width the mobile layout replaces the desktop scroll scene.
-const MOBILE_QUERY = "(max-width: 767.98px)";
-
 function subscribeToLayout(onChange: () => void) {
-    const query = window.matchMedia(MOBILE_QUERY);
+    const query = window.matchMedia(MOBILE_LAYOUT_QUERY);
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
 }
@@ -492,7 +490,7 @@ function subscribeToLayout(onChange: () => void) {
 function useMobileLayout() {
     return useSyncExternalStore<boolean | null>(
         subscribeToLayout,
-        () => window.matchMedia(MOBILE_QUERY).matches,
+        () => window.matchMedia(MOBILE_LAYOUT_QUERY).matches,
         () => null
     );
 }

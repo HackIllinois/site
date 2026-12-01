@@ -290,6 +290,11 @@ export default function MobileSaloon({
     );
     // Above the in-page room while pinned; gone once the room takes over.
     const sceneZ = useTransform(pin, q => (q > 0 && q < 1 ? 30 : 2));
+    // The room can only show through the doorway as the saloon approaches.
+    // Before that, keep it from showing behind the still-loading sky.
+    const roomVisibility = useTransform(approach, a =>
+        a > 0 ? "visible" : "hidden"
+    );
     const sceneVisibility = useTransform(pin, q =>
         !reduceMotion && q >= 1 ? "hidden" : "visible"
     );
@@ -357,7 +362,12 @@ export default function MobileSaloon({
                 {!reduceMotion && (
                     <motion.div
                         className={styles.sceneRoom}
-                        style={{ x: inX, y: inY, scale: inS }}
+                        style={{
+                            x: inX,
+                            y: inY,
+                            scale: inS,
+                            visibility: roomVisibility
+                        }}
                         aria-hidden="true"
                     >
                         <div ref={lamps} className={styles.sceneRoomInner}>
@@ -412,7 +422,7 @@ export default function MobileSaloon({
                         visibility: exteriorVisibility
                     }}
                 >
-                    <MobileLayer name="ext-sky" />
+                    <MobileLayer name="ext-sky" priority />
 
                     <motion.div
                         ref={fog}
@@ -452,7 +462,7 @@ export default function MobileSaloon({
                             {[...mobileSign.boardText].reverse().join(": ")}
                         </p>
                     )}
-                    <MobileLayer name="ext-sign" />
+                    <MobileLayer name="ext-sign" priority />
                     <SignBulbs reduceMotion={reduceMotion} />
                     {mobileSign.cta && (
                         <ApplyNow
