@@ -120,3 +120,35 @@
     color: rgba(255, 255, 255, 0.6);
     margin: 0;
 }
+
+/* Frontier: short glass strip over art, compact solid link band below. */
+:global(body[data-site-layout="frontier"]) .footer {
+    margin-top: calc(-1 * var(--footer-frontier-overlap, 5.5rem));
+    position: relative;
+    z-index: 25;
+    background: #19130c;
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+    border-top: none;
+    padding-top: 14px;
+    padding-bottom: 24px;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(-1 * var(--footer-frontier-overlap, 5.5rem));
+        height: var(--footer-frontier-overlap, 5.5rem);
+        pointer-events: none;
+        background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.02) 0%,
+            rgba(0, 0, 0, var(--footer-glass-scrim, 0.12)) 50%,
+            rgba(25, 19, 12, 0.75) 100%
+        );
+        backdrop-filter: blur(14px) saturate(1.12);
+        -webkit-backdrop-filter: blur(14px) saturate(1.12);
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+}
