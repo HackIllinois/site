@@ -134,3 +134,76 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
     await page.getByRole("button", { name: "Tier 1 Passed" }).click();
     await expect(page.getByText("points on tier1-sample")).toBeVisible();
 });
+
+for (const scenario of [
+    {
+        ratio: 0.6,
+        target: 1000,
+        rule: "an average of 60%",
+        note: "Reach 1,000 points"
+    },
+    {
+        ratio: 0.75,
+        target: null,
+        rule: "Pass all three tiers",
+        note: "isn’t posted yet"
+    }
+]) {
+    test(`explains qualification with pass ratio ${scenario.ratio} and target ${scenario.target}`, async ({
+        page,
+        baseURL
+    }) => {
+        await page
+            .context()
+            .addCookies([
+                { name: "jwt", value: "test-session", url: baseURL! }
+            ]);
+        const tier = {
+            tier: 1,
+            instanceId: "tier1-sample",
+            unlocked: true,
+            passed: false,
+            bestScore: 120,
+            attempts: 1,
+            passPoints: scenario.target,
+            normalizedScore: scenario.target === null ? null : 0.1,
+            lastReport: null
+        };
+        await page.route(
+            /\/auth\/token$|\/registration(?:$|\/status\/$|\/challenge\/)/,
+            async route => {
+                const path = new URL(route.request().url()).pathname;
+                const json =
+                    path === "/auth/token"
+                        ? { jwt: "test-session" }
+                        : path === "/registration"
+                          ? { pro: true }
+                          : path === "/registration/status/"
+                            ? { alive: true }
+                            : {
+                                  ...tier,
+                                  tiers: [tier],
+                                  passRatio: scenario.ratio,
+                                  overallScore: null,
+                                  complete: false
+                              };
+                return route.fulfill({
+                    headers: {
+                        "Access-Control-Allow-Origin": new URL(baseURL!).origin,
+                        "Access-Control-Allow-Credentials": "true"
+                    },
+                    json
+                });
+            }
+        );
+        await page.goto("/challenge/description");
+        await expect(
+            page.getByText(scenario.rule, { exact: false })
+        ).toBeVisible();
+        await expect(page.getByLabel("Selected tier status")).toContainText(
+            scenario.note
+        );
+        if (scenario.target === null)
+            await expect(page.getByRole("meter")).toHaveCount(0);
+    });
+}
