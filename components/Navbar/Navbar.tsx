@@ -183,8 +183,8 @@ export default function Navbar() {
                                     className={styles.outlawsIcon}
                                     src="/nav/hackoutlaws-cards.svg"
                                     alt=""
-                                    width={20}
-                                    height={18}
+                                    width={21}
+                                    height={21}
                                 />
                             )}
                             {label}
