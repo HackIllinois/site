@@ -192,9 +192,18 @@ function Saloon() {
     );
 
     const tierTarget =
-        current.passPoints === undefined
+        current.passPoints == null
             ? `${passPercent}% of the reference score`
             : `${current.passPoints.toLocaleString("en-US")} points`;
+
+    const tierRule =
+        current.passPoints === null
+            ? "Your target is pending. Your best score is saved."
+            : `Reach ${tierTarget} to pass Tier ${current.tier}.`;
+    const qualificationRule =
+        status.passRatio === 0.75
+            ? "Each tier requires 75% of your assigned floor plan’s reference score, rounded up to a whole point. Pass all three tiers to qualify for Pro Level."
+            : `Pro Level qualification requires an average of ${passPercent}% of the reference scores across all live tiers.`;
 
     const cards: CardSpec[] = [
         {
@@ -223,7 +232,7 @@ function Saloon() {
             suit: "♦",
             icon: <AutoGraphIcon />,
             title: "Improve your score",
-            body: `Reach ${tierTarget} to pass Tier ${current.tier}. You can submit again at any time.`
+            body: `${tierRule} You can submit again at any time.`
         }
     ];
 
@@ -701,11 +710,8 @@ function Saloon() {
                             only your highest valid score is kept.
                         </p>
                         <p className={styles.ruleText}>
-                            Reach <strong>{tierTarget}</strong> to pass Tier{" "}
-                            {current.tier}. Passing a tier unlocks the next
-                            available tier. Pro Level qualification requires an
-                            average of {passPercent}% of the reference scores
-                            across all live tiers.
+                            {tierRule} Passing a tier unlocks the next available
+                            tier. {qualificationRule}
                         </p>
 
                         <h3
