@@ -18,7 +18,6 @@ import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Confetti from "react-confetti";
 import ChallengeGate, {
     SaloonLoading,
@@ -159,10 +158,11 @@ function Saloon() {
         (status.passRatio ?? DEFAULT_PASS_RATIO) * 100
     );
 
+    const tierPassPoints = current.passPoints;
     const tierTarget =
-        current.passPoints === undefined
-            ? `${passPercent}% of the reference score`
-            : `${current.passPoints.toLocaleString("en-US")} points`;
+        tierPassPoints === undefined
+            ? `${passPercent}% of your floor plan's reference score`
+            : `${tierPassPoints.toLocaleString("en-US")} points`;
 
     const cards: CardSpec[] = [
         {
@@ -170,7 +170,7 @@ function Saloon() {
             suit: "♠",
             icon: <MapOutlinedIcon />,
             title: "Get the floor plan",
-            body: "Download world.json. It contains the map, orders, deadlines and available Hack-Outlaws."
+            body: "Download world.json to get your randomly assigned floor plan, then optimize your routes for that world."
         },
         {
             rank: "K",
@@ -400,13 +400,11 @@ function Saloon() {
 
                             <div className={styles.ledgerWide}>
                                 <h3 className={styles.ruleHeading}>
-                                    <span>♠</span> Your crew
+                                    <span>♠</span> Your crew for Tier{" "}
+                                    {current.tier}
                                 </h3>
                                 <div className={styles.crew}>
                                     <div className={styles.crewCard}>
-                                        <span className={styles.crewTag}>
-                                            Tier 1 · your gang
-                                        </span>
                                         <h4 style={{ marginTop: 8 }}>
                                             Pickpocket (speedster)
                                         </h4>
@@ -419,36 +417,40 @@ function Saloon() {
                                             <dd>Slows them down</dd>
                                         </dl>
                                     </div>
-                                    <div className={styles.crewCard}>
-                                        <h4 style={{ marginTop: 8 }}>
-                                            Disguiser
-                                        </h4>
-                                        <dl>
-                                            <dt>Speed</dt>
-                                            <dd>1 pace / min</dd>
-                                            <dt>Capacity</dt>
-                                            <dd>2 orders</dd>
-                                            <dt>Crowds</dt>
-                                            <dd>Ignore congestion</dd>
-                                            <dt>Edges</dt>
-                                            <dd>No exposed edges</dd>
-                                        </dl>
-                                    </div>
-                                    <div className={styles.crewCard}>
-                                        <h4 style={{ marginTop: 8 }}>
-                                            Heavy Lifter (hauler)
-                                        </h4>
-                                        <dl>
-                                            <dt>Speed</dt>
-                                            <dd>1.5 paces / min</dd>
-                                            <dt>Capacity</dt>
-                                            <dd>8 orders</dd>
-                                            <dt>Crowds</dt>
-                                            <dd>Affected</dd>
-                                            <dt>Edges</dt>
-                                            <dd>No narrow edges</dd>
-                                        </dl>
-                                    </div>
+                                    {current.tier >= 2 && (
+                                        <>
+                                            <div className={styles.crewCard}>
+                                                <h4 style={{ marginTop: 8 }}>
+                                                    Disguiser
+                                                </h4>
+                                                <dl>
+                                                    <dt>Speed</dt>
+                                                    <dd>1 pace / min</dd>
+                                                    <dt>Capacity</dt>
+                                                    <dd>2 orders</dd>
+                                                    <dt>Crowds</dt>
+                                                    <dd>Ignore congestion</dd>
+                                                    <dt>Edges</dt>
+                                                    <dd>No exposed edges</dd>
+                                                </dl>
+                                            </div>
+                                            <div className={styles.crewCard}>
+                                                <h4 style={{ marginTop: 8 }}>
+                                                    Heavy Lifter (hauler)
+                                                </h4>
+                                                <dl>
+                                                    <dt>Speed</dt>
+                                                    <dd>1.5 paces / min</dd>
+                                                    <dt>Capacity</dt>
+                                                    <dd>8 orders</dd>
+                                                    <dt>Crowds</dt>
+                                                    <dd>Affected</dd>
+                                                    <dt>Edges</dt>
+                                                    <dd>No narrow edges</dd>
+                                                </dl>
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
@@ -650,9 +652,8 @@ function Saloon() {
                         <p className={styles.ruleText}>
                             Reach <strong>{tierTarget}</strong> to pass Tier{" "}
                             {current.tier}. Passing a tier unlocks the next
-                            available tier. Pro Level qualification requires an
-                            average of {passPercent}% of the reference scores
-                            across all live tiers.
+                            available tier. You must pass all three tiers to
+                            qualify for Pro Level.
                         </p>
 
                         <h3
@@ -713,102 +714,121 @@ function Saloon() {
                             Tiers
                         </h3>
                         <div className={styles.crew}>
-                            <div className={styles.crewCard}>
-                                <h4>Tier 1: Solo Mission</h4>
-                                <p className={styles.ruleText}>
-                                    One Hack-Outlaw, about 15 contracts and no
-                                    route restrictions beyond its class. This
-                                    tier tests shortest paths and the sequencing
-                                    of pickups and dropoffs.
-                                </p>
-                            </div>
-                            <div className={styles.crewCard}>
-                                <h4>Tier 2: Full Crew</h4>
-                                <p className={styles.ruleText}>
-                                    Mixed classes, edge restrictions and more
-                                    contracts than the crew can carry. It tests
-                                    assignment, route trade-offs and choosing
-                                    which contracts to leave behind.
-                                </p>
-                            </div>
-                            <div className={styles.crewCard}>
-                                <h4>Tier 3: Saloon Heist</h4>
-                                <p className={styles.ruleText}>
-                                    Adds coins and power-ups to the routing
-                                    problem. It tests resource allocation on top
-                                    of assignment and sequencing.
-                                </p>
-                            </div>
+                            {current.tier === 1 && (
+                                <div
+                                    className={`${styles.crewCard} ${styles.tierSummary}`}
+                                >
+                                    <h4>Tier 1: Solo Mission</h4>
+                                    <p className={styles.ruleText}>
+                                        One Hack-Outlaw, about 15 contracts and
+                                        no route restrictions beyond its class.
+                                        This tier tests shortest paths and the
+                                        sequencing of pickups and dropoffs.
+                                    </p>
+                                </div>
+                            )}
+                            {current.tier === 2 && (
+                                <div
+                                    className={`${styles.crewCard} ${styles.tierSummary}`}
+                                >
+                                    <h4>Tier 2: Full Crew</h4>
+                                    <p className={styles.ruleText}>
+                                        Mixed classes, edge restrictions and
+                                        more contracts than the crew can carry.
+                                        It tests assignment, route trade-offs
+                                        and choosing which contracts to leave
+                                        behind.
+                                    </p>
+                                </div>
+                            )}
+                            {current.tier === 3 && (
+                                <div
+                                    className={`${styles.crewCard} ${styles.tierSummary}`}
+                                >
+                                    <h4>Tier 3: Saloon Heist</h4>
+                                    <p className={styles.ruleText}>
+                                        Adds coins and power-ups to the routing
+                                        problem. It tests resource allocation on
+                                        top of assignment and sequencing.
+                                    </p>
+                                </div>
+                            )}
                         </div>
-                        <p className={styles.ruleText}>
-                            Each tier contributes its best score divided by its
-                            reference score. An unplayed tier contributes zero
-                            to the average.
-                        </p>
-                        <p className={styles.ruleText}>
-                            Tier 3 starts with 0 coins. Deliveries on or before
-                            their deadline earn 50 coins; deliveries at least 10
-                            minutes early earn 100. Coins may be spent
-                            immediately on one of these power-ups:
-                        </p>
-                        <div className={styles.tableWrap}>
-                            <table className={styles.cmdTable}>
-                                <thead>
-                                    <tr>
-                                        <th>Power-up</th>
-                                        <th>Cost</th>
-                                        <th>Effect</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Big Belly Burger</td>
-                                        <td>300 coins</td>
-                                        <td>
-                                            One Hack-Outlaw moves 1.5× faster
-                                            for 30 minutes after activation.
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Refreshing Cactus Cocktail</td>
-                                        <td>150 coins</td>
-                                        <td>
-                                            Adds 15 minutes to one
-                                            contract&apos;s deadline.
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Extra Satchel</td>
-                                        <td>400 coins</td>
-                                        <td>
-                                            Adds 2 cargo slots to one
-                                            Hack-Outlaw for the rest of the
-                                            shift.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <p className={styles.ruleText}>
-                            Tier 3 plans can include a <code>powerups</code>
-                            array. Each entry identifies an activation time{" "}
-                            <code>t</code>, a <code>type</code>, and a target.
-                            Use <code>big_belly_burger</code> or{" "}
-                            <code>extra_satchel</code> with a{" "}
-                            <code>driver</code> ID, or{" "}
-                            <code>cactus_cocktail</code> with an{" "}
-                            <code>order</code> ID. A power-up is bought and
-                            activated in one command. There is no inventory: the
-                            effect begins immediately. The grader verifies that
-                            coins earned by all earlier dropoffs cover the cost
-                            and that the referenced Hack-Outlaw or contract
-                            exists.
-                        </p>
-                        <p className={styles.ruleText}>
-                            Unaffordable or invalid power-ups are skipped and
-                            logged. The rest of the plan continues unless later
-                            commands depend on an effect that was skipped.
-                        </p>
+                        {current.tier === 3 && (
+                            <div className={styles.tierDetails}>
+                                <p className={styles.ruleText}>
+                                    Tier 3 starts with 0 coins. Deliveries on or
+                                    before their deadline earn 50 coins;
+                                    deliveries at least 10 minutes early earn
+                                    100. Coins may be spent immediately on one
+                                    of these power-ups:
+                                </p>
+                                <div className={styles.tableWrap}>
+                                    <table className={styles.cmdTable}>
+                                        <thead>
+                                            <tr>
+                                                <th>Power-up</th>
+                                                <th>Cost</th>
+                                                <th>Effect</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Big Belly Burger</td>
+                                                <td>300 coins</td>
+                                                <td>
+                                                    One Hack-Outlaw moves 1.5×
+                                                    faster for 30 minutes after
+                                                    activation.
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    Refreshing Cactus Cocktail
+                                                </td>
+                                                <td>150 coins</td>
+                                                <td>
+                                                    Adds 15 minutes to one
+                                                    contract&apos;s deadline.
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Extra Satchel</td>
+                                                <td>400 coins</td>
+                                                <td>
+                                                    Adds 2 cargo slots to one
+                                                    Hack-Outlaw for the rest of
+                                                    the shift.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className={styles.ruleText}>
+                                    Tier 3 plans can include a{" "}
+                                    <code>powerups</code>
+                                    array. Each entry identifies an activation
+                                    time <code>t</code>, a <code>type</code>,
+                                    and a target. Use{" "}
+                                    <code>big_belly_burger</code> or{" "}
+                                    <code>extra_satchel</code> with a{" "}
+                                    <code>driver</code> ID, or{" "}
+                                    <code>cactus_cocktail</code> with an{" "}
+                                    <code>order</code> ID. A power-up is bought
+                                    and activated in one command. There is no
+                                    inventory: the effect begins immediately.
+                                    The grader verifies that coins earned by all
+                                    earlier dropoffs cover the cost and that the
+                                    referenced Hack-Outlaw or contract exists.
+                                </p>
+                                <p className={styles.ruleText}>
+                                    Unaffordable or invalid power-ups are
+                                    skipped and logged. The rest of the plan
+                                    continues unless later commands depend on an
+                                    effect that was skipped.
+                                </p>
+                            </div>
+                        )}
 
                         <div id="upload" style={{ marginTop: 32 }}>
                             {status.complete && (
@@ -817,14 +837,9 @@ function Saloon() {
                                     style={{ marginBottom: 28 }}
                                 >
                                     <strong>Welcome to the gang</strong>
-                                    You qualified for Pro Level. You can keep
-                                    improving your tier scores.{" "}
-                                    <Link
-                                        className={styles.btnBrass}
-                                        href="/register/general"
-                                    >
-                                        Finish registration
-                                    </Link>
+                                    You passed all three tiers and qualified for
+                                    Pro Level! Your best scores are saved, and
+                                    you can keep refining your plans.
                                 </div>
                             )}
                             <h3 className={styles.ruleHeading}>

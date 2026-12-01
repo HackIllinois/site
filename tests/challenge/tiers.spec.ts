@@ -12,7 +12,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         const tiers = [1, 2, 3].map(tier => {
             const done = tier <= passed;
             const instanceId = `tier${tier}-sample`;
-            const passPoints = [1120, 7162, 12787][tier - 1];
+            const passPoints = [855, 3803, 6574][tier - 1];
             return {
                 tier,
                 passPoints,
@@ -39,8 +39,8 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         return {
             ...tiers[0],
             tiers,
-            complete: passed >= 2,
-            passRatio: 0.6,
+            complete: passed >= 3,
+            passRatio: 0.75,
             overallScore: passed / 3
         };
     }
@@ -78,9 +78,12 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         page.getByRole("button", { name: "Tier 2 Locked" })
     ).toBeDisabled();
     await expect(page.getByLabel("Selected tier status")).toContainText(
-        "Reach 1,120 points"
+        "Reach 855 points"
     );
-    for (const tier of [1, 2]) {
+    await expect(page.getByText("Tier 1: Solo Mission")).toBeVisible();
+    await expect(page.getByText("Tier 2: Full Crew")).toHaveCount(0);
+    await expect(page.getByText("Tier 3 starts with 0 coins")).toHaveCount(0);
+    for (const tier of [1, 2, 3]) {
         await page.locator('input[type="file"]').setInputFiles({
             name: "plan.json",
             mimeType: "application/json",
@@ -95,12 +98,22 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
             page.getByText(`points on tier${tier}-sample`)
         ).toBeVisible();
         await expect(page.getByText("3 / 3", { exact: true })).toBeVisible();
-        await page
-            .getByRole("link", { name: `Continue to Tier ${tier + 1}` })
-            .click();
-        await expect(
-            page.getByRole("button", { name: "Submit plan", exact: true })
-        ).toBeDisabled();
+        if (tier < 3) {
+            await page
+                .getByRole("link", { name: `Continue to Tier ${tier + 1}` })
+                .click();
+            await expect(
+                page.getByRole("button", { name: "Submit plan", exact: true })
+            ).toBeDisabled();
+            await expect(page.getByLabel("Selected tier status")).toContainText(
+                `Reach ${tier === 1 ? "3,803" : "6,574"} points`
+            );
+            await expect(
+                page.getByText(
+                    tier === 1 ? "Tier 2: Full Crew" : "Tier 3: Saloon Heist"
+                )
+            ).toBeVisible();
+        }
         if (tier === 1) {
             const downloaded = page.waitForEvent("download");
             await page
@@ -114,7 +127,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         }
     }
     await expect(
-        page.getByRole("button", { name: "Tier 3 Available" })
+        page.getByRole("button", { name: "Tier 3 Passed" })
     ).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText(/You qualified for Pro Level/)).toBeVisible();
     await page.getByRole("button", { name: "Tier 1 Passed" }).click();
