@@ -103,9 +103,8 @@ const identity: Camera = { exX: 0, exY: 0, exS: 1, inX: 0, inY: 0, inS: 1 };
 // room width. Narrower than the room (100cqw), so the side walls stay hidden
 // until the camera gets close.
 const ROOM_VIEW_AT_DOOR = 50;
-// Room row (cqw below the saloon top) the doorway is centred on at first:
-// the picture wall.
-const ROOM_FOCUS_Y = 50;
+// Room row (cqw below the saloon top) beside the schools frame on the gallery wall.
+const ROOM_FOCUS_Y = 58;
 // The building rises this far (cqw) while it scrolls in before the pin.
 export const APPROACH_RISE = 5;
 

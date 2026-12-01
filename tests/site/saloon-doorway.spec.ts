@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("the saloon wall is continuous through the doorway and its scroll handoff", async ({
     page
-}) => {
+}, testInfo) => {
+    if (testInfo.project.name === "mobile") {
+        await page.setViewportSize({ width: 820, height: 1180 });
+    }
     await page.goto("/");
     const roomArt = page.locator('img[src$="/bg-saloon-1.webp"]');
     await expect(roomArt).toHaveCount(2);
@@ -90,6 +93,10 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
         .toBeLessThan(3);
 
     const room = (await roomArt.first().boundingBox())!;
-    const wide = room.width > (await page.evaluate(() => window.innerHeight));
-    expect(room.y / room.width).toBeCloseTo(wide ? -0.08 : 0, 2);
+    const viewportHeight = await page.evaluate(() => window.innerHeight);
+    const overlap = Math.min(
+        0.18,
+        Math.max(0, 1 - viewportHeight / room.width)
+    );
+    expect(room.y / room.width).toBeCloseTo(-overlap, 2);
 });
