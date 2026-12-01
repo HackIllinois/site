@@ -7,6 +7,7 @@
 /* Keep fragment targets and focused controls below the fixed navbar. */
 html {
     scroll-padding-top: var(--navbar-clearance);
+    scroll-padding-bottom: 5rem;
 }
 
 html,
@@ -30,6 +31,12 @@ body {
     --footer-glass-scrim: 0.1;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
+    /* Frontier: reserve space above the footer so art/copy are not covered. */
+    --footer-content-buffer: 3.5rem;
+
+    @media (max-width: 899.95px) {
+        --footer-content-buffer: 5.5rem;
+    }
 
     --foreground-rgb: 0, 0, 0;
     --background-start-rgb: 214, 219, 220;
@@ -123,16 +130,12 @@ body {
     font-family: "Montserrat", sans-serif;
 }
 
-/* Frontier landing: footer is a sibling after full-bleed art — overlap so glass
-   blurs the cave/saloon art, not empty body black. */
 body[data-site-layout="frontier"] {
     background-color: #19130c;
 }
 
-body[data-site-layout="frontier"] #site-footer {
-    margin-top: -10rem;
-    position: relative;
-    z-index: 25;
+body[data-site-layout="frontier"] #site-content {
+    padding-bottom: var(--footer-content-buffer);
 }
 
 a {

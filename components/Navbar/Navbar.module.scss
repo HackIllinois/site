@@ -78,12 +78,43 @@
             text-underline-offset: 4px;
         }
     }
-    a:last-child {
-        background: rgba(232, 228, 236, 0.86);
-        color: #120f14;
-        padding: 0.48em 0.65em;
-        text-shadow: none;
-    }
+}
+// Figma nav CTA (HackIllinois 2027): 3px gradient stroke, black fill, cards icon.
+.outlawsCta {
+    --outlaws-stroke: linear-gradient(
+        90deg,
+        #a466ca 0.73%,
+        #f57889 36.94%,
+        #e3949d 65.39%,
+        #ffccad 92.31%
+    );
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62em;
+    padding: 0.5em 0.62em;
+    color: #fff;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    text-shadow: none;
+    border: 3px solid transparent;
+    border-radius: 3.5px;
+    background:
+        linear-gradient(#000, #000) padding-box,
+        var(--outlaws-stroke) border-box;
+}
+.outlawsIcon {
+    display: block;
+    width: 1.3125rem;
+    height: 1.3125rem;
+    flex-shrink: 0;
+}
+.outlawsLabel {
+    white-space: nowrap;
+}
+.links a.outlawsCta:hover {
+    text-decoration: none;
+    filter: brightness(1.08);
 }
 .toggle {
     display: none;
@@ -137,9 +168,13 @@
         display: grid;
         gap: 0;
     }
-    .links a,
-    .links a:last-child {
+    .links a {
         display: block;
         padding: 11px 15px;
+    }
+    .links a.outlawsCta {
+        display: inline-flex;
+        width: fit-content;
+        margin: 4px 7px 8px;
     }
 }
