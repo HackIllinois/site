@@ -109,6 +109,9 @@
     height: 1.3125rem;
     flex-shrink: 0;
 }
+.outlawsLabel {
+    white-space: nowrap;
+}
 .links a.outlawsCta:hover {
     text-decoration: none;
     filter: brightness(1.08);

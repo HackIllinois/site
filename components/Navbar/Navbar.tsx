@@ -5,6 +5,7 @@ import { trackClick } from "@/util/analytics";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import OutlawsCardsIcon from "./OutlawsCardsIcon";
 import styles from "./Navbar.module.scss";
 
 const destinations = [
@@ -177,17 +178,18 @@ export default function Navbar() {
                                 `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
                             )}
                         >
-                            {label === "HackOutlaws" && (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img
-                                    className={styles.outlawsIcon}
-                                    src="/nav/hackoutlaws-cards.svg"
-                                    alt=""
-                                    width={21}
-                                    height={21}
-                                />
+                            {label === "HackOutlaws" ? (
+                                <>
+                                    <OutlawsCardsIcon
+                                        className={styles.outlawsIcon}
+                                    />
+                                    <span className={styles.outlawsLabel}>
+                                        {label}
+                                    </span>
+                                </>
+                            ) : (
+                                label
                             )}
-                            {label}
                         </Link>
                     ))}
                 </nav>
