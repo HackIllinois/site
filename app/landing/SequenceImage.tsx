@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef } from "react";
+import { DESKTOP_LAYOUT_QUERY, EMPTY_IMAGE_SRC } from "./constants";
 import { sequenceAssets, type SequenceAssetName } from "./sequenceAssets";
 
 const base = "/landing/frontier/sequence/";
@@ -17,7 +18,7 @@ type Props = {
     /**
      * Needed early in the scroll: load eagerly and decode in idle time
      * after it arrives, so the first frame that draws it does not wait for
-     * the decode.
+     * the decode. These layers load at low priority so the hero goes first.
      */
     decodeEarly?: boolean;
 };
@@ -27,7 +28,7 @@ type Props = {
  * Files with a half-width `-small` variant get a srcset so phones download
  * only what they can show. Art with baked-in text also has a `-2x` variant,
  * so retina screens draw it sharply. The files are already optimized, so
- * like SceneArt this is a plain <img> rather than next/image.
+ * like SceneArt this is served directly from the static asset cache.
  */
 export default function SequenceImage({
     name,
@@ -63,23 +64,39 @@ export default function SequenceImage({
                   .filter(Boolean)
                   .join(", ")
             : undefined;
-    return (
+    // These eager layers belong to the desktop scene. The server also renders
+    // the phone layout. A media-qualified picture keeps the early requests
+    // scoped to desktop, even before CSS hides the inactive layout.
+    const eager = priority || decodeEarly;
+    const image = (
         // eslint-disable-next-line @next/next/no-img-element
         <img
             ref={ref}
-            src={src}
-            srcSet={srcSet}
-            sizes={srcSet ? sizes : undefined}
+            src={eager ? EMPTY_IMAGE_SRC : src}
+            srcSet={eager ? undefined : srcSet}
+            sizes={!eager && srcSet ? sizes : undefined}
             width={asset.width}
             height={asset.height}
             alt={alt}
             aria-hidden={alt ? undefined : true}
             className={className}
             style={style}
-            loading={priority || decodeEarly ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : undefined}
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : decodeEarly ? "low" : undefined}
             decoding="async"
             draggable={false}
         />
+    );
+    return eager ? (
+        <picture style={{ display: "contents" }}>
+            <source
+                media={DESKTOP_LAYOUT_QUERY}
+                srcSet={srcSet ?? src}
+                sizes={srcSet ? sizes : undefined}
+            />
+            {image}
+        </picture>
+    ) : (
+        image
     );
 }

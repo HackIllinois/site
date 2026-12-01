@@ -2,6 +2,8 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const words = (n: number) => Array(n).fill("word").join(" ");
 
+const signInEmail = "sign-in@example.com";
+
 const personal = {
     firstName: "Test",
     lastName: "Applicant",
@@ -37,10 +39,20 @@ async function mockApi(
     page: Page,
     saved: object,
     testInfo: TestInfo,
-    newsletterStatus = 200
+    newsletterStatus = 200,
+    submitOutcome:
+        | "success"
+        | "saved-response-lost"
+        | "rejected"
+        | "already-submitted"
+        | "different-account" = "success",
+    accountEmail = signInEmail,
+    savedEmail = signInEmail
 ) {
     const submitted: Record<string, unknown>[] = [];
     const newsletterSubs: Record<string, unknown>[] = [];
+    let savedSubmission: Record<string, unknown> | undefined;
+    const submissionReads: string[] = [];
     const draftSaves: Record<string, unknown>[] = [];
     // Draft saves Adonix received after the application was submitted.
     const lateDraftSaves: Record<string, unknown>[] = [];
@@ -51,7 +63,7 @@ async function mockApi(
         })
     );
     await page.route(
-        /^https?:\/\/[^/]+\/(?:(auth|resume|newsletter)(\/|$)|registration(\/(status\/?|draft|submit))?$)/,
+        /^https?:\/\/[^/]+\/(?:(auth|resume|newsletter)(\/|$)|user\/?$|registration(\/(status\/?|draft|submit))?$)/,
         async route => {
             const request = route.request();
             const path = new URL(request.url()).pathname;
@@ -66,6 +78,8 @@ async function mockApi(
             let status = 200;
             let data: object = {};
             if (path === "/auth/token") data = { jwt: "browser-test-token" };
+            else if (path === "/user")
+                data = { userId: "test-user", email: accountEmail };
             else if (path === "/registration/status/") data = { alive: true };
             else if (path === "/resume/upload") {
                 data = { url: "https://upload.test/", fields: {} };
@@ -92,13 +106,40 @@ async function mockApi(
                     };
                 }
             } else if (path === "/registration/submit") {
-                submitted.push(request.postDataJSON());
+                const body = request.postDataJSON();
+                submitted.push(body);
+                if (submitOutcome !== "rejected") {
+                    savedSubmission = {
+                        ...body,
+                        userId:
+                            submitOutcome === "different-account"
+                                ? "other-user"
+                                : "test-user",
+                        email: savedEmail
+                    };
+                }
+                if (submitOutcome === "success") {
+                    data = savedSubmission!;
+                } else if (submitOutcome === "already-submitted") {
+                    status = 400;
+                    data = { error: "AlreadySubmitted" };
+                } else {
+                    status = 500;
+                    data = {
+                        error: "SubmitFailed",
+                        message: "Could not submit your application"
+                    };
+                }
             } else if (path === "/newsletter/subscribe/") {
                 newsletterSubs.push(request.postDataJSON());
                 status = newsletterStatus;
             } else if (path === "/registration") {
-                status = 404;
-                data = { error: "NotFound" };
+                submissionReads.push(path);
+                if (savedSubmission) data = savedSubmission;
+                else {
+                    status = 404;
+                    data = { error: "NotFound" };
+                }
             }
             await route.fulfill({ status, headers, json: data });
         }
@@ -110,7 +151,13 @@ async function mockApi(
             url: testInfo.project.use.baseURL || "http://127.0.0.1:3018"
         }
     ]);
-    return { submitted, newsletterSubs, lateDraftSaves, draftSaves };
+    return {
+        submitted,
+        newsletterSubs,
+        lateDraftSaves,
+        draftSaves,
+        submissionReads
+    };
 }
 
 const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
@@ -237,7 +284,7 @@ test("application questions follow the final spec order and limits", async ({
 
     await expect(
         page.getByRole("heading", { name: "APPLICATION QUESTIONS" })
-    ).toHaveCSS("text-shadow", "rgba(0, 0, 0, 0.35) 0px 4px 0px");
+    ).toHaveCSS("text-shadow", "rgba(58, 11, 81, 0.8) 0px 6px 0px");
     const essays = page.locator("textarea[name^=application]");
     await expect(essays.first()).toHaveAttribute("name", "application3");
     const questionGap = await essays
@@ -425,6 +472,12 @@ test("conditional first-hackathon response uses its character cap", async ({
     await expect(page).toHaveURL(/#background-information$/);
     const response = page.locator("textarea[name=firstHackathonReason]");
     await expect(response).toHaveAccessibleName(/~150 words$/);
+    await expect(
+        page.getByText(
+            "A response to this question is required to be eligible for the beginner-level prize.",
+            { exact: true }
+        )
+    ).toBeVisible();
     await expect(response).toHaveAttribute("maxlength", "1500");
     await expect(response).toHaveAccessibleDescription("1500 characters left");
     await response.fill(" ".repeat(10));
@@ -635,7 +688,7 @@ test("one area suffices to submit with optional answers blank", async ({
     });
     await expect(attending).toHaveCSS(
         "text-shadow",
-        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+        "rgba(28, 10, 73, 0.8) 0px 6px 0px"
     );
     await expect(
         page
@@ -652,7 +705,7 @@ test("one area suffices to submit with optional answers blank", async ({
     const review = page.getByRole("heading", { name: "REVIEW & SUBMIT" });
     await expect(review).toHaveCSS(
         "text-shadow",
-        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+        "rgb(28, 49, 50) 0px 6px 0px"
     );
     await expect(
         page.getByRole("checkbox", {
@@ -721,18 +774,39 @@ test("one area suffices to submit with optional answers blank", async ({
     expect(newsletterSubs).toEqual([
         {
             listName: "hackillinois2027_interest",
-            emailAddress: personal.email
+            emailAddress: signInEmail
         },
         {
             listName: "2027_applicants",
-            emailAddress: personal.email
+            emailAddress: signInEmail
         }
     ]);
     await expect(page).toHaveURL(/#confirmation$/);
     await expect(
-        page.getByRole("link", { name: "Go to Pro Level Challenge" })
+        page.getByText("Application Submitted!", { exact: true })
     ).toBeVisible();
+    await expect(
+        page.getByText("Thank you for applying to HackIllinois 2027!")
+    ).toBeVisible();
+    await expect(
+        page.getByText("Status updates will be sent to your email.")
+    ).toBeVisible();
+    await expect(
+        page.getByText(
+            "Stay tuned for more HackIllinois news on our social media!"
+        )
+    ).toBeVisible();
+    for (const [network, icon] of [
+        ["Instagram", "instagram"],
+        ["LinkedIn", "linkedin"],
+        ["X / Twitter", "twitter"]
+    ]) {
+        await expect(
+            page.getByRole("link", { name: network }).locator("img")
+        ).toHaveAttribute("src", `/registration/icons/${icon}.svg`);
+    }
     expect(submitted[0]).toMatchObject({
+        email: signInEmail,
         race: ["Hispanic or Latinx", "White"],
         vcInvolvement: [],
         hardwareInterest: "Not collected in registration",
@@ -870,8 +944,106 @@ test("a newsletter failure is logged and does not block submit", async ({
     await expect
         .poll(() => errors.some(e => e.includes("[newsletter]")))
         .toBe(true);
-    expect(errors.some(e => e.includes(personal.email))).toBe(false);
+    expect(errors.some(e => e.includes(signInEmail))).toBe(false);
 });
+
+for (const scenario of [
+    {
+        name: "saved response lost",
+        outcome: "saved-response-lost",
+        email: signInEmail
+    },
+    { name: "successful response", outcome: "success", email: signInEmail },
+    { name: "submission rejected", outcome: "rejected", email: signInEmail },
+    {
+        name: "already submitted",
+        outcome: "already-submitted",
+        email: signInEmail
+    },
+    {
+        name: "different account response",
+        outcome: "different-account",
+        email: signInEmail
+    },
+    { name: "account email missing", outcome: "success", email: "" }
+] as const) {
+    test(`registration email follows the saved account address: ${scenario.name}`, async ({
+        page
+    }, testInfo) => {
+        const savedEmail = "verified-session@example.com";
+        const { submitted, newsletterSubs, draftSaves, submissionReads } =
+            await mockApi(
+                page,
+                { ...draft, email: undefined, application3: words(50) },
+                testInfo,
+                200,
+                scenario.outcome,
+                scenario.email,
+                savedEmail
+            );
+        await page.goto("/register/general");
+        await expect(page).toHaveURL(/#application-questions$/);
+        await uploadResume(page);
+        await next(page, testInfo, "ATTENDING");
+        await page.getByText("I understand", { exact: true }).click();
+        await next(page, testInfo, "REVIEW");
+        await expect(page).toHaveURL(/#review-and-submit$/);
+        for (const field of [
+            "reviewedAcknowledge",
+            "codeOfConductAcknowledge",
+            "mlhDataSharingAcknowledge",
+            "legalAcknowledge"
+        ]) {
+            await page.locator(`#${field} input[type=checkbox]`).check();
+        }
+        await page
+            .getByRole("button", { name: /submit/i })
+            .last()
+            .click();
+        expect(draftSaves.length).toBeGreaterThan(0);
+        expect(draftSaves.every(body => !("email" in body))).toBe(true);
+
+        if (!scenario.email) {
+            await expect(
+                page.getByText(/sign-in account needs a valid email/)
+            ).toBeVisible();
+            expect(submitted).toEqual([]);
+            expect(newsletterSubs).toEqual([]);
+            expect(submissionReads).toHaveLength(1);
+        } else if (
+            scenario.outcome === "rejected" ||
+            scenario.outcome === "different-account"
+        ) {
+            await expect(
+                page.getByText("Could not submit your application")
+            ).toBeVisible();
+            await expect(page).toHaveURL(/#review-and-submit$/);
+            expect(submitted).toHaveLength(1);
+            expect(newsletterSubs).toEqual([]);
+        } else if (scenario.outcome === "already-submitted") {
+            await expect(page).toHaveURL(/#confirmation$/);
+            expect(submitted).toHaveLength(1);
+            expect(newsletterSubs).toEqual([]);
+        } else {
+            await expect(page).toHaveURL(/#confirmation$/);
+            expect(submitted).toHaveLength(1);
+            expect(submitted[0].email).toBe(signInEmail);
+            await expect.poll(() => newsletterSubs.length).toBe(2);
+            expect(newsletterSubs).toEqual([
+                {
+                    listName: "hackillinois2027_interest",
+                    emailAddress: savedEmail
+                },
+                { listName: "2027_applicants", emailAddress: savedEmail }
+            ]);
+            await page.reload();
+            await expect(
+                page.getByText("Status updates will be sent to your email.")
+            ).toBeVisible();
+            expect(newsletterSubs).toHaveLength(2);
+        }
+    });
+}
 
 test("a pending autosave does not fire after submit", async ({
     page

@@ -1,3 +1,4 @@
+import { identifyFromJwt, track } from "./analytics";
 import { API_BASE_URL } from "./api-config";
 import { APIError } from "./error";
 import { handleError } from "./helpers";
@@ -36,6 +37,7 @@ export async function getAuthToken(): Promise<string | null> {
     });
     if (response.ok) {
         const data = await response.json();
+        if (typeof data.jwt === "string") identifyFromJwt(data.jwt);
         return data.jwt;
     }
     return null;
@@ -94,6 +96,8 @@ export async function requestv2(
         responseJSON.error == "TokenExpired" ||
         responseJSON.error == "NoToken"
     ) {
+        // "NoToken" is a visitor who never signed in, not an expired sign-in.
+        if (responseJSON.error !== "NoToken") track("auth_session_expired");
         sessionStorage.removeItem("token");
         authenticate(getStoredAuthProvider());
         throw responseJSON;
@@ -110,7 +114,6 @@ export async function loadChallengeStatus(): Promise<ChallengeStatus> {
     return await requestv2("GET", "/registration/challenge/");
 }
 
-// Downloads the applicant's assigned Saloon Rush floor plan as world.json.
 export async function downloadChallengeWorld(
     tier: ChallengeTier
 ): Promise<void> {
@@ -136,7 +139,7 @@ export async function downloadChallengeWorld(
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "world.json";
+    link.download = `world-tier-${tier}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -170,6 +173,7 @@ export async function submitChallenge(
         responseJSON.error == "TokenExpired" ||
         responseJSON.error == "NoToken"
     ) {
+        if (responseJSON.error !== "NoToken") track("auth_session_expired");
         sessionStorage.removeItem("token");
         authenticate(getStoredAuthProvider());
         throw responseJSON;
@@ -204,7 +208,9 @@ export async function loadDraft() {
     };
 }
 
-export async function submitDraft(body: RegistrationApplicationDraftBody) {
+export async function submitDraft(
+    body: RegistrationApplicationDraftBody
+): Promise<RegistrationApplicationSubmitted> {
     return await requestv2("POST", "/registration/submit", body);
 }
 
@@ -295,8 +301,7 @@ export async function getJudges(): Promise<JudgeProfile[]> {
 }
 
 export async function getUserInfo(): Promise<UserInfo> {
-    const res = await requestv2("GET", "/user").catch(handleError);
-    return res as UserInfo;
+    return await requestv2("GET", "/user");
 }
 
 async function requestDevApi<T>(

@@ -1,9 +1,11 @@
 "use client";
 
+import { track } from "@/util/analytics";
 import { loadChallengeStatus, submitChallenge } from "@/util/api";
 import {
     ChallengeErrorBody,
     ChallengeStatus,
+    ChallengeTier,
     ChallengeTierStatus
 } from "@/util/types";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
@@ -21,6 +23,15 @@ type Outcome =
 const isJsonFile = (file: File) =>
     file.type === "application/json" ||
     file.name.toLowerCase().endsWith(".json");
+
+/** Uploads on one tier so far, for analytics. Undefined when the status does not say. */
+const attemptsOnTier = (
+    status: ChallengeStatus | null,
+    tier: ChallengeTier
+): number | undefined =>
+    status?.tiers?.find(entry => entry.tier === tier)?.attempts ??
+    // The older API shape has no tier list; its top-level numbers are Tier 1.
+    (tier === 1 && !status?.tiers?.length ? status?.attempts : undefined);
 
 /** Turns a non-200 response from POST /registration/challenge/ into something to show. */
 function describeError(status: number, body: ChallengeErrorBody): Outcome {
@@ -91,11 +102,13 @@ export default function PlanUpload({
         if (!isJsonFile(picked)) {
             setFile(null);
             setFileError("That’s not a .json file. Upload your plan.json.");
+            track("challenge_plan_rejected", { reason: "wrong_type" });
             return;
         }
         if (picked.size > MAX_PLAN_SIZE_BYTES) {
             setFile(null);
             setFileError("plan.json must be 1 MB or smaller.");
+            track("challenge_plan_rejected", { reason: "too_large" });
             return;
         }
         setFile(picked);
@@ -120,6 +133,18 @@ export default function PlanUpload({
                 onStatusChange(next);
                 setOutcome({ kind: "graded" });
                 if (justPassed) onPassed();
+                const attempt = attemptsOnTier(next, tier.tier);
+                track("challenge_plan_submitted", {
+                    tier: tier.tier,
+                    outcome: justPassed ? "passed" : "graded",
+                    attempt
+                });
+                if (justPassed) {
+                    track("challenge_passed", {
+                        tier: tier.tier,
+                        attempts: attempt
+                    });
+                }
             } else {
                 // Grading can succeed before the completion email fails. Read the
                 // saved result before asking the applicant to submit the plan again.
@@ -128,13 +153,35 @@ export default function PlanUpload({
                 if (latest?.complete && !qualified) {
                     setOutcome({ kind: "graded" });
                     onPassed();
+                    const attempt = attemptsOnTier(latest, tier.tier);
+                    track("challenge_plan_submitted", {
+                        tier: tier.tier,
+                        outcome: "passed",
+                        attempt
+                    });
+                    track("challenge_passed", {
+                        tier: tier.tier,
+                        attempts: attempt
+                    });
                 } else {
-                    setOutcome(
-                        describeError(
-                            response.status,
-                            response.body as ChallengeErrorBody
-                        )
+                    const described = describeError(
+                        response.status,
+                        response.body as ChallengeErrorBody
                     );
+                    setOutcome(described);
+                    if (described.kind === "invalid") {
+                        // An invalid plan still counts as an attempt.
+                        track("challenge_plan_submitted", {
+                            tier: tier.tier,
+                            outcome: "invalid_plan",
+                            attempt: attemptsOnTier(latest, tier.tier)
+                        });
+                    } else {
+                        track("challenge_plan_submitted", {
+                            tier: tier.tier,
+                            outcome: "error"
+                        });
+                    }
                 }
             }
         } catch {
@@ -143,6 +190,10 @@ export default function PlanUpload({
                 title: "Couldn’t reach the saloon",
                 message:
                     "Your plan didn’t upload. Check your connection, refresh the page and try again."
+            });
+            track("challenge_plan_submitted", {
+                tier: tier.tier,
+                outcome: "error"
             });
         } finally {
             setSubmitting(false);
@@ -214,9 +265,12 @@ export default function PlanUpload({
                     onDrop={handleDrop}
                 >
                     <UploadFileIcon aria-hidden="true" />
-                    <p className={styles.dropTitle}>Lay down your plan</p>
+                    <p className={styles.dropTitle}>
+                        Lay down your Tier {tier.tier} plan
+                    </p>
                     <p className={styles.dropHint}>
-                        Drop plan.json here, or click to browse. 1 MB max.
+                        Choose a new plan.json for this tier. Drop it here, or
+                        click to browse. 1 MB max.
                     </p>
                     {file && (
                         <span className={styles.fileChip}>

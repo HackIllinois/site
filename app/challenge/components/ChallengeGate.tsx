@@ -3,8 +3,9 @@
 import { FORCE_REGISTRATION_CLOSED } from "@/app/register/constants";
 import GithubAuthPage from "@/app/register/general/formPages/GithubAuthPage";
 import { useRegistrationAuth } from "@/hooks/use-registration-auth";
+import { CtaId, track, trackClick } from "@/util/analytics";
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import styles from "./Saloon.module.scss";
 
 /** A spinning poker chip, used while the saloon loads. */
@@ -49,13 +50,16 @@ export function SaloonNotice({
     sub,
     children,
     actionHref,
-    actionText
+    actionText,
+    actionTrack
 }: {
     heading: string;
     sub?: string;
     children: ReactNode;
     actionHref?: string;
     actionText?: string;
+    /** Analytics id for a click on the action link. */
+    actionTrack?: CtaId;
 }) {
     return (
         <main className={styles.page}>
@@ -70,7 +74,13 @@ export function SaloonNotice({
                             className={styles.btnRow}
                             style={{ justifyContent: "center" }}
                         >
-                            <Link href={actionHref} className={styles.btnBrass}>
+                            <Link
+                                href={actionHref}
+                                className={styles.btnBrass}
+                                {...(actionTrack
+                                    ? trackClick(actionTrack)
+                                    : {})}
+                            >
                                 {actionText}
                             </Link>
                         </div>
@@ -91,6 +101,23 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
         isProtected: !FORCE_REGISTRATION_CLOSED,
         shouldLoadSubmission: true
     });
+
+    // Which dead-end notice is on screen, if any. Same order as the checks below.
+    const blockedReason =
+        registrationAuth.loadError ||
+        registrationAuth.isLoading ||
+        !registrationAuth.authenticated
+            ? null
+            : !registrationAuth.submission
+              ? "no_application"
+              : !registrationAuth.submission.pro
+                ? "not_pro"
+                : null;
+    useEffect(() => {
+        if (blockedReason) {
+            track("challenge_gate_blocked", { reason: blockedReason });
+        }
+    }, [blockedReason]);
 
     if (registrationAuth.loadError) {
         return (
@@ -116,6 +143,7 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
                 heading="Not so fast"
                 actionHref="/register/general"
                 actionText="Finish your application"
+                actionTrack="challenge_gate_finish_application"
             >
                 Submit your HackIllinois application with the Pro Level box
                 ticked, then come back to take on Saloon Rush.
@@ -130,6 +158,7 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
                 heading="Pro Level only"
                 actionHref="/"
                 actionText="Back to town"
+                actionTrack="challenge_gate_home"
             >
                 Saloon Rush is the HackOutlaws Pro Level challenge. Your
                 application wasn’t submitted for Pro Level, so there’s no seat

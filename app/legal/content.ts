@@ -470,7 +470,15 @@ const privacyPolicy: LegalDoc = {
         { type: "h3", text: "2.3. Website Analytics" },
         {
             type: "p",
-            text: "HackIllinois measures website traffic and collects website analytics through services such as Google Analytics. Analytics information may be used for purposes including understanding website usage, improving our services, marketing, and search engine optimization."
+            text: "HackIllinois measures website traffic and collects website analytics through PostHog, a third-party product analytics service. When you use our websites, PostHog may collect information such as the pages you view, the links and buttons you select, where on a page you select and how far you scroll, the steps of a form you complete, your approximate location, your browser and device type, and the website that referred you. Analytics information may be used for purposes including understanding website usage, improving our services, marketing, and search engine optimization."
+        },
+        {
+            type: "p",
+            text: "PostHog may also record sessions on our websites. A session recording shows how a visitor moves through and interacts with a page. We configure these recordings to hide text typed into form fields and values chosen from drop-down lists, and to block the sections that show demographic answers, the application review, the RSVP decision, and profile information. A recording can show other selections you make on a page, such as a checked box. The analytics events we send do not include the answers in your application."
+        },
+        {
+            type: "p",
+            text: "PostHog stores an identifier in your browser, using cookies and local storage, to recognize repeat visits. When you sign in, analytics information is associated with your HackIllinois user ID."
         },
         { type: "h3", text: "2.4. Authentication" },
         {
@@ -487,6 +495,7 @@ const privacyPolicy: LegalDoc = {
             type: "ul",
             items: [
                 "Websites: Netlify, Cloudflare",
+                "Website analytics: PostHog",
                 "API infrastructure: Vercel, Cloudflare",
                 "Mobile applications: Apple App Store, Google Play Store"
             ]
@@ -777,7 +786,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
 ];
 
 /** Shown under each document title. */
-export const LEGAL_LAST_UPDATED = "Last Updated: November 26, 2026";
+export const LEGAL_LAST_UPDATED = "Last Updated: November 29, 2026";
 
 export const DEFAULT_LEGAL_TAB: LegalTabId = "code-of-conduct";
 

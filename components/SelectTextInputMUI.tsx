@@ -8,6 +8,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Popper, { PopperProps } from "@mui/material/Popper";
 import TextField from "@mui/material/TextField";
 import React, { useMemo, useRef, useState } from "react";
+import { manrope } from "@/theme/fonts";
 import { BOX_SHADOW_FILTER } from "@/theme/shadows";
 
 interface Option {
@@ -77,7 +78,7 @@ const SelectTextInput: React.FC<SelectTextInputProps> = ({
     error,
     maxInputWidth,
     helperText = "",
-    accentColor = "2c2540",
+    accentColor: _accentColor,
     ...props
 }) => {
     const OPTIONS_LIMIT = 55; // 55 so that all US states show up when used for state selection
@@ -236,11 +237,10 @@ const SelectTextInput: React.FC<SelectTextInputProps> = ({
                             placeholder={placeholder}
                             error={error}
                             sx={theme => ({
-                                fontSize: "14px",
                                 backgroundColor: "#ffffff",
                                 clipPath:
                                     "polygon(12px 0%, calc(100% - 12px) 0%, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 12px), 0% 12px)",
-                                color: accentColor,
+                                color: "#000",
                                 //border: "2px solid #f0f0f0",
                                 "& .MuiAutocomplete-inputRoot.MuiOutlinedInput-root":
                                     {
@@ -265,14 +265,25 @@ const SelectTextInput: React.FC<SelectTextInputProps> = ({
                                 "& .MuiInputBase-input": {
                                     padding: "0 12px 0 0 !important",
                                     width: "100%",
-                                    boxSizing: "border-box"
+                                    boxSizing: "border-box",
+                                    color: "#000",
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                    fontSize: "20px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal"
                                 },
                                 "& .MuiOutlinedInput-notchedOutline": {
                                     border: "none"
                                 },
                                 "& .MuiInputBase-input::placeholder": {
-                                    color: "gray",
-                                    opacity: 0.8
+                                    color: "#9E9E9E",
+                                    opacity: 1,
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                    fontSize: "20px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal"
                                 },
                                 "& .MuiOutlinedInput-root.Mui-focused": {
                                     backgroundColor: "#ffffff"
@@ -299,7 +310,12 @@ const SelectTextInput: React.FC<SelectTextInputProps> = ({
                                     alignItems: "flex-start",
                                     whiteSpace: "normal",
                                     wordBreak: "break-word",
-                                    fontSize: "14px",
+                                    color: "#000",
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                    fontSize: "20px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal",
                                     // comfortable touch target on phones
                                     minHeight: { xs: 44, sm: 36 },
                                     ...(selected && {
@@ -310,6 +326,9 @@ const SelectTextInput: React.FC<SelectTextInputProps> = ({
                                         backgroundColor: selected
                                             ? "#48b7e3ff !important"
                                             : "#E0F4FF"
+                                    },
+                                    "& > span": {
+                                        fontFamily: `${manrope.style.fontFamily}, sans-serif`
                                     }
                                 }}
                             >
@@ -332,6 +351,7 @@ const SelectTextInput: React.FC<SelectTextInputProps> = ({
                         m: 0,
                         mt: 1,
                         color: "#ffffffb3 !important",
+                        fontFamily: `${manrope.style.fontFamily}, sans-serif`,
                         fontSize: "12px"
                     }}
                 >

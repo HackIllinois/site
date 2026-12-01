@@ -78,9 +78,13 @@ const RegistrationStepper = ({
                     },
                     "& .MuiStepLabel-label.MuiStepLabel-alternativeLabel": {
                         marginTop: "6px",
-                        fontSize: { sm: "12px", md: "14px" },
-                        color: "white",
-                        fontFamily: "Tsukimi Rounded",
+                        color: "#FFF",
+                        textAlign: "center",
+                        fontFamily: "var(--font-inter), Inter, sans-serif",
+                        fontSize: "12px",
+                        fontStyle: "normal",
+                        fontWeight: 400,
+                        lineHeight: "normal",
                         "&.Mui-active, &.Mui-completed": { color: "white" }
                     },
                     [theme.breakpoints.down("sm")]: {

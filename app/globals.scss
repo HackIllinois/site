@@ -26,9 +26,8 @@ body {
         --navbar-clearance: 68px;
     }
 
-    /* Shared site footer palette (warm canyon/wood Frontier theme). */
-    --footer-bg-from: #983723;
-    --footer-bg-to: #a5372f;
+    /* Site footer: glass bar uses page art behind it; links stay warm peach. */
+    --footer-glass-scrim: 0.1;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
 
@@ -122,6 +121,18 @@ body {
     overflow: clip;
     padding-right: 0 !important;
     font-family: "Montserrat", sans-serif;
+}
+
+/* Frontier landing: footer is a sibling after full-bleed art — overlap so glass
+   blurs the cave/saloon art, not empty body black. */
+body[data-site-layout="frontier"] {
+    background-color: #19130c;
+}
+
+body[data-site-layout="frontier"] #site-footer {
+    margin-top: -10rem;
+    position: relative;
+    z-index: 25;
 }
 
 a {

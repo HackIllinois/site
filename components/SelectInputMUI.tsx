@@ -7,6 +7,7 @@ import FormLabel from "@mui/material/FormLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import Typography from "@mui/material/Typography";
+import { manrope } from "@/theme/fonts";
 
 interface Option {
     label: string;
@@ -49,7 +50,7 @@ const SelectInput: React.FC<SelectInputProps> = ({
     onChange,
     error,
     helperText = "",
-    accentColor = "2c2540",
+    accentColor: _accentColor,
     ...props
 }) => {
     const handleChange = (e: SelectChangeEvent<typeof value>) => {
@@ -102,7 +103,17 @@ const SelectInput: React.FC<SelectInputProps> = ({
                     if (!selected || selected.length === 0) {
                         return (
                             // placeholder styling goes here (simulated placeholder)
-                            <Typography sx={{ color: "gray", opacity: 0.8 }}>
+                            <Typography
+                                sx={{
+                                    color: "#9E9E9E",
+                                    textAlign: "left",
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                    fontSize: "20px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal"
+                                }}
+                            >
                                 {placeholder}
                             </Typography>
                         );
@@ -151,7 +162,12 @@ const SelectInput: React.FC<SelectInputProps> = ({
                     borderRadius: 6,
                     px: multiple ? 0 : 3,
                     py: 0.5,
-                    color: accentColor,
+                    color: "#000",
+                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                    fontSize: "20px",
+                    fontStyle: "normal",
+                    fontWeight: 400,
+                    lineHeight: "normal",
                     border: "2px solid #f0f0f0",
                     "& .MuiSelect-select": {
                         px: multiple ? 2 : 0,
@@ -189,7 +205,13 @@ const SelectInput: React.FC<SelectInputProps> = ({
                             key={`menu-${option.value}-${index}`}
                             value={option.value}
                             selected={isSelected}
-                            sx={theme => ({
+                            sx={{
+                                color: "#000",
+                                fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                fontSize: "20px",
+                                fontStyle: "normal",
+                                fontWeight: 400,
+                                lineHeight: "normal",
                                 ...(isSelected && {
                                     backgroundColor: "#70D6FF",
                                     color: "#fff"
@@ -202,8 +224,11 @@ const SelectInput: React.FC<SelectInputProps> = ({
                                 },
                                 display: "flex",
                                 justifyContent: "space-between",
-                                alignItems: "center"
-                            })}
+                                alignItems: "center",
+                                "& > span": {
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`
+                                }
+                            }}
                         >
                             <span>{option.label}</span>
                         </MenuItem>

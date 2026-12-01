@@ -37,6 +37,8 @@ const PasswordAuthPage = ({ onAuthenticated }: PasswordAuthPageProps) => {
             <RegistrationBackground
                 background={registrationBackgrounds.auth}
                 next={registrationBackgrounds.personal_info}
+                shadeColor="#35113F"
+                shadeOpacity={0.65}
             />
             <Box
                 sx={{
