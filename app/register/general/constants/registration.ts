@@ -129,3 +129,6 @@ export const LEGAL_DOCUMENTS: readonly { name: string; tab: LegalTabId }[] = [
 
 export const AGE_ELIGIBILITY_NOTE =
     "You must be at least 18 years old on or before February 26th 2027 to attend HackIllinois 2027";
+
+export const BEGINNER_PRIZE_NOTE =
+    "A response to this question is required to be eligible for the beginner-level prize.";

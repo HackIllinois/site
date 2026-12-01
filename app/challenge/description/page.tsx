@@ -5,6 +5,7 @@ import {
     PRIORITY_DEADLINE
 } from "@/app/register/general/constants/registration";
 import useWindowSize from "@/hooks/use-window-size";
+import { track, trackClick, trackSection } from "@/util/analytics";
 import { downloadChallengeWorld, loadChallengeStatus } from "@/util/api";
 import {
     ChallengeErrorBody,
@@ -17,7 +18,7 @@ import CodeIcon from "@mui/icons-material/Code";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Confetti from "react-confetti";
 import ChallengeGate, {
     SaloonLoading,
@@ -83,11 +84,40 @@ function Saloon() {
             );
     }, []);
 
+    // One time, when the challenge is first on screen.
+    const viewTracked = useRef(false);
+    useEffect(() => {
+        if (!status || viewTracked.current) return;
+        viewTracked.current = true;
+        const tiers = playableTiers(status);
+        const shown =
+            tiers.find(tier => tier.tier === selectedTier && tier.unlocked) ??
+            tiers[0];
+        track("challenge_viewed", {
+            complete: status.complete,
+            attempts: shown.attempts
+        });
+    }, [status, selectedTier]);
+
+    // The API can refuse an applicant that ChallengeGate let through.
+    const blockedReason =
+        loadError?.error === "MissingPro"
+            ? "not_pro"
+            : loadError?.error === "NotFound"
+              ? "no_application"
+              : null;
+    useEffect(() => {
+        if (blockedReason) {
+            track("challenge_gate_blocked", { reason: blockedReason });
+        }
+    }, [blockedReason]);
+
     const handleDownload = async () => {
         setDownloading(true);
         setDownloadError(null);
         try {
             await downloadChallengeWorld(selectedTier);
+            track("challenge_world_downloaded", { tier: selectedTier });
         } catch (error) {
             setDownloadError(
                 (error as ChallengeErrorBody)?.message ??
@@ -106,6 +136,7 @@ function Saloon() {
                     heading="Pro Level only"
                     actionHref="/"
                     actionText="Back to town"
+                    actionTrack="challenge_gate_home"
                 >
                     Saloon Rush is the HackOutlaws Pro Level challenge, and your
                     application wasn’t submitted for Pro Level.
@@ -119,6 +150,7 @@ function Saloon() {
                     heading="Not so fast"
                     actionHref="/register/general"
                     actionText="Finish your application"
+                    actionTrack="challenge_gate_finish_application"
                 >
                     We couldn’t find a submitted application. Submit yours with
                     the Pro Level box ticked, then come back.
@@ -160,9 +192,18 @@ function Saloon() {
 
     const tierPassPoints = current.passPoints;
     const tierTarget =
-        tierPassPoints === undefined
+        tierPassPoints == null
             ? `${passPercent}% of your floor plan's reference score`
             : `${tierPassPoints.toLocaleString("en-US")} points`;
+
+    const tierRule =
+        current.passPoints === null
+            ? "Your target is pending. Your best score is saved."
+            : `Reach ${tierTarget} to pass Tier ${current.tier}.`;
+    const qualificationRule =
+        status.passRatio === 0.75
+            ? "Each tier requires 75% of your assigned floor plan’s reference score, rounded up to a whole point. Pass all three tiers to qualify for Pro Level."
+            : `Pro Level qualification requires an average of ${passPercent}% of the reference scores across all live tiers.`;
 
     const cards: CardSpec[] = [
         {
@@ -191,7 +232,7 @@ function Saloon() {
             suit: "♦",
             icon: <AutoGraphIcon />,
             title: "Improve your score",
-            body: `Reach ${tierTarget} to pass Tier ${current.tier}. You can submit again at any time.`
+            body: `${tierRule} You can submit again at any time.`
         }
     ];
 
@@ -245,7 +286,14 @@ function Saloon() {
                                         downloading ||
                                         submitting
                                     }
-                                    onClick={() => selectTier(tier.tier)}
+                                    onClick={() => {
+                                        if (tier.tier !== current.tier) {
+                                            track("challenge_tier_selected", {
+                                                tier: tier.tier
+                                            });
+                                        }
+                                        selectTier(tier.tier);
+                                    }}
                                 >
                                     Tier {tier.tier}
                                     <span>
@@ -270,7 +318,11 @@ function Saloon() {
                                     ? "Fetching…"
                                     : "Download world.json"}
                             </button>
-                            <a href="#upload" className={styles.btnGhost}>
+                            <a
+                                href="#upload"
+                                className={styles.btnGhost}
+                                {...trackClick("challenge_upload_anchor")}
+                            >
                                 Upload a plan
                             </a>
                         </div>
@@ -288,7 +340,11 @@ function Saloon() {
                 </section>
 
                 {/* ---------- How it works ---------- */}
-                <section className={styles.section} aria-labelledby="how">
+                <section
+                    className={styles.section}
+                    aria-labelledby="how"
+                    {...trackSection("challenge_how")}
+                >
                     <h2 id="how" className={styles.sectionTitle}>
                         How the night works
                     </h2>
@@ -303,7 +359,11 @@ function Saloon() {
                 </section>
 
                 {/* ---------- House rules ---------- */}
-                <section className={styles.section} aria-labelledby="rules">
+                <section
+                    className={styles.section}
+                    aria-labelledby="rules"
+                    {...trackSection("challenge_rules")}
+                >
                     <h2 id="rules" className={styles.sectionTitle}>
                         Challenge rules
                     </h2>
@@ -559,6 +619,7 @@ function Saloon() {
                     id="submission"
                     className={styles.section}
                     aria-labelledby="submission-title"
+                    {...trackSection("challenge_submission")}
                 >
                     <h2 id="submission-title" className={styles.sectionTitle}>
                         Submission and grading
@@ -597,6 +658,7 @@ function Saloon() {
                                 filename="plan.json"
                                 code={EXAMPLE_PLAN}
                                 copyable
+                                copyTrack="challenge_copy_plan"
                                 caption="Use the exact instance name and exact driver IDs from world.json."
                             />
                         </div>
@@ -650,10 +712,8 @@ function Saloon() {
                             only your highest valid score is kept.
                         </p>
                         <p className={styles.ruleText}>
-                            Reach <strong>{tierTarget}</strong> to pass Tier{" "}
-                            {current.tier}. Passing a tier unlocks the next
-                            available tier. You must pass all three tiers to
-                            qualify for Pro Level.
+                            {tierRule} Passing a tier unlocks the next available
+                            tier. {qualificationRule}
                         </p>
 
                         <h3
@@ -830,7 +890,11 @@ function Saloon() {
                             </div>
                         )}
 
-                        <div id="upload" style={{ marginTop: 32 }}>
+                        <div
+                            id="upload"
+                            style={{ marginTop: 32 }}
+                            {...trackSection("challenge_upload")}
+                        >
                             {status.complete && (
                                 <div
                                     className={styles.noticeSuccess}
@@ -859,6 +923,7 @@ function Saloon() {
                                     <a
                                         href="#floor-plans"
                                         className={styles.btnBrass}
+                                        {...trackClick("challenge_next_tier")}
                                         onClick={event => {
                                             if (submitting || downloading)
                                                 event.preventDefault();

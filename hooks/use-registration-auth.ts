@@ -1,7 +1,8 @@
 import { isAuthenticated, loadSubmission, registrationAlive } from "@/util/api";
 import { RegistrationApplicationSubmitted } from "@/util/types";
+import { track } from "@/util/analytics";
 import { LOCAL_AUTH_ENABLED } from "@/util/api-config";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export const useRegistrationAuth = ({
@@ -16,14 +17,25 @@ export const useRegistrationAuth = ({
     shouldLoadSubmission?: boolean;
 }) => {
     const router = useRouter();
+    const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
     const [authenticated, setAuthenticated] = useState(false);
     const [submission, setSubmission] =
         useState<RegistrationApplicationSubmitted | null>(null);
 
+    // This hook guards the registration form and the pro track challenge.
+    const trackClosed = () => {
+        if (pathname.startsWith("/challenge")) {
+            track("challenge_gate_blocked", { reason: "closed" });
+        } else {
+            track("registration_blocked", { reason: "closed" });
+        }
+    };
+
     const handleLoad = async () => {
         if (isClosed) {
+            trackClosed();
             router.push("/registration-closed");
             return;
         }
@@ -31,6 +43,7 @@ export const useRegistrationAuth = ({
             try {
                 const alive = await registrationAlive();
                 if (!alive) {
+                    trackClosed();
                     router.push("/registration-closed");
                     return;
                 }

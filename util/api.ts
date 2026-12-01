@@ -1,3 +1,4 @@
+import { identifyFromJwt, track } from "./analytics";
 import { API_BASE_URL } from "./api-config";
 import { APIError } from "./error";
 import { handleError } from "./helpers";
@@ -36,6 +37,7 @@ export async function getAuthToken(): Promise<string | null> {
     });
     if (response.ok) {
         const data = await response.json();
+        if (typeof data.jwt === "string") identifyFromJwt(data.jwt);
         return data.jwt;
     }
     return null;
@@ -94,6 +96,8 @@ export async function requestv2(
         responseJSON.error == "TokenExpired" ||
         responseJSON.error == "NoToken"
     ) {
+        // "NoToken" is a visitor who never signed in, not an expired sign-in.
+        if (responseJSON.error !== "NoToken") track("auth_session_expired");
         sessionStorage.removeItem("token");
         authenticate(getStoredAuthProvider());
         throw responseJSON;
@@ -170,6 +174,7 @@ export async function submitChallenge(
         responseJSON.error == "TokenExpired" ||
         responseJSON.error == "NoToken"
     ) {
+        if (responseJSON.error !== "NoToken") track("auth_session_expired");
         sessionStorage.removeItem("token");
         authenticate(getStoredAuthProvider());
         throw responseJSON;

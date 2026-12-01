@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SceneArt from "@/components/Frontier/SceneArt";
 import shared from "@/components/Frontier/Frontier.module.scss";
+import { trackClick, trackSection } from "@/util/analytics";
 import BarDrinks from "./components/BarDrinks";
 import CactusAnimation from "./components/CactusAnimation";
 import RouletteWheel from "./components/RouletteWheel";
@@ -64,7 +65,10 @@ export default function ProTrackLanding() {
         <div className={shared.page}>
             <main className={styles.saloon}>
                 <SaloonMotion />
-                <section className={styles.entrance}>
+                <section
+                    className={styles.entrance}
+                    {...trackSection("challenge_entrance")}
+                >
                     <SaloonArt
                         name="entrance"
                         height={1024}
@@ -95,12 +99,20 @@ export default function ProTrackLanding() {
                         height={37}
                         loading="lazy"
                     />
-                    <Link href="#about-outlaws" className={styles.plaque}>
+                    <Link
+                        href="#about-outlaws"
+                        className={styles.plaque}
+                        {...trackClick("challenge_about_anchor")}
+                    >
                         <Plaque />
                         <span>HackIllinois Pro Level</span>
                     </Link>
                 </section>
-                <section className={styles.roulette} id="about-outlaws">
+                <section
+                    className={styles.roulette}
+                    id="about-outlaws"
+                    {...trackSection("challenge_about")}
+                >
                     <SceneArt
                         src="/challenge/saloon/roulette"
                         height={816}
@@ -125,7 +137,10 @@ export default function ProTrackLanding() {
                         </p>
                     </div>
                 </section>
-                <section className={styles.benefits}>
+                <section
+                    className={styles.benefits}
+                    {...trackSection("challenge_benefits")}
+                >
                     <SaloonArt
                         name="benefits-animated"
                         phoneName="benefits"
@@ -160,7 +175,10 @@ export default function ProTrackLanding() {
                         </dl>
                     </div>
                 </section>
-                <section className={styles.admission}>
+                <section
+                    className={styles.admission}
+                    {...trackSection("challenge_admission")}
+                >
                     <SaloonArt
                         name="admission"
                         height={1098}
@@ -174,7 +192,12 @@ export default function ProTrackLanding() {
                         </h2>
                         <p>
                             Choose Pro Level on your{" "}
-                            <Link href="/register/general">registration</Link>{" "}
+                            <Link
+                                href="/register/general"
+                                {...trackClick("challenge_register")}
+                            >
+                                registration
+                            </Link>{" "}
                             and complete the Saloon Rush coding challenge.
                         </p>
                         <p>
@@ -184,12 +207,16 @@ export default function ProTrackLanding() {
                         <Link
                             className={styles.start}
                             href="/challenge/description"
+                            {...trackClick("challenge_start")}
                         >
                             Start Saloon Rush <span aria-hidden="true">→</span>
                         </Link>
                     </div>
                 </section>
-                <section className={styles.bar}>
+                <section
+                    className={styles.bar}
+                    {...trackSection("challenge_bar")}
+                >
                     <SaloonArt name="bar" height={1002} phoneHeight={693} />
                     <div className={styles.paper} aria-hidden="true" />
                     <BarDrinks layout="desktop" />

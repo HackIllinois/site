@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Box, Button, TextField, Alert } from "@mui/material";
+import { track } from "@/util/analytics";
 import { subscribe } from "@/util/api";
 
 export const NewsletterSubscription = () => {
@@ -32,11 +33,19 @@ export const NewsletterSubscription = () => {
         try {
             await subscribe("hackillinois2027_interest", trimmed);
         } catch {
+            track("newsletter_submitted", {
+                location: "rsvp_declined",
+                outcome: "error"
+            });
             setSnackbarSeverity("error");
             setSnackbarMessage("We couldn't subscribe you. Please try again.");
             setSnackbarOpen(true);
             return;
         }
+        track("newsletter_submitted", {
+            location: "rsvp_declined",
+            outcome: "success"
+        });
 
         setSnackbarSeverity("success");
         setSnackbarMessage(
