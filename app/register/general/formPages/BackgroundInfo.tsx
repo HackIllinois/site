@@ -23,6 +23,7 @@ import { Box, Grid } from "@mui/material";
 import { FormikProps } from "formik";
 import SectionHeader from "../components/SectionHeader";
 import {
+    BEGINNER_PRIZE_NOTE,
     OTHER_SCHOOL_OPTION,
     RESPONSE_LIMITS
 } from "../constants/registration";
@@ -311,7 +312,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                         <TextInput
                             name="firstHackathonReason"
                             label="Why would you like to participate in HackIllinois as your first hackathon?"
-                            sublabel="~150 words"
+                            sublabel={`~150 words. ${BEGINNER_PRIZE_NOTE}`}
                             accentColor={accentColor}
                             multiline
                             required

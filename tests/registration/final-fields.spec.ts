@@ -471,7 +471,9 @@ test("conditional first-hackathon response uses its character cap", async ({
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#background-information$/);
     const response = page.locator("textarea[name=firstHackathonReason]");
-    await expect(response).toHaveAccessibleName(/~150 words$/);
+    await expect(response).toHaveAccessibleName(
+        /~150 words\. A response to this question is required to be eligible for the beginner-level prize\.$/
+    );
     await expect(response).toHaveAttribute("maxlength", "1500");
     await expect(response).toHaveAccessibleDescription("1500 characters left");
     await response.fill(" ".repeat(10));
