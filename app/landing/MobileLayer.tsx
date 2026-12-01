@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { EMPTY_IMAGE_SRC, MOBILE_LAYOUT_QUERY } from "./constants";
 import { mobileLayers, type MobileLayerName } from "./mobileLayers";
 
 const base = "/landing/mobile/";
@@ -13,7 +14,7 @@ type Props = {
     className?: string;
     style?: CSSProperties;
     alt?: string;
-    eager?: boolean;
+    priority?: boolean;
     /** Fill the parent instead of sitting at the layer's own box. */
     fill?: boolean;
     children?: ReactNode;
@@ -42,7 +43,7 @@ export default function MobileLayer({
     className,
     style,
     alt = "",
-    eager = false,
+    priority = false,
     fill = false,
     children
 }: Props) {
@@ -60,29 +61,41 @@ export default function MobileLayer({
             aria-label={alt || undefined}
             aria-hidden={alt ? undefined : true}
         >
-            {layer.files.map(file => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                    key={file.src}
-                    src={`${base}${file.src}`}
-                    width={file.px[0]}
-                    height={file.px[1]}
-                    alt=""
-                    style={{
-                        position: "absolute",
-                        left: 0,
-                        top: `${((file.top - layer.y) / layer.h) * 100}%`,
-                        width: "100%",
-                        height: `${(file.h / layer.h) * 100}%`,
-                        display: "block",
-                        userSelect: "none",
-                        pointerEvents: "none"
-                    }}
-                    loading={eager ? "eager" : "lazy"}
-                    decoding="async"
-                    draggable={false}
-                />
-            ))}
+            {layer.files.map(file => {
+                const src = `${base}${file.src}`;
+                const image = (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        key={file.src}
+                        src={priority ? EMPTY_IMAGE_SRC : src}
+                        width={file.px[0]}
+                        height={file.px[1]}
+                        alt=""
+                        style={{
+                            position: "absolute",
+                            left: 0,
+                            top: `${((file.top - layer.y) / layer.h) * 100}%`,
+                            width: "100%",
+                            height: `${(file.h / layer.h) * 100}%`,
+                            display: "block",
+                            userSelect: "none",
+                            pointerEvents: "none"
+                        }}
+                        loading={priority ? "eager" : "lazy"}
+                        fetchPriority={priority ? "high" : undefined}
+                        decoding="async"
+                        draggable={false}
+                    />
+                );
+                return priority ? (
+                    <picture key={file.src} style={{ display: "contents" }}>
+                        <source media={MOBILE_LAYOUT_QUERY} srcSet={src} />
+                        {image}
+                    </picture>
+                ) : (
+                    image
+                );
+            })}
             {children}
         </div>
     );

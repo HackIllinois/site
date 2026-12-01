@@ -20,7 +20,7 @@ $plank-text: 0 d(2) 0 $ink;
     }
 }
 
-@media (min-width: 768px) {
+@media not all and (max-width: 767.98px) {
     .mobileOnly {
         display: none !important;
     }
