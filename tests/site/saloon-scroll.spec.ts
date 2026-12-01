@@ -28,7 +28,9 @@ test("the saloon zoom starts before the pin and carries into page scrolling", as
         const start = scrollY + track.getBoundingClientRect().top;
         const pin = track.clientHeight - scene.clientHeight;
         const [inPage, duringZoom] = document.querySelectorAll(selector);
-        const facade = track.querySelector('img[src*="/saloon-facade"]')!;
+        const facade = track.querySelector(
+            'img[alt="The HackOutlaws saloon"]'
+        )!;
         const positions = [
             -0.08 * pin,
             -0.01 * pin,
