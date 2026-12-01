@@ -61,10 +61,10 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
                 return route.fulfill({ headers, json: { pro: true } });
             if (path === "/registration/status/")
                 return route.fulfill({ headers, json: { alive: true } });
-            if (path === "/registration/challenge/world/2/")
+            if (path.startsWith("/registration/challenge/world/"))
                 return route.fulfill({
                     headers,
-                    json: { instance: "tier2-sample" }
+                    json: { instance: `tier${passed + 1}-sample` }
                 });
             if (route.request().method() === "POST") {
                 expect(path).toBe(`/registration/challenge/${passed + 1}/`);
@@ -74,7 +74,9 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         }
     );
     await page.goto("/challenge/description");
-    await expect(page.getByText(/Each tier requires 90%/)).toBeVisible();
+    await expect(
+        page.getByText(/Pass all three tiers to become eligible/)
+    ).toBeVisible();
     await expect(
         page.getByRole("button", { name: "Tier 2 Locked" })
     ).toBeDisabled();
@@ -84,10 +86,17 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
     await expect(page.getByText("Tier 1: Solo Mission")).toBeVisible();
     await expect(page.getByText("Tier 2: Full Crew")).toHaveCount(0);
     await expect(page.getByText("Tier 3 starts with 0 coins")).toHaveCount(0);
-    await expect(
-        page.getByText(/Pass all three tiers to qualify/)
-    ).toBeVisible();
+    await expect(page.getByText(/eligible for Pro Level/)).toBeVisible();
     for (const tier of [1, 2, 3]) {
+        const downloaded = page.waitForEvent("download");
+        await page
+            .getByRole("button", {
+                name: `Download world-tier-${tier}.json`
+            })
+            .click();
+        expect((await downloaded).suggestedFilename()).toBe(
+            `world-tier-${tier}.json`
+        );
         await page.locator('input[type="file"]').setInputFiles({
             name: "plan.json",
             mimeType: "application/json",
@@ -118,13 +127,11 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
                     tier === 1 ? "Tier 2: Full Crew" : "Tier 3: Saloon Heist"
                 )
             ).toBeVisible();
+            await expect(
+                page.getByText(`Lay down your Tier ${tier + 1} plan`)
+            ).toBeVisible();
         }
         if (tier === 1) {
-            const downloaded = page.waitForEvent("download");
-            await page
-                .getByRole("button", { name: "Download world.json" })
-                .click();
-            expect((await downloaded).suggestedFilename()).toBe("world.json");
             await page.reload();
             await expect(
                 page.getByRole("button", { name: "Tier 2 Available" })
@@ -135,7 +142,10 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         page.getByRole("button", { name: "Tier 3 Passed" })
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
-        page.getByText(/You passed all three tiers and qualified/)
+        page.getByText(/You completed the Pro Challenge\./)
+    ).toBeVisible();
+    await expect(
+        page.getByText(/Keep an eye on your inbox for an application status/)
     ).toBeVisible();
     await page.getByRole("button", { name: "Tier 1 Passed" }).click();
     await expect(page.getByText("points on tier1-sample")).toBeVisible();
@@ -151,13 +161,13 @@ for (const scenario of [
     {
         ratio: 0.75,
         target: 837,
-        rule: "Each tier requires 75%",
+        rule: "Pass all three tiers to become eligible",
         note: "Reach 837 points"
     },
     {
         ratio: 0.9,
         target: null,
-        rule: "Each tier requires 90%",
+        rule: "Pass all three tiers to become eligible",
         note: "isn’t posted yet"
     }
 ]) {

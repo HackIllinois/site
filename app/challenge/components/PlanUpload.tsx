@@ -265,9 +265,12 @@ export default function PlanUpload({
                     onDrop={handleDrop}
                 >
                     <UploadFileIcon aria-hidden="true" />
-                    <p className={styles.dropTitle}>Lay down your plan</p>
+                    <p className={styles.dropTitle}>
+                        Lay down your Tier {tier.tier} plan
+                    </p>
                     <p className={styles.dropHint}>
-                        Drop plan.json here, or click to browse. 1 MB max.
+                        Choose a new plan.json for this tier. Drop it here, or
+                        click to browse. 1 MB max.
                     </p>
                     {file && (
                         <span className={styles.fileChip}>

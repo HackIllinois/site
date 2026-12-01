@@ -114,7 +114,6 @@ export async function loadChallengeStatus(): Promise<ChallengeStatus> {
     return await requestv2("GET", "/registration/challenge/");
 }
 
-// Downloads the applicant's assigned Saloon Rush floor plan as world.json.
 export async function downloadChallengeWorld(
     tier: ChallengeTier
 ): Promise<void> {
@@ -140,7 +139,7 @@ export async function downloadChallengeWorld(
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "world.json";
+    link.download = `world-tier-${tier}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
