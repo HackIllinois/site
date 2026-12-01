@@ -121,22 +121,9 @@
     margin: 0;
 }
 
-/* Frontier: one glass layer — overlap is padding, not a stacked ::before strip. */
+/* Frontier: same glass bar as the rest of the site — no overlap band over page art. */
 :global(body[data-site-layout="frontier"]) .footer {
-    --frontier-overlap: var(--footer-frontier-overlap, 4.5rem);
-    margin-top: calc(-1 * var(--frontier-overlap));
     position: relative;
     z-index: 25;
     border-top: none;
-    padding-top: calc(12px + var(--frontier-overlap));
-    padding-bottom: 24px;
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.04) 0%,
-        rgba(0, 0, 0, var(--footer-glass-scrim, 0.12)) 38%,
-        rgba(25, 19, 12, 0.88) 72%,
-        #19130c 100%
-    );
-    backdrop-filter: blur(14px) saturate(1.12);
-    -webkit-backdrop-filter: blur(14px) saturate(1.12);
 }

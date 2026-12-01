@@ -31,12 +31,11 @@ body {
     --footer-glass-scrim: 0.1;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
-    /* Frontier: footer padding-overlap blurs art; links sit on solid #19130c. */
-    --footer-frontier-overlap: 4.5rem;
-    --footer-content-buffer: 1.25rem;
+    /* Frontier: reserve space above the footer so art/copy are not covered. */
+    --footer-content-buffer: 3.5rem;
 
     @media (max-width: 899.95px) {
-        --footer-content-buffer: 2rem;
+        --footer-content-buffer: 5.5rem;
     }
 
     --foreground-rgb: 0, 0, 0;
@@ -131,8 +130,6 @@ body {
     font-family: "Montserrat", sans-serif;
 }
 
-/* Frontier landing: footer is a sibling after full-bleed art — overlap so glass
-   blurs the cave/saloon art, not empty body black. */
 body[data-site-layout="frontier"] {
     background-color: #19130c;
 }
