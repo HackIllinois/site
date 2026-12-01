@@ -150,8 +150,14 @@ for (const scenario of [
     },
     {
         ratio: 0.75,
-        target: null,
+        target: 837,
         rule: "Each tier requires 75%",
+        note: "Reach 837 points"
+    },
+    {
+        ratio: 0.9,
+        target: null,
+        rule: "Each tier requires 90%",
         note: "isn’t posted yet"
     }
 ]) {
