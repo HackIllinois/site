@@ -6,6 +6,7 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
     if (testInfo.project.name === "mobile") {
         await page.setViewportSize({ width: 820, height: 1180 });
     }
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const roomArt = page.locator('img[src$="/bg-saloon-1.webp"]');
     await expect(roomArt).toHaveCount(2);
@@ -93,10 +94,14 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
         .toBeLessThan(3);
 
     const room = (await roomArt.first().boundingBox())!;
-    const viewportHeight = await page.evaluate(() => window.innerHeight);
-    const overlap = Math.min(
-        0.18,
-        Math.max(0, 1 - viewportHeight / room.width)
-    );
-    expect(room.y / room.width).toBeCloseTo(-overlap, 2);
+    if (testInfo.project.name === "mobile") {
+        // A portrait viewport keeps the top of the room in view at release.
+        expect(Math.abs(room.y)).toBeLessThan(3);
+    } else {
+        // The desktop reference centers the viewport around the gallery row.
+        const viewportHeight = await page.evaluate(() => window.innerHeight);
+        const focalRow = (viewportHeight / 2 - room.y) / room.width;
+        expect(focalRow).toBeGreaterThan(0.47);
+        expect(focalRow).toBeLessThan(0.52);
+    }
 });
