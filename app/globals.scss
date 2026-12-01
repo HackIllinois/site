@@ -31,7 +31,7 @@ body {
     --footer-glass-scrim: 0.1;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
-    /* Frontier: glass strip overlaps art; link block stays on solid #19130c. */
+    /* Frontier: footer padding-overlap blurs art; links sit on solid #19130c. */
     --footer-frontier-overlap: 4.5rem;
     --footer-content-buffer: 1.25rem;
 

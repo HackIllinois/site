@@ -121,41 +121,22 @@
     margin: 0;
 }
 
-/* Frontier: glass overlaps art; links fade to frontier brown at the bottom. */
+/* Frontier: one glass layer — overlap is padding, not a stacked ::before strip. */
 :global(body[data-site-layout="frontier"]) .footer {
-    margin-top: calc(-1 * var(--footer-frontier-overlap, 4.5rem));
+    --frontier-overlap: var(--footer-frontier-overlap, 4.5rem);
+    margin-top: calc(-1 * var(--frontier-overlap));
     position: relative;
     z-index: 25;
     border-top: none;
-    padding-top: 14px;
+    padding-top: calc(12px + var(--frontier-overlap));
     padding-bottom: 24px;
     background: linear-gradient(
         180deg,
-        rgba(0, 0, 0, 0.05) 0%,
-        rgba(0, 0, 0, var(--footer-glass-scrim, 0.12)) 28%,
-        rgba(25, 19, 12, 0.82) 62%,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, var(--footer-glass-scrim, 0.12)) 38%,
+        rgba(25, 19, 12, 0.88) 72%,
         #19130c 100%
     );
     backdrop-filter: blur(14px) saturate(1.12);
     -webkit-backdrop-filter: blur(14px) saturate(1.12);
-
-    /* Blurred overlap on page art (no top rule line — that read as a stray divider). */
-    &::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: calc(-1 * var(--footer-frontier-overlap, 4.5rem));
-        height: var(--footer-frontier-overlap, 4.5rem);
-        pointer-events: none;
-        background: rgba(0, 0, 0, var(--footer-glass-scrim, 0.1));
-        backdrop-filter: blur(14px) saturate(1.12);
-        -webkit-backdrop-filter: blur(14px) saturate(1.12);
-        mask-image: linear-gradient(
-            180deg,
-            #000 0%,
-            #000 55%,
-            transparent 100%
-        );
-    }
 }
