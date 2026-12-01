@@ -73,9 +73,9 @@ test("farther planes lag further behind the scroll", async ({ page }) => {
         ).toBeGreaterThan(lag[i] + 2);
     }
     // By enough to read as depth: the sun falls behind the near rock by over
-    // an eighth of the screen width before the saloon pins.
+    // a quarter of the screen width before the saloon pins.
     const cq = await page.evaluate(() => window.innerWidth / 100);
-    expect((lag[0] - lag[4]) / cq).toBeGreaterThan(12);
+    expect((lag[0] - lag[4]) / cq).toBeGreaterThan(25);
 });
 
 /** Each desert plane's own vertical move (its translateY), settled. Unlike

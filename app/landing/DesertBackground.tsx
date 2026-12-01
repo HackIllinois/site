@@ -14,11 +14,11 @@ const PX_PER_CQW = 14.4;
 // slower than the page. Farther planes lag more, as real depth does; the
 // rock wall and saloon in front scroll at page speed.
 const planes = [
-    { name: "desert-sun", lag: 24 },
-    { name: "desert-clouds", lag: 19 },
-    { name: "desert-rocks-far", lag: 14 },
-    { name: "desert-floor", lag: 8 },
-    { name: "desert-rocks-near", lag: 3 }
+    { name: "desert-sun", lag: 48 },
+    { name: "desert-clouds", lag: 38 },
+    { name: "desert-rocks-far", lag: 28 },
+    { name: "desert-floor", lag: 16 },
+    { name: "desert-rocks-near", lag: 6 }
 ] as const;
 
 type Plane = (typeof planes)[number];
