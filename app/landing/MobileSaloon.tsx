@@ -13,6 +13,7 @@ import {
     useTransform
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
+import { trackClick, trackSection } from "@/util/analytics";
 import MarqueeClock from "./MarqueeClock";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
 import { mobileDoorway, mobileLayers, mobileSign } from "./mobileLayers";
@@ -163,6 +164,7 @@ function SignBulbs({ reduceMotion }: { reduceMotion: boolean }) {
             className={styles.signBulbs}
             style={{ top: cq(sign.y), height: cq(sign.h) }}
             aria-hidden="true"
+            {...trackSection("landing_marquee")}
         >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -456,6 +458,7 @@ export default function MobileSaloon({
                         <ApplyNow
                             href="/register/general"
                             label={`${mobileSign.ctaText ?? "Apply Now"} for HackIllinois 2027`}
+                            trackId="landing_register"
                             style={{
                                 position: "absolute",
                                 zIndex: 3,
@@ -561,6 +564,9 @@ export default function MobileSaloon({
                                     height: cq(doorBox.height),
                                     visibility: doorVisibility[i]
                                 }}
+                                // Analytics: one door frame is enough to mark.
+                                {...(i === 0 &&
+                                    trackSection("landing_saloon_door"))}
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
@@ -584,6 +590,7 @@ export default function MobileSaloon({
                                 height: cq(72)
                             }}
                             aria-label="Learn more about HackOutlaws"
+                            {...trackClick("landing_saloon_door")}
                         />
                     </motion.div>
                 </motion.div>

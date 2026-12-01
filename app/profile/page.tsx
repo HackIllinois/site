@@ -16,6 +16,13 @@ import {
     getUserInfo,
     webSignOutUser
 } from "@/util/api";
+import {
+    NO_REPLAY_CLASS,
+    identifyUser,
+    resetUser,
+    track as trackEvent,
+    trackClick
+} from "@/util/analytics";
 import Loading from "@/components/Loading/Loading";
 import { handleError } from "@/util/helpers";
 import ErrorSnackbar from "@/components/ErrorSnackbar/ErrorSnackbar";
@@ -80,6 +87,7 @@ export default function Profile() {
     }, []);
 
     const handleShowQR = async () => {
+        trackEvent("qr_shown");
         setShowQR(true);
         if (qrInfo) return;
         fetchQRCode();
@@ -94,9 +102,11 @@ export default function Profile() {
 
     const confirmAvatarPicker = async () => {
         setLoading(true);
+        const changed = draftAvatarId !== avatarId;
         try {
             setAvatarId(draftAvatarId);
             await updateProfile({ avatarId: draftAvatarId });
+            if (changed) trackEvent("avatar_changed");
             setMode("profile");
         } catch (error: any) {
             console.error("Error updating avatar:", error);
@@ -113,7 +123,7 @@ export default function Profile() {
         const loadUserInfo = async () => {
             try {
                 const userInfo = await getUserInfo().catch(handleError);
-                console.log(userInfo);
+                identifyUser(userInfo.userId);
 
                 // if (
                 //     RSVPInfo.response !== "ACCEPTED" ||
@@ -176,6 +186,7 @@ export default function Profile() {
 
     return (
         <Box
+            className={NO_REPLAY_CLASS}
             sx={{
                 minHeight: "100vh",
                 width: "100vw",
@@ -375,6 +386,7 @@ export default function Profile() {
                                             router.push("/profile-setup")
                                         }
                                         aria-label="Edit profile"
+                                        {...trackClick("profile_edit")}
                                         sx={{
                                             all: "unset",
                                             position: "absolute",
@@ -525,9 +537,11 @@ export default function Profile() {
                                     onClick={() => {
                                         if (signOutPopupActive) {
                                             sessionStorage.removeItem("token");
-                                            webSignOutUser().then(() =>
-                                                window.location.reload()
-                                            );
+                                            webSignOutUser().then(() => {
+                                                trackEvent("signed_out");
+                                                resetUser();
+                                                window.location.reload();
+                                            });
                                         }
                                         if (userId) setSignOutPopupActive(true);
                                     }}
@@ -582,9 +596,11 @@ export default function Profile() {
                                     onClick={() => {
                                         if (signOutPopupActive) {
                                             sessionStorage.removeItem("token");
-                                            webSignOutUser().then(() =>
-                                                window.location.reload()
-                                            );
+                                            webSignOutUser().then(() => {
+                                                trackEvent("signed_out");
+                                                resetUser();
+                                                window.location.reload();
+                                            });
                                         }
                                         if (userId) setSignOutPopupActive(true);
                                     }}
@@ -706,6 +722,7 @@ export default function Profile() {
                 maxWidth="xs"
                 fullWidth
                 PaperProps={{
+                    className: NO_REPLAY_CLASS,
                     sx: {
                         background: "#111115",
                         border: "1px solid #2AFF00",

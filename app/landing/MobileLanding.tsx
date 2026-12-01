@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
+import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
 import MineFaq from "./MineFaq";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
@@ -125,10 +126,13 @@ const BOARD_EDGE = 45;
 
 function TestimonialBoard({
     testimonial: { board, quote, author, text, signRight },
-    reduce
+    reduce,
+    marksSection = false
 }: {
     testimonial: (typeof testimonials)[number];
     reduce: boolean;
+    /** Analytics: this board marks the testimonials as viewed. */
+    marksSection?: boolean;
 }) {
     const ref = useRef<HTMLDivElement>(null);
     const p = usePassage(ref);
@@ -154,6 +158,7 @@ function TestimonialBoard({
                 top: cq(box.y - ROOM_TOP),
                 width: cq(box.w)
             }}
+            {...(marksSection && trackSection("landing_stories"))}
         >
             <motion.figure
                 className={styles.board}
@@ -319,6 +324,7 @@ export default function MobileLanding({ className }: { className?: string }) {
                 <TestimonialBoard
                     testimonial={testimonials[0]}
                     reduce={reduce}
+                    marksSection
                 />
                 <TestimonialBoard
                     testimonial={testimonials[1]}
@@ -334,6 +340,7 @@ export default function MobileLanding({ className }: { className?: string }) {
                         ...layerBox("room-bartender", ROOM_TOP),
                         clipPath: bartenderClip
                     }}
+                    {...trackSection("landing_saloon_interior")}
                 >
                     <motion.div
                         className={styles.fill}
@@ -375,6 +382,7 @@ export default function MobileLanding({ className }: { className?: string }) {
                     className={styles.sponsors}
                     aria-labelledby="sponsors-title"
                     tabIndex={-1}
+                    {...trackSection("landing_sponsors")}
                 >
                     <h2 id="sponsors-title" className={shared.hidden}>
                         Sponsors
@@ -384,7 +392,10 @@ export default function MobileLanding({ className }: { className?: string }) {
                         <p className={styles.sponsorsCardCopy}>
                             Our 2027 sponsors will be announced soon. Interested
                             in sponsoring? Reach out at{" "}
-                            <a href="mailto:contact@hackillinois.org">
+                            <a
+                                href="mailto:contact@hackillinois.org"
+                                {...trackClick("landing_sponsor_contact_email")}
+                            >
                                 contact@hackillinois.org
                             </a>
                             .
@@ -449,7 +460,11 @@ export default function MobileLanding({ className }: { className?: string }) {
                 </div>
 
                 <div className={styles.closing}>
-                    <div ref={noteRef} className={styles.noteSlot}>
+                    <div
+                        ref={noteRef}
+                        className={styles.noteSlot}
+                        {...trackSection("landing_howdy_note")}
+                    >
                         <motion.figure
                             className={styles.note}
                             style={{ y: noteY }}
@@ -496,9 +511,17 @@ export default function MobileLanding({ className }: { className?: string }) {
                             <nav
                                 className={styles.socialLinks}
                                 aria-label="HackIllinois social links"
+                                {...trackSection("landing_socials")}
                             >
                                 {orderedSocials.map(({ name, url }) => (
-                                    <a key={name} href={url} aria-label={name}>
+                                    <a
+                                        key={name}
+                                        href={url}
+                                        aria-label={name}
+                                        {...trackClick(
+                                            `social_landing_${name.toLowerCase()}`
+                                        )}
+                                    >
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={`/landing/updates/${name.toLowerCase()}.svg`}
@@ -510,6 +533,7 @@ export default function MobileLanding({ className }: { className?: string }) {
                             <div
                                 id="newsletter"
                                 className={styles.newsletterWrap}
+                                {...trackSection("landing_newsletter")}
                             >
                                 <FrontierNewsletter
                                     className={styles.newsletter}

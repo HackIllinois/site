@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { track, trackSection } from "@/util/analytics";
 import {
     MAP_HEIGHT,
     MAP_WIDTH,
@@ -75,6 +76,36 @@ export default function Reimbursement() {
         setOpen(false);
         setPinned(false);
     };
+
+    // Analytics: one event for each state whose cap the visitor looks at. A
+    // click counts at once. A hover or keyboard focus counts after a short
+    // stay, so a sweep of the pointer across the map does not count each state.
+    const viewedStates = useRef(new Set<string>());
+    useEffect(() => {
+        const send = (name: string) => {
+            if (viewedStates.current.has(name)) return;
+            viewedStates.current.add(name);
+            track("travel_state_viewed", { state: name });
+        };
+        if (pinnedState) {
+            send(pinnedState);
+            return;
+        }
+        if (!hoveredState) return;
+        const timer = window.setTimeout(() => send(hoveredState), 600);
+        return () => window.clearTimeout(timer);
+    }, [hoveredState, pinnedState]);
+
+    // Analytics: one event each time the international rates popup goes from
+    // closed to open. The handlers below record how it was opened.
+    const openMethod = useRef<"hover" | "click">("hover");
+    useEffect(() => {
+        if (open) {
+            track("international_rates_opened", {
+                method: openMethod.current
+            });
+        }
+    }, [open]);
 
     const setAnchorFromClientPoint = (clientX: number, clientY: number) => {
         const rect = sectionRef.current?.getBoundingClientRect();
@@ -230,6 +261,7 @@ export default function Reimbursement() {
             ref={sectionRef}
             className={styles.reimbursement}
             aria-label="Reimbursement caps"
+            {...trackSection("travel_map")}
         >
             <p className={styles.hint}>
                 Hover or tap a state to see its reimbursement cap
@@ -294,7 +326,14 @@ export default function Reimbursement() {
             <div
                 ref={area}
                 className={styles.ticketArea}
-                onMouseEnter={() => setOpen(true)}
+                onMouseEnter={() => {
+                    // A touch screen sends this for a tap.
+                    openMethod.current = window.matchMedia("(hover: hover)")
+                        .matches
+                        ? "hover"
+                        : "click";
+                    setOpen(true);
+                }}
                 onMouseLeave={() => {
                     if (!pinned) setOpen(false);
                 }}
@@ -315,6 +354,7 @@ export default function Reimbursement() {
                         if (open && pinned) {
                             close();
                         } else {
+                            openMethod.current = "click";
                             setOpen(true);
                             setPinned(true);
                         }

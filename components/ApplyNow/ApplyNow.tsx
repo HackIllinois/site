@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { type CtaId, trackClick } from "@/util/analytics";
 import styles from "./ApplyNow.module.scss";
 
 const base = "/landing/apply-now/";
@@ -40,6 +41,8 @@ type Props = {
     label?: string;
     className?: string;
     style?: CSSProperties;
+    /** Analytics id for a click on the sign. */
+    trackId?: CtaId;
 };
 
 /**
@@ -51,7 +54,8 @@ export default function ApplyNow({
     href,
     label = "Apply Now",
     className,
-    style
+    style,
+    trackId
 }: Props) {
     return (
         <Link
@@ -59,6 +63,7 @@ export default function ApplyNow({
             className={`${styles.applyNow} ${className ?? ""}`}
             style={{ aspectRatio: `${PLATE.w} / ${PLATE.h}`, ...style }}
             aria-label={label}
+            {...(trackId ? trackClick(trackId) : {})}
         >
             <span
                 className={styles.arrow}

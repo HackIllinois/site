@@ -3,6 +3,7 @@
 import Loading from "@/components/Loading/Loading";
 import RegistrationBackground from "@/components/RegistrationBackground/RegistrationBackground";
 import { registrationBackgrounds } from "@/modules/RegistrationBackgrounds";
+import { track, trackClick } from "@/util/analytics";
 import { authenticate, devLogin, getDevUsers } from "@/util/api";
 import { LOCAL_AUTH_ENABLED } from "@/util/api-config";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
@@ -76,6 +77,15 @@ const GithubAuthPage = ({
         const urlParams = new URLSearchParams(window.location.search);
         const errorParam = urlParams.get("error");
         if (errorParam || sessionStorage.getItem(REDIRECT_ATTEMPTED_KEY)) {
+            // The visitor came back from Google without a sign-in.
+            track("login_failed", {
+                reason:
+                    errorParam === "access_denied"
+                        ? "cancelled"
+                        : errorParam
+                          ? "provider_error"
+                          : "not_completed"
+            });
             return;
         }
 
@@ -167,6 +177,7 @@ const GithubAuthPage = ({
                         variant="contained"
                         onClick={handleRetryGoogleAuth}
                         sx={authButtonSx}
+                        {...trackClick("registration_login_retry")}
                     >
                         Try signing in with Google again
                     </Button>

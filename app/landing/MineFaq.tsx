@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { track, trackClick, trackSection } from "@/util/analytics";
 import pageStyles from "../page.module.scss";
 import { prizesEnabled } from "../prizes/availability";
 
@@ -17,11 +18,17 @@ const questions = [
     [
         "How do I register?",
         <>
-            Head over to our <Link href="/register/general">registration</Link>{" "}
+            Head over to our{" "}
+            <Link href="/register/general" {...trackClick("faq_link_register")}>
+                registration
+            </Link>{" "}
             to start your application. If you’re looking for an additional
             challenge, you can also choose to apply for our{" "}
-            <Link href="/challenge">Pro Level</Link> and take the coding
-            challenge. We look forward to seeing your application!
+            <Link href="/challenge" {...trackClick("faq_link_challenge")}>
+                Pro Level
+            </Link>{" "}
+            and take the coding challenge. We look forward to seeing your
+            application!
         </>
     ],
 
@@ -31,7 +38,11 @@ const questions = [
             Yes! HackIllinois will offer only travel reimbursement this year to
             attendees that submit a qualified project. You can view details on
             how to qualify for reimbursement and how much you may be eligible
-            for on the <Link href="/travel">travel reimbursements page</Link>.
+            for on the{" "}
+            <Link href="/travel" {...trackClick("faq_link_travel")}>
+                travel reimbursements page
+            </Link>
+            .
         </>
     ],
     [
@@ -42,8 +53,11 @@ const questions = [
         "What prizes will be offered this year?",
         prizesEnabled ? (
             <>
-                Explore the <Link href="/prizes">prizes page</Link> for the
-                event’s awards and tracks.
+                Explore the{" "}
+                <Link href="/prizes" {...trackClick("faq_link_prizes")}>
+                    prizes page
+                </Link>{" "}
+                for the event’s awards and tracks.
             </>
         ) : (
             "We're excited to bring you a variety of prizes at HackIllinois 2027! Prize details will be announced closer to the event, so make sure to follow our socials!"
@@ -60,7 +74,10 @@ const questions = [
             You can get involved with HackIllinois as a mentor, judge, or
             volunteer! If you’re interested in becoming a mentor or judge, email
             us at{" "}
-            <a href="mailto:judging@hackillinois.org">
+            <a
+                href="mailto:judging@hackillinois.org"
+                {...trackClick("faq_link_judging_email")}
+            >
                 judging@hackillinois.org
             </a>
             . We’ll add you to our mailing list and send the official
@@ -92,11 +109,12 @@ export default function MineFaq({
                         type="button"
                         aria-expanded={isOpen}
                         aria-controls={`answer-${index}`}
-                        onClick={() =>
+                        onClick={() => {
+                            track("faq_toggled", { index, open: !isOpen });
                             setActive(current =>
                                 current === index ? null : index
-                            )
-                        }
+                            );
+                        }}
                     >
                         {question}
                     </button>
@@ -125,6 +143,7 @@ export default function MineFaq({
             className={styles.questions}
             aria-labelledby="faq-title"
             tabIndex={-1}
+            {...trackSection("landing_faq")}
         >
             <h2 id="faq-title">FAQ</h2>
             <div className={styles.columns}>

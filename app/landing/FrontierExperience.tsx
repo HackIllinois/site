@@ -12,6 +12,7 @@ import {
 import shared from "@/components/Frontier/Frontier.module.scss";
 import ApplyNow from "@/components/ApplyNow/ApplyNow";
 import { socials } from "@/modules/FooterData";
+import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
 import HangingLight from "./HangingLight";
 import MarqueeSign from "./MarqueeSign";
@@ -222,7 +223,11 @@ function DesktopFrontier({ className }: { className?: string }) {
             >
                 {/* The desert above the saloon, and the saloon onward
                         (shifted down by the pinned entrance). */}
-                <div className={styles.backgroundTop} aria-hidden="true">
+                <div
+                    className={styles.backgroundTop}
+                    aria-hidden="true"
+                    {...trackSection("landing_marquee")}
+                >
                     <BackgroundSlices
                         slices={desertSlices}
                         origin={0}
@@ -245,6 +250,7 @@ function DesktopFrontier({ className }: { className?: string }) {
                         href="/register/general"
                         label="Apply Now for HackIllinois 2027"
                         className={styles.signApply}
+                        trackId="landing_register"
                     />
                 </MarqueeSign>
 
@@ -294,11 +300,17 @@ function DesktopFrontier({ className }: { className?: string }) {
                 <motion.div
                     className={styles.bartender}
                     style={{ y: bartenderY }}
+                    {...trackSection("landing_saloon_interior")}
                 >
                     <SequenceImage name="bartender" sizes="63vw" />
                 </motion.div>
 
-                <h2 className={styles.hackersHeading}>Hear from the Hackers</h2>
+                <h2
+                    className={styles.hackersHeading}
+                    {...trackSection("landing_stories")}
+                >
+                    Hear from the Hackers
+                </h2>
                 <RiseIntoView
                     className={`${styles.testimonial} ${styles.testimonialOne}`}
                     scrollY={smoothScrollY}
@@ -350,13 +362,17 @@ function DesktopFrontier({ className }: { className?: string }) {
                     className={styles.sponsorsComingSoon}
                     aria-label="Sponsors"
                     tabIndex={-1}
+                    {...trackSection("landing_sponsors")}
                 >
                     <div className={styles.sponsorsCard}>
                         <p className={styles.sponsorsCardTitle}>Coming Soon!</p>
                         <p className={styles.sponsorsCardCopy}>
                             Our 2027 sponsors will be announced soon. Interested
                             in sponsoring? Reach out at{" "}
-                            <a href="mailto:contact@hackillinois.org">
+                            <a
+                                href="mailto:contact@hackillinois.org"
+                                {...trackClick("landing_sponsor_contact_email")}
+                            >
                                 contact@hackillinois.org
                             </a>
                             .
@@ -381,6 +397,7 @@ function DesktopFrontier({ className }: { className?: string }) {
                     ref={noteRef}
                     className={styles.howdyNote}
                     style={{ y: noteY }}
+                    {...trackSection("landing_howdy_note")}
                 >
                     <SequenceImage
                         name="howdy-note"
@@ -430,9 +447,17 @@ function DesktopFrontier({ className }: { className?: string }) {
                 <nav
                     className={styles.socialLinks}
                     aria-label="HackIllinois social links"
+                    {...trackSection("landing_socials")}
                 >
                     {orderedSocials.map(({ name, url }) => (
-                        <a key={name} href={url} aria-label={name}>
+                        <a
+                            key={name}
+                            href={url}
+                            aria-label={name}
+                            {...trackClick(
+                                `social_landing_${name.toLowerCase()}`
+                            )}
+                        >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={`/landing/updates/${name.toLowerCase()}.svg`}
@@ -441,7 +466,7 @@ function DesktopFrontier({ className }: { className?: string }) {
                         </a>
                     ))}
                 </nav>
-                <div id="newsletter">
+                <div id="newsletter" {...trackSection("landing_newsletter")}>
                     <FrontierNewsletter />
                 </div>
             </section>

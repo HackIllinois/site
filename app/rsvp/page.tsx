@@ -4,6 +4,7 @@ import ErrorSnackbar from "@/components/ErrorSnackbar/ErrorSnackbar";
 import { SocialIconsRow } from "@/components/GradientButton/GradientSocialButton";
 import Loading from "@/components/Loading/Loading";
 import NewsletterSubscription from "@/components/NewsletterSubscription/NewsletterSubscription";
+import { NO_REPLAY_CLASS, track } from "@/util/analytics";
 import {
     declineAdmissionRSVP,
     loadAdmissionRSVP,
@@ -48,12 +49,25 @@ export default function RSVP() {
             setRegistrationData(registrationData);
 
             if (!rsvpData.emailSent || rsvpData.status !== "ACCEPTED") {
+                track("rsvp_blocked", {
+                    reason: !rsvpData.emailSent ? "no_decision" : "not_accepted"
+                });
                 router.push("/rsvp-unavailable");
                 return;
             }
 
             if (rsvpData.response === "ACCEPTED") {
                 router.push("/profile");
+            } else if (rsvpData.response !== "DECLINED") {
+                // The decision screen. Same conditions as the render below.
+                track("rsvp_viewed", {
+                    track: rsvpData.admittedPro ? "pro" : "general",
+                    reimbursement: !registrationData.requestTravelReimbursement
+                        ? "none"
+                        : rsvpData.reimbursementValue
+                          ? "offered"
+                          : "waitlist"
+                });
             }
             setLoading(false);
         } catch (error: any) {
@@ -62,6 +76,7 @@ export default function RSVP() {
                 error?.statusCode === 404 ||
                 error.error === "NotFound"
             ) {
+                track("rsvp_blocked", { reason: "not_found" });
                 router.push("/rsvp-unavailable");
             } else {
                 console.error("Error loading RSVP data:", error);
@@ -80,10 +95,12 @@ export default function RSVP() {
 
     const handleAccept = async () => {
         if (submitting) return;
+        track("rsvp_accept_started");
         router.push("/profile-setup");
     };
 
     const handleDeclineClick = () => {
+        track("rsvp_decline_clicked");
         setShowDeclineDialog(true);
     };
 
@@ -92,6 +109,7 @@ export default function RSVP() {
         setSubmitting(true);
         try {
             await declineAdmissionRSVP();
+            track("rsvp_declined");
             await loadRSVPData();
             setShowDeclineDialog(false);
         } catch (error: any) {
@@ -106,6 +124,8 @@ export default function RSVP() {
     };
 
     const handleDeclineCancel = () => {
+        // Not a cancel when the dialog closes while the decline is being sent.
+        if (!submitting) track("rsvp_decline_cancelled");
         setShowDeclineDialog(false);
     };
 
@@ -292,6 +312,7 @@ export default function RSVP() {
     return (
         <Box
             component="main"
+            className={NO_REPLAY_CLASS}
             sx={{
                 display: "flex",
                 flexDirection: "column",
