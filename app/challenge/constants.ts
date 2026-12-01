@@ -1,7 +1,7 @@
 // Saloon Rush (Pro challenge) copy that has to match the Adonix grader exactly.
 
 export const MAX_PLAN_SIZE_BYTES = 1024 * 1024;
-export const DEFAULT_PASS_RATIO = 0.75;
+export const DEFAULT_PASS_RATIO = 0.9;
 
 export const SCORING = {
     pointsPerContract: 100,

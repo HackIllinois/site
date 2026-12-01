@@ -201,9 +201,9 @@ function Saloon() {
             ? "Your target is pending. Your best score is saved."
             : `Reach ${tierTarget} to pass Tier ${current.tier}.`;
     const qualificationRule =
-        status.passRatio === 0.75
-            ? "Each tier requires 75% of your assigned floor plan’s reference score, rounded up to a whole point. Pass all three tiers to qualify for Pro Level."
-            : `Pro Level qualification requires an average of ${passPercent}% of the reference scores across all live tiers.`;
+        status.passRatio === 0.6
+            ? `Pro Level qualification requires an average of ${passPercent}% of the reference scores across all live tiers.`
+            : `Each tier requires ${passPercent}% of your assigned floor plan’s reference score, rounded up to a whole point. Pass all three tiers to qualify for Pro Level.`;
 
     const cards: CardSpec[] = [
         {

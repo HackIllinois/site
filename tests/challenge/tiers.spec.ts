@@ -12,7 +12,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         const tiers = [1, 2, 3].map(tier => {
             const done = tier <= passed;
             const instanceId = `tier${tier}-sample`;
-            const passPoints = [837, 4050, 6724][tier - 1];
+            const passPoints = [1004, 4860, 8069][tier - 1];
             return {
                 tier,
                 passPoints,
@@ -40,7 +40,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
             ...tiers[0],
             tiers,
             complete: passed === 3,
-            passRatio: 0.75,
+            passRatio: 0.9,
             overallScore: passed / 3
         };
     }
@@ -74,11 +74,12 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         }
     );
     await page.goto("/challenge/description");
+    await expect(page.getByText(/Each tier requires 90%/)).toBeVisible();
     await expect(
         page.getByRole("button", { name: "Tier 2 Locked" })
     ).toBeDisabled();
     await expect(page.getByLabel("Selected tier status")).toContainText(
-        "Reach 837 points"
+        "Reach 1,004 points"
     );
     await expect(page.getByText("Tier 1: Solo Mission")).toBeVisible();
     await expect(page.getByText("Tier 2: Full Crew")).toHaveCount(0);
@@ -110,7 +111,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
                 page.getByRole("button", { name: "Submit plan", exact: true })
             ).toBeDisabled();
             await expect(page.getByLabel("Selected tier status")).toContainText(
-                `Reach ${tier === 1 ? "4,050" : "6,724"} points`
+                `Reach ${tier === 1 ? "4,860" : "8,069"} points`
             );
             await expect(
                 page.getByText(
@@ -149,8 +150,14 @@ for (const scenario of [
     },
     {
         ratio: 0.75,
+        target: 837,
+        rule: "Each tier requires 75%",
+        note: "Reach 837 points"
+    },
+    {
+        ratio: 0.9,
         target: null,
-        rule: "Pass all three tiers",
+        rule: "Each tier requires 90%",
         note: "isn’t posted yet"
     }
 ]) {
