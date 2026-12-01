@@ -56,12 +56,18 @@ test("the first-hackathon question says it is needed for the beginner prize", as
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#background-information$/);
 
-    // The note is part of the question's label, under the question text.
     const label = page.locator("label").filter({
         hasText:
             "Why would you like to participate in HackIllinois as your first hackathon?"
     });
     await expect(label).toHaveCount(1);
-    await expect(label).toContainText(NOTE);
     await expect(label).toContainText("~150 words");
+    const response = page.locator("textarea[name=firstHackathonReason]");
+    const note = page.getByText(NOTE, { exact: true });
+    await expect(note).toBeVisible();
+    const responseBox = await response.boundingBox();
+    const noteBox = await note.boundingBox();
+    expect(responseBox).not.toBeNull();
+    expect(noteBox).not.toBeNull();
+    expect(noteBox!.y).toBeGreaterThan(responseBox!.y + responseBox!.height);
 });

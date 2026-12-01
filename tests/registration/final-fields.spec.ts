@@ -284,7 +284,7 @@ test("application questions follow the final spec order and limits", async ({
 
     await expect(
         page.getByRole("heading", { name: "APPLICATION QUESTIONS" })
-    ).toHaveCSS("text-shadow", "rgba(0, 0, 0, 0.35) 0px 4px 0px");
+    ).toHaveCSS("text-shadow", "rgba(58, 11, 81, 0.8) 0px 6px 0px");
     const essays = page.locator("textarea[name^=application]");
     await expect(essays.first()).toHaveAttribute("name", "application3");
     const questionGap = await essays
@@ -471,9 +471,13 @@ test("conditional first-hackathon response uses its character cap", async ({
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#background-information$/);
     const response = page.locator("textarea[name=firstHackathonReason]");
-    await expect(response).toHaveAccessibleName(
-        /~150 words\. A response to this question is required to be eligible for the beginner-level prize\.$/
-    );
+    await expect(response).toHaveAccessibleName(/~150 words$/);
+    await expect(
+        page.getByText(
+            "A response to this question is required to be eligible for the beginner-level prize.",
+            { exact: true }
+        )
+    ).toBeVisible();
     await expect(response).toHaveAttribute("maxlength", "1500");
     await expect(response).toHaveAccessibleDescription("1500 characters left");
     await response.fill(" ".repeat(10));
@@ -684,7 +688,7 @@ test("one area suffices to submit with optional answers blank", async ({
     });
     await expect(attending).toHaveCSS(
         "text-shadow",
-        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+        "rgba(28, 10, 73, 0.8) 0px 6px 0px"
     );
     await expect(
         page
@@ -701,7 +705,7 @@ test("one area suffices to submit with optional answers blank", async ({
     const review = page.getByRole("heading", { name: "REVIEW & SUBMIT" });
     await expect(review).toHaveCSS(
         "text-shadow",
-        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+        "rgb(28, 49, 50) 0px 6px 0px"
     );
     await expect(
         page.getByRole("checkbox", {
@@ -779,8 +783,28 @@ test("one area suffices to submit with optional answers blank", async ({
     ]);
     await expect(page).toHaveURL(/#confirmation$/);
     await expect(
-        page.getByRole("link", { name: "Go to Pro Level Challenge" })
+        page.getByText("Application Submitted!", { exact: true })
     ).toBeVisible();
+    await expect(
+        page.getByText("Thank you for applying to HackIllinois 2027!")
+    ).toBeVisible();
+    await expect(
+        page.getByText("Status updates will be sent to your email.")
+    ).toBeVisible();
+    await expect(
+        page.getByText(
+            "Stay tuned for more HackIllinois news on our social media!"
+        )
+    ).toBeVisible();
+    for (const [network, icon] of [
+        ["Instagram", "instagram"],
+        ["LinkedIn", "linkedin"],
+        ["X / Twitter", "twitter"]
+    ]) {
+        await expect(
+            page.getByRole("link", { name: network }).locator("img")
+        ).toHaveAttribute("src", `/registration/icons/${icon}.svg`);
+    }
     expect(submitted[0]).toMatchObject({
         email: signInEmail,
         race: ["Hispanic or Latinx", "White"],

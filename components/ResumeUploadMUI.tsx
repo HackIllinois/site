@@ -166,11 +166,13 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
                     component="span"
                     aria-live="polite"
                     sx={{
-                        fontFamily: "Montserrat, sans-serif",
-                        fontWeight: 600,
-                        fontSize: "14px",
-                        color: "#333",
+                        color: "#9E9E9E",
                         textAlign: "center",
+                        fontFamily: "var(--font-manrope), Manrope, sans-serif",
+                        fontSize: "20px",
+                        fontStyle: "normal",
+                        fontWeight: 400,
+                        lineHeight: "normal",
                         maxWidth: "100%",
                         overflowWrap: "anywhere"
                     }}

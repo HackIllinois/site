@@ -116,6 +116,7 @@ type RegistrationBackgroundProps = {
     next?: RegistrationBackgroundArt | null;
     /** Soft-focus the art, in CSS pixels. Used by the loading and 404 backdrops. */
     blurPx?: number;
+    shadeColor?: string;
     shadeOpacity?: number;
     stableViewport?: boolean;
 };
@@ -131,6 +132,7 @@ const RegistrationBackground = ({
     background,
     next = null,
     blurPx = 0,
+    shadeColor = "#000000",
     shadeOpacity = 0.2,
     stableViewport = false
 }: RegistrationBackgroundProps) => {
@@ -217,11 +219,13 @@ const RegistrationBackground = ({
                 )}
             <div
                 aria-hidden
+                data-registration-background-shade
                 style={{
                     ...LAYER_STYLE,
                     zIndex: 1,
                     pointerEvents: "none",
-                    backgroundColor: `rgba(0, 0, 0, ${shadeOpacity})`
+                    backgroundColor: shadeColor,
+                    opacity: shadeOpacity
                 }}
             />
         </div>
