@@ -114,16 +114,16 @@ test("registration keeps the shared navbar position and spacing below the horses
     await page.goto("/register/general");
     const heading = page.getByRole("heading", { name: "Personal Details" });
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveCSS("-webkit-text-stroke-width", "1px");
+    await expect(heading).toHaveCSS("-webkit-text-stroke-width", "0px");
     await expect(heading).toHaveCSS(
         "text-shadow",
-        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+        "rgba(97, 19, 13, 0.8) 0px 6px 0px"
     );
+    await expect(heading).toHaveCSS("letter-spacing", "3px");
 
-    const shade = page.locator(
-        'picture:has(img[src$="/personal_info-1280.webp"]) ~ div[aria-hidden]'
-    );
-    await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+    const shade = page.locator("[data-registration-background-shade]");
+    await expect(shade).toHaveCSS("background-color", "rgb(138, 49, 15)");
+    await expect(shade).toHaveCSS("opacity", "0.65");
 
     await page.evaluate(() => document.fonts.ready);
     const header = (await banner.boundingBox())!;

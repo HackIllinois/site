@@ -30,6 +30,7 @@ import Loading from "@/components/Loading/Loading";
 import RegistrationBackground from "@/components/RegistrationBackground/RegistrationBackground";
 import { useRegistrationAuth } from "@/hooks/use-registration-auth";
 import theme from "@/theme";
+import { manrope } from "@/theme/fonts";
 import {
     AnalyticsEvents,
     createActiveTimer,
@@ -136,13 +137,7 @@ export const GeneralRegistration = () => {
                     />
                 );
             case 5:
-                return (
-                    <Confirmation
-                        formik={formik}
-                        onSetErrorMessage={setErrorMessage}
-                        onShowErrorAlert={setShowErrorAlert}
-                    />
-                );
+                return <Confirmation />;
             default:
                 return <div>Unknown step</div>;
         }
@@ -646,7 +641,8 @@ export const GeneralRegistration = () => {
                     the stage sunset, crossfaded between steps. */}
                 <RegistrationBackground
                     background={steps[currentStep]}
-                    shadeOpacity={0.45}
+                    shadeColor={steps[currentStep].shadeColor}
+                    shadeOpacity={0.65}
                     stableViewport={isConfirmation}
                     next={steps[currentStep + 1] ?? null}
                 />
@@ -666,9 +662,38 @@ export const GeneralRegistration = () => {
                     />
                     <Box
                         sx={{
+                            "--registration-title-shadow":
+                                steps[currentStep].titleShadowColor,
                             pt: { xs: 3, md: 5 },
                             mb: 4,
-                            fontFamily: "Montserrat"
+                            "& .MuiFormLabel-root": {
+                                color: "#FFF",
+                                textAlign: "left",
+                                fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                fontSize: "20px",
+                                fontStyle: "normal",
+                                fontWeight: 400,
+                                lineHeight: "normal",
+                                "&.Mui-focused, &.Mui-error, &.Mui-disabled": {
+                                    color: "#FFF"
+                                },
+                                "& > span": {
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                    fontSize: "20px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal"
+                                }
+                            },
+                            "& .MuiFormLabel-root > .MuiTypography-root, & .MuiFormHelperText-root, & .MuiFormControlLabel-label":
+                                {
+                                    color: "#FFF",
+                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                    fontSize: "16px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal"
+                                }
                         }}
                         onFocusCapture={handleFieldFocus}
                     >

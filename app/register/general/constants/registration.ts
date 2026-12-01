@@ -13,6 +13,8 @@ export type Step = RegistrationBackgroundArt & {
     /** Short label for nav plaques (fits 260×66 arrow). */
     navLabel: string;
     color: string;
+    shadeColor: string;
+    titleShadowColor: string;
     /** Textured plaque theme matching the stage sunset background. */
     buttonTheme: NavButtonThemeId;
 };
@@ -24,6 +26,8 @@ export const steps: Step[] = [
         name: "Personal Details",
         navLabel: "PERSONAL",
         color: "#3A2541",
+        shadeColor: "#8A310F",
+        titleShadowColor: "rgba(97, 19, 13, 0.8)",
         buttonTheme: "sunset1"
     },
     {
@@ -32,6 +36,8 @@ export const steps: Step[] = [
         name: "Background Information",
         navLabel: "BACKGROUND",
         color: "#7A1F6E",
+        shadeColor: "#6F124D",
+        titleShadowColor: "rgba(81, 11, 62, 0.8)",
         buttonTheme: "sunset2"
     },
     {
@@ -40,6 +46,8 @@ export const steps: Step[] = [
         name: "Application Questions",
         navLabel: "APPLICATION",
         color: "#01313B",
+        shadeColor: "#49145F",
+        titleShadowColor: "rgba(58, 11, 81, 0.8)",
         buttonTheme: "sunset6"
     },
     {
@@ -48,6 +56,8 @@ export const steps: Step[] = [
         name: "Attending HackIllinois",
         navLabel: "ATTENDING",
         color: "#87304E",
+        shadeColor: "#25144F",
+        titleShadowColor: "rgba(28, 10, 73, 0.8)",
         buttonTheme: "sunset7"
     },
     {
@@ -56,6 +66,8 @@ export const steps: Step[] = [
         name: "Review & Submit",
         navLabel: "REVIEW",
         color: "#983300",
+        shadeColor: "#125479",
+        titleShadowColor: "#1C3132",
         buttonTheme: "ocean"
     },
     {
@@ -64,6 +76,8 @@ export const steps: Step[] = [
         name: "Confirmation",
         navLabel: "CONFIRMATION",
         color: "#480021",
+        shadeColor: "#8A310F",
+        titleShadowColor: "#1C3132",
         buttonTheme: "sunset7"
     }
 ];

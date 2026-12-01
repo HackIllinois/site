@@ -19,7 +19,8 @@ import {
     US_COUNTRY_OPTION
 } from "@/util/options";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
-import { Box, Grid } from "@mui/material";
+import { manrope } from "@/theme/fonts";
+import { Box, Grid, Typography } from "@mui/material";
 import { FormikProps } from "formik";
 import SectionHeader from "../components/SectionHeader";
 import {
@@ -312,7 +313,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                         <TextInput
                             name="firstHackathonReason"
                             label="Why would you like to participate in HackIllinois as your first hackathon?"
-                            sublabel={`~150 words. ${BEGINNER_PRIZE_NOTE}`}
+                            sublabel="~150 words"
                             accentColor={accentColor}
                             multiline
                             required
@@ -332,6 +333,19 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                                 RESPONSE_LIMITS.firstHackathonReason
                             }
                         />
+                        <Typography
+                            sx={{
+                                mt: 1,
+                                color: "#FFF",
+                                fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                fontSize: "16px",
+                                fontStyle: "normal",
+                                fontWeight: 400,
+                                lineHeight: "normal"
+                            }}
+                        >
+                            {BEGINNER_PRIZE_NOTE}
+                        </Typography>
                     </Grid>
                 )}
             </Grid>

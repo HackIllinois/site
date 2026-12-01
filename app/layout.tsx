@@ -8,6 +8,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
     montserrat,
+    inter,
+    manrope,
     tsukimi,
     jersey,
     oswald,
@@ -88,7 +90,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </head>
             <body
                 data-site-layout={isFrontier ? "frontier" : "standard"}
-                className={`${montserrat.variable} ${tsukimi.variable} ${jersey.variable} ${oswald.variable} ${rye.variable} ${specialElite.variable}
+                className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${tsukimi.variable} ${jersey.variable} ${oswald.variable} ${rye.variable} ${specialElite.variable}
                             ${montserrat.className}`} // compatibility
             >
                 <Analytics />
