@@ -78,12 +78,51 @@
             text-underline-offset: 4px;
         }
     }
-    a:last-child {
-        background: rgba(232, 228, 236, 0.86);
-        color: #120f14;
-        padding: 0.48em 0.65em;
-        text-shadow: none;
+}
+// Figma navbar CTA: black fill, gradient stroke, playing-cards mark.
+.outlawsCta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62em;
+    padding: 0.5em 0.62em;
+    color: #fff;
+    background: #000;
+    border-radius: 4px;
+    text-decoration: none;
+    text-shadow: none;
+    position: relative;
+    isolation: isolate;
+    line-height: 1;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+            135deg,
+            #ffc89a 0%,
+            #ff8ecd 52%,
+            #c9a0ff 100%
+        );
+        pointer-events: none;
+        -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
     }
+}
+.outlawsIcon {
+    display: block;
+    width: 1.25em;
+    height: auto;
+    flex-shrink: 0;
+}
+.links a.outlawsCta:hover {
+    text-decoration: none;
+    filter: brightness(1.08);
 }
 .toggle {
     display: none;
@@ -137,9 +176,13 @@
         display: grid;
         gap: 0;
     }
-    .links a,
-    .links a:last-child {
+    .links a {
         display: block;
         padding: 11px 15px;
+    }
+    .links a.outlawsCta {
+        display: inline-flex;
+        width: fit-content;
+        margin: 4px 7px 8px;
     }
 }

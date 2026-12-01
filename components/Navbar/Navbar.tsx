@@ -131,6 +131,11 @@ export default function Navbar() {
                             key={href}
                             href={href}
                             prefetch={false}
+                            className={
+                                label === "HackOutlaws"
+                                    ? styles.outlawsCta
+                                    : undefined
+                            }
                             aria-current={
                                 path === href
                                     ? "page"
@@ -172,6 +177,16 @@ export default function Navbar() {
                                 `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
                             )}
                         >
+                            {label === "HackOutlaws" && (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                    className={styles.outlawsIcon}
+                                    src="/nav/hackoutlaws-cards.svg"
+                                    alt=""
+                                    width={20}
+                                    height={18}
+                                />
+                            )}
                             {label}
                         </Link>
                     ))}
