@@ -14,9 +14,9 @@ export default function WantedPoster({
 }) {
     const { bestScore, passPoints, normalizedScore, passed } = status;
     const progress =
-        passPoints !== undefined
+        typeof passPoints === "number"
             ? bestScore / passPoints
-            : normalizedScore === null
+            : passPoints === null || normalizedScore === null
               ? null
               : normalizedScore / passRatio;
     const fillPercent = Math.min(progress ?? 0, 1) * 100;
@@ -26,7 +26,7 @@ export default function WantedPoster({
         note = `You passed Tier ${status.tier}. Your best score is saved.`;
     } else if (progress === null) {
         note =
-            "The house score for your floor plan isn’t posted yet. Your scores are saved; once it’s posted, upload again to be checked against the bar.";
+            "The house score for your floor plan isn’t posted yet. Your scores are saved; your target will appear once the floor plan is calibrated.";
     } else {
         note = `Reach ${target} to pass Tier ${status.tier}.`;
     }
