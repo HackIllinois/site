@@ -80,7 +80,13 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
     await expect(page.getByLabel("Selected tier status")).toContainText(
         "Reach 837 points"
     );
-    for (const tier of [1, 2]) {
+    await expect(page.getByText("Tier 1: Solo Mission")).toBeVisible();
+    await expect(page.getByText("Tier 2: Full Crew")).toHaveCount(0);
+    await expect(page.getByText("Tier 3 starts with 0 coins")).toHaveCount(0);
+    await expect(
+        page.getByText(/Pass all three tiers to qualify/)
+    ).toBeVisible();
+    for (const tier of [1, 2, 3]) {
         await page.locator('input[type="file"]').setInputFiles({
             name: "plan.json",
             mimeType: "application/json",
@@ -95,12 +101,23 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
             page.getByText(`points on tier${tier}-sample`)
         ).toBeVisible();
         await expect(page.getByText("3 / 3", { exact: true })).toBeVisible();
-        await page
-            .getByRole("link", { name: `Continue to Tier ${tier + 1}` })
-            .click();
-        await expect(
-            page.getByRole("button", { name: "Submit plan", exact: true })
-        ).toBeDisabled();
+        if (tier < 3) {
+            await expect(page.getByText("Welcome to the gang")).toHaveCount(0);
+            await page
+                .getByRole("link", { name: `Continue to Tier ${tier + 1}` })
+                .click();
+            await expect(
+                page.getByRole("button", { name: "Submit plan", exact: true })
+            ).toBeDisabled();
+            await expect(page.getByLabel("Selected tier status")).toContainText(
+                `Reach ${tier === 1 ? "4,050" : "6,724"} points`
+            );
+            await expect(
+                page.getByText(
+                    tier === 1 ? "Tier 2: Full Crew" : "Tier 3: Saloon Heist"
+                )
+            ).toBeVisible();
+        }
         if (tier === 1) {
             const downloaded = page.waitForEvent("download");
             await page
@@ -114,23 +131,11 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
         }
     }
     await expect(
-        page.getByRole("button", { name: "Tier 3 Available" })
+        page.getByRole("button", { name: "Tier 3 Passed" })
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
-        page.getByText(/Pass all three tiers to qualify/)
+        page.getByText(/You passed all three tiers and qualified/)
     ).toBeVisible();
-    await expect(page.getByText(/You qualified for Pro Level/)).toHaveCount(0);
-    await page.locator('input[type="file"]').setInputFiles({
-        name: "plan.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(
-            JSON.stringify({ instance: "tier3-sample", routes: {} })
-        )
-    });
-    await page
-        .getByRole("button", { name: "Submit plan", exact: true })
-        .click();
-    await expect(page.getByText(/You qualified for Pro Level/)).toBeVisible();
     await page.getByRole("button", { name: "Tier 1 Passed" }).click();
     await expect(page.getByText("points on tier1-sample")).toBeVisible();
 });
