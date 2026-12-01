@@ -221,7 +221,7 @@ export type ChallengeTierProgress = {
 
 export type ChallengeTierStatus = ChallengeTierProgress & {
     tier: ChallengeTier;
-    passPoints?: number;
+    passPoints?: number | null;
     passed: boolean;
     unlocked: boolean;
 };
