@@ -3,6 +3,7 @@
 import Loading from "@/components/Loading/Loading";
 import RegistrationBackground from "@/components/RegistrationBackground/RegistrationBackground";
 import { registrationBackgrounds } from "@/modules/RegistrationBackgrounds";
+import { track, trackClick } from "@/util/analytics";
 import { authenticate, devLogin, getDevUsers } from "@/util/api";
 import { LOCAL_AUTH_ENABLED } from "@/util/api-config";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
@@ -38,6 +39,7 @@ const authButtonSx = {
 };
 
 const REDIRECT_ATTEMPTED_KEY = "googleAuthRedirectAttempted";
+const INCOMPLETE_SIGN_IN = "Sign in could not be completed. Please try again.";
 
 type LocalSignInMode = "existing" | "fresh";
 
@@ -62,7 +64,7 @@ const GithubAuthPage = ({
                 : `Sign in error: ${errorParam}. Please try again.`;
         }
         if (sessionStorage.getItem(REDIRECT_ATTEMPTED_KEY)) {
-            return "Sign in could not be completed. Please try again.";
+            return INCOMPLETE_SIGN_IN;
         }
         return "";
     });
@@ -75,6 +77,15 @@ const GithubAuthPage = ({
         const urlParams = new URLSearchParams(window.location.search);
         const errorParam = urlParams.get("error");
         if (errorParam || sessionStorage.getItem(REDIRECT_ATTEMPTED_KEY)) {
+            // The visitor came back from Google without a sign-in.
+            track("login_failed", {
+                reason:
+                    errorParam === "access_denied"
+                        ? "cancelled"
+                        : errorParam
+                          ? "provider_error"
+                          : "not_completed"
+            });
             return;
         }
 
@@ -138,6 +149,12 @@ const GithubAuthPage = ({
 
     if (!LOCAL_AUTH_ENABLED) {
         if (signInError) {
+            const canOpenOfficialRegistration =
+                signInError === INCOMPLETE_SIGN_IN &&
+                typeof window !== "undefined" &&
+                window.location.pathname === "/register/general" &&
+                window.location.hostname.endsWith(".systems-f4f.workers.dev");
+
             return (
                 <Box
                     sx={{
@@ -152,15 +169,27 @@ const GithubAuthPage = ({
                     }}
                 >
                     <Alert severity="error" sx={{ mb: 3, maxWidth: 500 }}>
-                        {signInError}
+                        {canOpenOfficialRegistration
+                            ? "Sign in could not be completed. Your browser may be blocking the preview’s sign-in cookie."
+                            : signInError}
                     </Alert>
                     <Button
                         variant="contained"
                         onClick={handleRetryGoogleAuth}
                         sx={authButtonSx}
+                        {...trackClick("registration_login_retry")}
                     >
                         Try signing in with Google again
                     </Button>
+                    {canOpenOfficialRegistration && (
+                        <Button
+                            href="https://register.hackillinois.org/register"
+                            variant="contained"
+                            sx={{ ...authButtonSx, mt: 2 }}
+                        >
+                            Open official registration
+                        </Button>
+                    )}
                 </Box>
             );
         }
@@ -179,6 +208,8 @@ const GithubAuthPage = ({
             <RegistrationBackground
                 background={registrationBackgrounds.auth}
                 next={registrationBackgrounds.personal_info}
+                shadeColor="#35113F"
+                shadeOpacity={0.65}
             />
             <Box
                 sx={{

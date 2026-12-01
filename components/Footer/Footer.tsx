@@ -1,4 +1,5 @@
 import { MLH_CODE_OF_CONDUCT_URL } from "@/app/register/general/constants/registration";
+import { trackClick } from "@/util/analytics";
 import Link from "next/link";
 import styles from "./Footer.module.scss";
 
@@ -12,6 +13,7 @@ const Footer = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.link}
+                        {...trackClick("footer_mlh_code_of_conduct")}
                     >
                         MLH Code of Conduct
                     </a>
@@ -25,6 +27,7 @@ const Footer = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.link}
+                        {...trackClick("footer_info_site")}
                     >
                         HackIllinois Info Site
                     </a>
@@ -36,6 +39,7 @@ const Footer = () => {
                     <a
                         href="mailto:contact@hackillinois.org"
                         className={styles.link}
+                        {...trackClick("footer_contact_email")}
                     >
                         Contact Us
                     </a>
@@ -48,6 +52,7 @@ const Footer = () => {
                         href="/legal"
                         prefetch={false}
                         className={styles.link}
+                        {...trackClick("footer_legal")}
                     >
                         Legal
                     </Link>
@@ -61,6 +66,7 @@ const Footer = () => {
                             rel="noopener noreferrer"
                             aria-label="HackIllinois on Instagram"
                             className={styles.iconLink}
+                            {...trackClick("footer_instagram")}
                         >
                             <svg
                                 viewBox="0 0 24 24"
@@ -76,6 +82,7 @@ const Footer = () => {
                             rel="noopener noreferrer"
                             aria-label="HackIllinois on LinkedIn"
                             className={styles.iconLink}
+                            {...trackClick("footer_linkedin")}
                         >
                             <svg
                                 viewBox="0 0 24 24"

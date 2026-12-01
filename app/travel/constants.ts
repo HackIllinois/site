@@ -12,3 +12,8 @@ export const STATE_REIMBURSEMENT: Record<string, number> = Object.fromEntries(
         states.map(state => [state, Number(amount)])
     )
 );
+
+// The US map's drawing size. Its placeholder uses the same box, so the page
+// doesn't shift when the real map loads.
+export const MAP_WIDTH = 800;
+export const MAP_HEIGHT = 520;

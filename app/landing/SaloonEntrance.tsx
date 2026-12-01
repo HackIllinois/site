@@ -9,6 +9,7 @@ import {
     useMotionValueEvent,
     useTransform
 } from "motion/react";
+import { trackClick, trackSection } from "@/util/analytics";
 import styles from "../page.module.scss";
 import BackgroundSlices, {
     desertSlices,
@@ -437,6 +438,13 @@ export default function SaloonEntrance({
                                         style={{
                                             visibility: frameVisibilities[i]
                                         }}
+                                        // Analytics: the doorway reaches the
+                                        // middle of the screen as the scene
+                                        // pins. One frame is enough to mark.
+                                        {...(i === 0 &&
+                                            trackSection(
+                                                "landing_saloon_door"
+                                            ))}
                                     >
                                         <SequenceImage
                                             name={`saloon-doors-${state}`}
@@ -448,6 +456,7 @@ export default function SaloonEntrance({
                                     href="/challenge"
                                     className={styles.challengeHotspot}
                                     aria-label="Learn more about HackOutlaws"
+                                    {...trackClick("landing_saloon_door")}
                                 />
                             </motion.div>
                         </div>

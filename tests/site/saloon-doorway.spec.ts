@@ -1,15 +1,20 @@
 import { expect, test } from "@playwright/test";
 
+const roomArtSelector =
+    'img[src$="/bg-saloon-1.webp"], picture:has(source[srcset*="/bg-saloon-1.webp"]) img';
+
 test("the saloon wall is continuous through the doorway and its scroll handoff", async ({
     page
 }) => {
     await page.goto("/");
-    const roomArt = page.locator('img[src$="/bg-saloon-1.webp"]');
+    const roomArt = page.locator(roomArtSelector);
     await expect(roomArt).toHaveCount(2);
 
     const walls = await roomArt.evaluateAll(images =>
         images.map(image => {
-            const cover = getComputedStyle(image.parentElement!, "::after");
+            const layer =
+                image.closest("picture")?.parentElement ?? image.parentElement;
+            const cover = getComputedStyle(layer!, "::after");
             return {
                 color: cover.backgroundColor,
                 height: parseFloat(cover.height),
@@ -55,14 +60,12 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
         expect(mount.tipY).toBeCloseTo(9 / 504, 2);
     }
 
-    await page.waitForFunction(() => {
-        const zoomArt = document.querySelectorAll(
-            'img[src$="/bg-saloon-1.webp"]'
-        )[1];
+    await page.waitForFunction(selector => {
+        const zoomArt = document.querySelectorAll(selector)[1];
         return (
             zoomArt.getBoundingClientRect().width > zoomArt.clientWidth * 0.25
         );
-    });
+    }, roomArtSelector);
 
     await page.locator('[class*="_doorTrack__"]').evaluate(async track => {
         const scene = track.firstElementChild as HTMLElement;

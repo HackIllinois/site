@@ -1,4 +1,4 @@
-import { Montserrat } from "next/font/google";
+import { Inter, Manrope, Montserrat } from "next/font/google";
 import { Tsukimi_Rounded } from "next/font/google";
 import { Jersey_10 } from "next/font/google";
 import { Rye, Special_Elite } from "next/font/google";
@@ -8,6 +8,18 @@ export const montserrat = Montserrat({
     subsets: ["latin"],
     display: "swap",
     variable: "--font-montserrat"
+});
+
+export const inter = Inter({
+    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-inter"
+});
+
+export const manrope = Manrope({
+    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-manrope"
 });
 
 export const tsukimi = Tsukimi_Rounded({

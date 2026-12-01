@@ -265,7 +265,19 @@ const AttendingHack = ({ formik, accentColor }: AttendingHackProps) => {
                 </Grid>
 
                 <Grid size={12}>
-                    <FormLabel component="p" sx={{ color: "white", m: 0 }}>
+                    <FormLabel
+                        component="p"
+                        sx={{
+                            color: "#FFF",
+                            m: 0,
+                            fontFamily:
+                                "var(--font-manrope), Manrope, sans-serif",
+                            fontSize: "16px",
+                            fontStyle: "normal",
+                            fontWeight: 400,
+                            lineHeight: "normal"
+                        }}
+                    >
                         Interested in building a hardware project during the
                         hackathon? Fill out this{" "}
                         <Link

@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import ErrorSnackbar from "@/components/ErrorSnackbar/ErrorSnackbar";
 import Loading from "@/components/Loading/Loading";
+import { NO_REPLAY_CLASS, track } from "@/util/analytics";
 import {
     acceptAdmissionRSVP,
     loadAdmissionRSVP,
@@ -71,6 +72,8 @@ const tabletFormInputSx = {
 const Rsvp = () => {
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    // Keeps a retry after a failed token refresh from counting the accept twice.
+    const acceptTracked = useRef(false);
 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -102,6 +105,10 @@ const Rsvp = () => {
                 setResumeFile(null);
                 setResumeError(true);
                 setErrorMessage("Please upload a PDF or DOCX file.");
+                track("resume_upload_failed", {
+                    location: "profile_setup",
+                    reason: "wrong_type"
+                });
                 return;
             }
 
@@ -109,6 +116,10 @@ const Rsvp = () => {
                 setResumeFile(null);
                 setResumeError(true);
                 setErrorMessage("File must be 4MB or smaller.");
+                track("resume_upload_failed", {
+                    location: "profile_setup",
+                    reason: "too_large"
+                });
                 return;
             }
 
@@ -186,9 +197,14 @@ const Rsvp = () => {
                 if (rsvpData?.response === "ACCEPTED") {
                     // Update the profile
                     await updateProfile(body);
+                    track("profile_updated");
                 } else {
                     // Accept the RSVP with the profile data
                     await acceptAdmissionRSVP(body);
+                    if (!acceptTracked.current) {
+                        acceptTracked.current = true;
+                        track("rsvp_accepted");
+                    }
                     // Update the user's auth token
                     await postAuthRefresh();
                 }
@@ -212,11 +228,14 @@ const Rsvp = () => {
     const handleSubmitWithValidation = async () => {
         let hasError = false;
         let firstErrorElement: HTMLElement | null = null;
+        // Field names only, for analytics.
+        const failedFields: string[] = [];
 
         // Check resume validation (only required for new RSVP, optional when editing)
         if (!resumeFile && rsvpData?.response !== "ACCEPTED") {
             setResumeError(true);
             hasError = true;
+            failedFields.push("resume");
             firstErrorElement = document.querySelector(
                 '[name="resume-upload"]'
             );
@@ -235,6 +254,7 @@ const Rsvp = () => {
                     if (err.path) touchedFields[err.path] = true;
                 });
                 formik.setTouched(touchedFields);
+                failedFields.push(...Object.keys(touchedFields));
 
                 // Get the first error field if we don't already have one from resume
                 if (!firstErrorElement) {
@@ -246,6 +266,10 @@ const Rsvp = () => {
                     }
                 }
             }
+        }
+
+        if (failedFields.length > 0) {
+            track("profile_setup_validation_failed", { fields: failedFields });
         }
 
         // If there are any errors, scroll to the first one
@@ -263,6 +287,7 @@ const Rsvp = () => {
 
         // If user has reimbursement > $0, show confirmation modal
         if (mode === "accept" && reimbursementAmount > 0) {
+            track("rsvp_confirm_shown");
             setShowConfirmDialog(true);
         } else {
             // If no reimbursement, submit directly
@@ -277,6 +302,7 @@ const Rsvp = () => {
     };
 
     const handleConfirmCancel = () => {
+        track("rsvp_confirm_cancelled");
         setShowConfirmDialog(false);
     };
 
@@ -341,6 +367,9 @@ const Rsvp = () => {
                 return;
             }
 
+            track("profile_setup_viewed", {
+                mode: rsvpData.response === "ACCEPTED" ? "edit" : "accept"
+            });
             setLoading(false);
         } catch (error: any) {
             if (
@@ -374,6 +403,7 @@ const Rsvp = () => {
     return (
         <>
             <Box
+                className={NO_REPLAY_CLASS}
                 sx={{
                     minHeight: "100vh",
                     width: "100vw",

@@ -2,6 +2,7 @@
 import { Box, Container, IconButton, Modal, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useState } from "react";
+import { track } from "@/util/analytics";
 import Image from "next/image";
 import { StaffCard } from "@/components/StaffCard/StaffCard";
 import { getMentors } from "@/util/api";
@@ -120,15 +121,18 @@ const Mentors = () => {
                                 photoSrc={
                                     profile.imageUrl || DEFAULT_MENTOR_IMAGE_URL
                                 }
-                                onClick={() =>
+                                onClick={() => {
+                                    track("staff_card_opened", {
+                                        page: "mentors"
+                                    });
                                     setActivePerson({
                                         name: profile.name,
                                         description: profile.description,
                                         imageUrl:
                                             profile.imageUrl ||
                                             DEFAULT_MENTOR_IMAGE_URL
-                                    })
-                                }
+                                    });
+                                }}
                             />
                         ))}
                 </Box>

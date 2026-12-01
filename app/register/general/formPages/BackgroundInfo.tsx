@@ -1,6 +1,7 @@
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import SelectTextInput from "@/components/SelectTextInputMUI";
 import TextInput from "@/components/TextInputMUI";
+import { NO_REPLAY_CLASS } from "@/util/analytics";
 import {
     countryOptions,
     FIRST_HACKATHON_OPTION,
@@ -18,10 +19,12 @@ import {
     US_COUNTRY_OPTION
 } from "@/util/options";
 import { RegistrationApplicationDraftBodyForm } from "@/util/types";
-import { Box, Grid } from "@mui/material";
+import { manrope } from "@/theme/fonts";
+import { Box, Grid, Typography } from "@mui/material";
 import { FormikProps } from "formik";
 import SectionHeader from "../components/SectionHeader";
 import {
+    BEGINNER_PRIZE_NOTE,
     OTHER_SCHOOL_OPTION,
     RESPONSE_LIMITS
 } from "../constants/registration";
@@ -46,7 +49,8 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
             />
 
             <Grid container columnSpacing={3} rowSpacing={{ xs: 2, md: 3 }}>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                {/* Session replay must not record these answers. */}
+                <Grid size={{ xs: 12, sm: 6 }} className={NO_REPLAY_CLASS}>
                     <SelectTextInput
                         name="gender"
                         label="Gender"
@@ -59,7 +63,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                         helperText={touched.gender ? errors.gender : ""}
                     />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12, sm: 6 }} className={NO_REPLAY_CLASS}>
                     <SelectTextInput
                         name="race"
                         label="Race / Ethnicity"
@@ -251,7 +255,7 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                     </Grid>
                 )}
 
-                <Grid size={12}>
+                <Grid size={12} className={NO_REPLAY_CLASS}>
                     <RadioSelectGroup
                         name="underrepresented"
                         label="Do you identify as part of an underrepresented group in the technology industry?"
@@ -329,6 +333,19 @@ const BackgroundInfo = ({ formik, accentColor }: BackgroundInfoProps) => {
                                 RESPONSE_LIMITS.firstHackathonReason
                             }
                         />
+                        <Typography
+                            sx={{
+                                mt: 1,
+                                color: "#FFF",
+                                fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                                fontSize: "16px",
+                                fontStyle: "normal",
+                                fontWeight: 400,
+                                lineHeight: "normal"
+                            }}
+                        >
+                            {BEGINNER_PRIZE_NOTE}
+                        </Typography>
                     </Grid>
                 )}
             </Grid>

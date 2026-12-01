@@ -5,6 +5,7 @@ import {
     PRIORITY_DEADLINE
 } from "@/app/register/general/constants/registration";
 import useWindowSize from "@/hooks/use-window-size";
+import { track, trackClick, trackSection } from "@/util/analytics";
 import { downloadChallengeWorld, loadChallengeStatus } from "@/util/api";
 import {
     ChallengeErrorBody,
@@ -17,8 +18,7 @@ import CodeIcon from "@mui/icons-material/Code";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import Confetti from "react-confetti";
 import ChallengeGate, {
     SaloonLoading,
@@ -84,11 +84,40 @@ function Saloon() {
             );
     }, []);
 
+    // One time, when the challenge is first on screen.
+    const viewTracked = useRef(false);
+    useEffect(() => {
+        if (!status || viewTracked.current) return;
+        viewTracked.current = true;
+        const tiers = playableTiers(status);
+        const shown =
+            tiers.find(tier => tier.tier === selectedTier && tier.unlocked) ??
+            tiers[0];
+        track("challenge_viewed", {
+            complete: status.complete,
+            attempts: shown.attempts
+        });
+    }, [status, selectedTier]);
+
+    // The API can refuse an applicant that ChallengeGate let through.
+    const blockedReason =
+        loadError?.error === "MissingPro"
+            ? "not_pro"
+            : loadError?.error === "NotFound"
+              ? "no_application"
+              : null;
+    useEffect(() => {
+        if (blockedReason) {
+            track("challenge_gate_blocked", { reason: blockedReason });
+        }
+    }, [blockedReason]);
+
     const handleDownload = async () => {
         setDownloading(true);
         setDownloadError(null);
         try {
             await downloadChallengeWorld(selectedTier);
+            track("challenge_world_downloaded", { tier: selectedTier });
         } catch (error) {
             setDownloadError(
                 (error as ChallengeErrorBody)?.message ??
@@ -107,6 +136,7 @@ function Saloon() {
                     heading="Pro Level only"
                     actionHref="/"
                     actionText="Back to town"
+                    actionTrack="challenge_gate_home"
                 >
                     Saloon Rush is the HackOutlaws Pro Level challenge, and your
                     application wasn’t submitted for Pro Level.
@@ -120,6 +150,7 @@ function Saloon() {
                     heading="Not so fast"
                     actionHref="/register/general"
                     actionText="Finish your application"
+                    actionTrack="challenge_gate_finish_application"
                 >
                     We couldn’t find a submitted application. Submit yours with
                     the Pro Level box ticked, then come back.
@@ -159,13 +190,29 @@ function Saloon() {
         (status.passRatio ?? DEFAULT_PASS_RATIO) * 100
     );
 
+    const tierPassPoints = current.passPoints;
+    const tierTarget =
+        tierPassPoints == null
+            ? `${passPercent}% of your floor plan's reference score`
+            : `${tierPassPoints.toLocaleString("en-US")} points`;
+    const worldFilename = `world-tier-${current.tier}.json`;
+
+    const tierRule =
+        current.passPoints === null
+            ? "Your target is pending. Your best score is saved."
+            : `Reach ${tierTarget} to pass Tier ${current.tier}.`;
+    const qualificationRule =
+        status.passRatio === 0.6
+            ? `Pro Level eligibility requires an average of ${passPercent}% of the reference scores across all live tiers if your HackIllinois application is accepted.`
+            : "Pass all three tiers to become eligible for Pro Level if your HackIllinois application is accepted.";
+
     const cards: CardSpec[] = [
         {
             rank: "A",
             suit: "♠",
             icon: <MapOutlinedIcon />,
             title: "Get the floor plan",
-            body: "Download world.json. It contains the map, orders, deadlines and available Hack-Outlaws."
+            body: "Each tier gives you a new, randomly assigned floor plan. After selecting a tier, download its world file and optimize your routes specifically for that floor plan."
         },
         {
             rank: "K",
@@ -186,7 +233,7 @@ function Saloon() {
             suit: "♦",
             icon: <AutoGraphIcon />,
             title: "Improve your score",
-            body: `Reach ${passPercent}% of the reference score to pass. You can submit again at any time.`
+            body: `${tierRule} You can submit again at any time.`
         }
     ];
 
@@ -240,7 +287,14 @@ function Saloon() {
                                         downloading ||
                                         submitting
                                     }
-                                    onClick={() => selectTier(tier.tier)}
+                                    onClick={() => {
+                                        if (tier.tier !== current.tier) {
+                                            track("challenge_tier_selected", {
+                                                tier: tier.tier
+                                            });
+                                        }
+                                        selectTier(tier.tier);
+                                    }}
                                 >
                                     Tier {tier.tier}
                                     <span>
@@ -263,9 +317,13 @@ function Saloon() {
                                 <FileDownloadOutlinedIcon aria-hidden="true" />
                                 {downloading
                                     ? "Fetching…"
-                                    : "Download world.json"}
+                                    : `Download ${worldFilename}`}
                             </button>
-                            <a href="#upload" className={styles.btnGhost}>
+                            <a
+                                href="#upload"
+                                className={styles.btnGhost}
+                                {...trackClick("challenge_upload_anchor")}
+                            >
                                 Upload a plan
                             </a>
                         </div>
@@ -277,12 +335,17 @@ function Saloon() {
                     </div>
                     <WantedPoster
                         status={current}
+                        target={tierTarget}
                         passRatio={status.passRatio}
                     />
                 </section>
 
                 {/* ---------- How it works ---------- */}
-                <section className={styles.section} aria-labelledby="how">
+                <section
+                    className={styles.section}
+                    aria-labelledby="how"
+                    {...trackSection("challenge_how")}
+                >
                     <h2 id="how" className={styles.sectionTitle}>
                         How the night works
                     </h2>
@@ -297,7 +360,11 @@ function Saloon() {
                 </section>
 
                 {/* ---------- House rules ---------- */}
-                <section className={styles.section} aria-labelledby="rules">
+                <section
+                    className={styles.section}
+                    aria-labelledby="rules"
+                    {...trackSection("challenge_rules")}
+                >
                     <h2 id="rules" className={styles.sectionTitle}>
                         Challenge rules
                     </h2>
@@ -394,13 +461,11 @@ function Saloon() {
 
                             <div className={styles.ledgerWide}>
                                 <h3 className={styles.ruleHeading}>
-                                    <span>♠</span> Your crew
+                                    <span>♠</span> Your crew for Tier{" "}
+                                    {current.tier}
                                 </h3>
                                 <div className={styles.crew}>
                                     <div className={styles.crewCard}>
-                                        <span className={styles.crewTag}>
-                                            Tier 1 · your gang
-                                        </span>
                                         <h4 style={{ marginTop: 8 }}>
                                             Pickpocket (speedster)
                                         </h4>
@@ -413,36 +478,40 @@ function Saloon() {
                                             <dd>Slows them down</dd>
                                         </dl>
                                     </div>
-                                    <div className={styles.crewCard}>
-                                        <h4 style={{ marginTop: 8 }}>
-                                            Disguiser
-                                        </h4>
-                                        <dl>
-                                            <dt>Speed</dt>
-                                            <dd>1 pace / min</dd>
-                                            <dt>Capacity</dt>
-                                            <dd>2 orders</dd>
-                                            <dt>Crowds</dt>
-                                            <dd>Ignore congestion</dd>
-                                            <dt>Edges</dt>
-                                            <dd>No exposed edges</dd>
-                                        </dl>
-                                    </div>
-                                    <div className={styles.crewCard}>
-                                        <h4 style={{ marginTop: 8 }}>
-                                            Heavy Lifter (hauler)
-                                        </h4>
-                                        <dl>
-                                            <dt>Speed</dt>
-                                            <dd>1.5 paces / min</dd>
-                                            <dt>Capacity</dt>
-                                            <dd>8 orders</dd>
-                                            <dt>Crowds</dt>
-                                            <dd>Affected</dd>
-                                            <dt>Edges</dt>
-                                            <dd>No narrow edges</dd>
-                                        </dl>
-                                    </div>
+                                    {current.tier >= 2 && (
+                                        <>
+                                            <div className={styles.crewCard}>
+                                                <h4 style={{ marginTop: 8 }}>
+                                                    Disguiser
+                                                </h4>
+                                                <dl>
+                                                    <dt>Speed</dt>
+                                                    <dd>1 pace / min</dd>
+                                                    <dt>Capacity</dt>
+                                                    <dd>2 orders</dd>
+                                                    <dt>Crowds</dt>
+                                                    <dd>Ignore congestion</dd>
+                                                    <dt>Edges</dt>
+                                                    <dd>No exposed edges</dd>
+                                                </dl>
+                                            </div>
+                                            <div className={styles.crewCard}>
+                                                <h4 style={{ marginTop: 8 }}>
+                                                    Heavy Lifter (hauler)
+                                                </h4>
+                                                <dl>
+                                                    <dt>Speed</dt>
+                                                    <dd>1.5 paces / min</dd>
+                                                    <dt>Capacity</dt>
+                                                    <dd>8 orders</dd>
+                                                    <dt>Crowds</dt>
+                                                    <dd>Affected</dd>
+                                                    <dt>Edges</dt>
+                                                    <dd>No narrow edges</dd>
+                                                </dl>
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
@@ -551,6 +620,7 @@ function Saloon() {
                     id="submission"
                     className={styles.section}
                     aria-labelledby="submission-title"
+                    {...trackSection("challenge_submission")}
                 >
                     <h2 id="submission-title" className={styles.sectionTitle}>
                         Submission and grading
@@ -563,11 +633,12 @@ function Saloon() {
                             Use any language or approach. The program you submit
                             is not graded directly; it only needs to produce a
                             <code>plan.json</code>. Download{" "}
-                            <code>world.json</code>, read the instance data, and
-                            write a route for each Hack-Outlaw you use.
+                            <code>{worldFilename}</code>, read the instance
+                            data, and write a route for each Hack-Outlaw you
+                            use.
                         </p>
                         <p className={styles.ruleText}>
-                            <code>world.json</code> contains{" "}
+                            <code>{worldFilename}</code> contains{" "}
                             <code>instance</code>,<code>shift_end</code>,{" "}
                             <code>nodes</code>,<code>edges</code>,{" "}
                             <code>drivers</code>
@@ -581,7 +652,7 @@ function Saloon() {
                         </p>
                         <div className={styles.paperwork}>
                             <CodeBlock
-                                filename="world.json (example)"
+                                filename={`${worldFilename} (example)`}
                                 code={EXAMPLE_WORLD}
                                 caption="The map and contracts available to your program."
                             />
@@ -589,12 +660,13 @@ function Saloon() {
                                 filename="plan.json"
                                 code={EXAMPLE_PLAN}
                                 copyable
-                                caption="Use the exact instance name and exact driver IDs from world.json."
+                                copyTrack="challenge_copy_plan"
+                                caption={`Use the exact instance name and driver IDs from ${worldFilename}.`}
                             />
                         </div>
                         <p className={styles.ruleText}>
                             In <code>plan.json</code>, <code>instance</code>{" "}
-                            must match <code>world.json</code>. The{" "}
+                            must match <code>{worldFilename}</code>. The{" "}
                             <code>routes</code>
                             object uses one driver ID as each key. Each route is
                             an array of timestamped commands. Routes may be
@@ -642,11 +714,8 @@ function Saloon() {
                             only your highest valid score is kept.
                         </p>
                         <p className={styles.ruleText}>
-                            Reach <strong>{passPercent}%</strong> of your floor
-                            plan’s reference score to pass that tier and unlock
-                            the next available tier. Pro Level qualification
-                            uses your average across all live tiers, with the
-                            same {passPercent}% threshold.
+                            {tierRule} Passing a tier unlocks the next available
+                            tier. {qualificationRule}
                         </p>
 
                         <h3
@@ -707,118 +776,138 @@ function Saloon() {
                             Tiers
                         </h3>
                         <div className={styles.crew}>
-                            <div className={styles.crewCard}>
-                                <h4>Tier 1: Solo Mission</h4>
-                                <p className={styles.ruleText}>
-                                    One Hack-Outlaw, about 15 contracts and no
-                                    route restrictions beyond its class. This
-                                    tier tests shortest paths and the sequencing
-                                    of pickups and dropoffs.
-                                </p>
-                            </div>
-                            <div className={styles.crewCard}>
-                                <h4>Tier 2: Full Crew</h4>
-                                <p className={styles.ruleText}>
-                                    Mixed classes, edge restrictions and more
-                                    contracts than the crew can carry. It tests
-                                    assignment, route trade-offs and choosing
-                                    which contracts to leave behind.
-                                </p>
-                            </div>
-                            <div className={styles.crewCard}>
-                                <h4>Tier 3: Saloon Heist</h4>
-                                <p className={styles.ruleText}>
-                                    Adds coins and power-ups to the routing
-                                    problem. It tests resource allocation on top
-                                    of assignment and sequencing.
-                                </p>
-                            </div>
+                            {current.tier === 1 && (
+                                <div
+                                    className={`${styles.crewCard} ${styles.tierSummary}`}
+                                >
+                                    <h4>Tier 1: Solo Mission</h4>
+                                    <p className={styles.ruleText}>
+                                        One Hack-Outlaw, about 15 contracts and
+                                        no route restrictions beyond its class.
+                                        This tier tests shortest paths and the
+                                        sequencing of pickups and dropoffs.
+                                    </p>
+                                </div>
+                            )}
+                            {current.tier === 2 && (
+                                <div
+                                    className={`${styles.crewCard} ${styles.tierSummary}`}
+                                >
+                                    <h4>Tier 2: Full Crew</h4>
+                                    <p className={styles.ruleText}>
+                                        Mixed classes, edge restrictions and
+                                        more contracts than the crew can carry.
+                                        It tests assignment, route trade-offs
+                                        and choosing which contracts to leave
+                                        behind.
+                                    </p>
+                                </div>
+                            )}
+                            {current.tier === 3 && (
+                                <div
+                                    className={`${styles.crewCard} ${styles.tierSummary}`}
+                                >
+                                    <h4>Tier 3: Saloon Heist</h4>
+                                    <p className={styles.ruleText}>
+                                        Adds coins and power-ups to the routing
+                                        problem. It tests resource allocation on
+                                        top of assignment and sequencing.
+                                    </p>
+                                </div>
+                            )}
                         </div>
-                        <p className={styles.ruleText}>
-                            Each tier contributes its best score divided by its
-                            reference score. An unplayed tier contributes zero
-                            to the average.
-                        </p>
-                        <p className={styles.ruleText}>
-                            Tier 3 starts with 0 coins. Deliveries on or before
-                            their deadline earn 50 coins; deliveries at least 10
-                            minutes early earn 100. Coins may be spent
-                            immediately on one of these power-ups:
-                        </p>
-                        <div className={styles.tableWrap}>
-                            <table className={styles.cmdTable}>
-                                <thead>
-                                    <tr>
-                                        <th>Power-up</th>
-                                        <th>Cost</th>
-                                        <th>Effect</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Big Belly Burger</td>
-                                        <td>300 coins</td>
-                                        <td>
-                                            One Hack-Outlaw moves 1.5× faster
-                                            for 30 minutes after activation.
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Refreshing Cactus Cocktail</td>
-                                        <td>150 coins</td>
-                                        <td>
-                                            Adds 15 minutes to one
-                                            contract&apos;s deadline.
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>Extra Satchel</td>
-                                        <td>400 coins</td>
-                                        <td>
-                                            Adds 2 cargo slots to one
-                                            Hack-Outlaw for the rest of the
-                                            shift.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <p className={styles.ruleText}>
-                            Tier 3 plans can include a <code>powerups</code>
-                            array. Each entry identifies an activation time{" "}
-                            <code>t</code>, a <code>type</code>, and a target.
-                            Use <code>big_belly_burger</code> or{" "}
-                            <code>extra_satchel</code> with a{" "}
-                            <code>driver</code> ID, or{" "}
-                            <code>cactus_cocktail</code> with an{" "}
-                            <code>order</code> ID. A power-up is bought and
-                            activated in one command. There is no inventory: the
-                            effect begins immediately. The grader verifies that
-                            coins earned by all earlier dropoffs cover the cost
-                            and that the referenced Hack-Outlaw or contract
-                            exists.
-                        </p>
-                        <p className={styles.ruleText}>
-                            Unaffordable or invalid power-ups are skipped and
-                            logged. The rest of the plan continues unless later
-                            commands depend on an effect that was skipped.
-                        </p>
+                        {current.tier === 3 && (
+                            <div className={styles.tierDetails}>
+                                <p className={styles.ruleText}>
+                                    Tier 3 starts with 0 coins. Deliveries on or
+                                    before their deadline earn 50 coins;
+                                    deliveries at least 10 minutes early earn
+                                    100. Coins may be spent immediately on one
+                                    of these power-ups:
+                                </p>
+                                <div className={styles.tableWrap}>
+                                    <table className={styles.cmdTable}>
+                                        <thead>
+                                            <tr>
+                                                <th>Power-up</th>
+                                                <th>Cost</th>
+                                                <th>Effect</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Big Belly Burger</td>
+                                                <td>300 coins</td>
+                                                <td>
+                                                    One Hack-Outlaw moves 1.5×
+                                                    faster for 30 minutes after
+                                                    activation.
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    Refreshing Cactus Cocktail
+                                                </td>
+                                                <td>150 coins</td>
+                                                <td>
+                                                    Adds 15 minutes to one
+                                                    contract&apos;s deadline.
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Extra Satchel</td>
+                                                <td>400 coins</td>
+                                                <td>
+                                                    Adds 2 cargo slots to one
+                                                    Hack-Outlaw for the rest of
+                                                    the shift.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className={styles.ruleText}>
+                                    Tier 3 plans can include a{" "}
+                                    <code>powerups</code>
+                                    array. Each entry identifies an activation
+                                    time <code>t</code>, a <code>type</code>,
+                                    and a target. Use{" "}
+                                    <code>big_belly_burger</code> or{" "}
+                                    <code>extra_satchel</code> with a{" "}
+                                    <code>driver</code> ID, or{" "}
+                                    <code>cactus_cocktail</code> with an{" "}
+                                    <code>order</code> ID. A power-up is bought
+                                    and activated in one command. There is no
+                                    inventory: the effect begins immediately.
+                                    The grader verifies that coins earned by all
+                                    earlier dropoffs cover the cost and that the
+                                    referenced Hack-Outlaw or contract exists.
+                                </p>
+                                <p className={styles.ruleText}>
+                                    Unaffordable or invalid power-ups are
+                                    skipped and logged. The rest of the plan
+                                    continues unless later commands depend on an
+                                    effect that was skipped.
+                                </p>
+                            </div>
+                        )}
 
-                        <div id="upload" style={{ marginTop: 32 }}>
+                        <div
+                            id="upload"
+                            style={{ marginTop: 32 }}
+                            {...trackSection("challenge_upload")}
+                        >
                             {status.complete && (
                                 <div
                                     className={styles.noticeSuccess}
                                     style={{ marginBottom: 28 }}
                                 >
-                                    <strong>Welcome to the gang</strong>
-                                    You qualified for Pro Level. You can keep
-                                    improving your tier scores.{" "}
-                                    <Link
-                                        className={styles.btnBrass}
-                                        href="/register/general"
-                                    >
-                                        Finish registration
-                                    </Link>
+                                    <strong>Challenge complete!</strong>
+                                    You completed the Pro Challenge. Keep an eye
+                                    on your inbox for an application status
+                                    update over the next few months. Your best
+                                    scores are saved, and you can keep refining
+                                    your plans if you’d like.
                                 </div>
                             )}
                             <h3 className={styles.ruleHeading}>
@@ -838,6 +927,7 @@ function Saloon() {
                                     <a
                                         href="#floor-plans"
                                         className={styles.btnBrass}
+                                        {...trackClick("challenge_next_tier")}
                                         onClick={event => {
                                             if (submitting || downloading)
                                                 event.preventDefault();

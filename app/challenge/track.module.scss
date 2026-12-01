@@ -1,14 +1,20 @@
-// The desktop Figma window stays above the navbar as the saloon scrolls.
+// The desktop Figma window shadow stays fixed as the saloon scrolls.
 // Keep it outside the scene's size container so its containing block is the viewport.
+// It sits under the navbar (z-index 1100) and under the footer, so it only
+// shades the saloon.
 @media screen and (width > 850px) and (forced-colors: none) {
     :global(body):has(.saloon)::after {
         content: "";
         position: fixed;
         inset: 0;
-        z-index: 1101;
+        z-index: 1098;
         pointer-events: none;
         background: url("/challenge/saloon/window-shadow.webp") left top / 100%
             auto no-repeat;
+    }
+    :global(body):has(.saloon) :global(#site-footer) {
+        position: relative;
+        z-index: 1099;
     }
 }
 

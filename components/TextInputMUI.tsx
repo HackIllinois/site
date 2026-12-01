@@ -6,6 +6,7 @@ import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
 import { useId } from "react";
 import { BOX_SHADOW_FILTER } from "@/theme/shadows";
+import { manrope } from "@/theme/fonts";
 
 interface TextInputProps {
     name: string;
@@ -37,13 +38,13 @@ const TextInput: React.FC<TextInputProps> = ({
     multiline = false,
     characterLimit,
     required = false,
-    placeholder = "Type here",
+    placeholder = "Type Here...",
     value,
     onChange,
     error,
     helperText = "",
-    accentColor = "#2c2540",
-    placeholderColor = "gray",
+    accentColor: _accentColor,
+    placeholderColor = "#9E9E9E",
     inputSx = [],
     endAdornment,
     ...props
@@ -92,7 +93,12 @@ const TextInput: React.FC<TextInputProps> = ({
                 <Typography
                     component="span"
                     variant="body2"
-                    sx={{ color: "#c4c4c4ff", fontStyle: "oblique" }}
+                    sx={{
+                        color: "#c4c4c4ff",
+                        fontFamily: `${manrope.style.fontFamily}, sans-serif`,
+                        fontStyle: "oblique",
+                        whiteSpace: "pre-line"
+                    }}
                 >
                     {sublabel}
                 </Typography>
@@ -138,7 +144,13 @@ const TextInput: React.FC<TextInputProps> = ({
                             px: multiline ? 2.5 : 3,
                             py: multiline ? 2 : 0.5,
                             ...(characterLimit !== undefined && { pb: 4.5 }),
-                            color: accentColor,
+                            color: "#000",
+                            fontFamily:
+                                "var(--font-manrope), Manrope, sans-serif",
+                            fontSize: "20px",
+                            fontStyle: "normal",
+                            fontWeight: 400,
+                            lineHeight: "normal",
                             //border: "2px solid #ffffff",
                             "&.Mui-focused": {
                                 // Mui props needed because of the MUI component structure... the focus is on the input _inside_ this div
@@ -160,13 +172,19 @@ const TextInput: React.FC<TextInputProps> = ({
                             sx: {
                                 "::placeholder": {
                                     color: placeholderColor,
-                                    opacity: 0.8
+                                    opacity: 1,
+                                    fontFamily:
+                                        "var(--font-manrope), Manrope, sans-serif",
+                                    fontSize: "20px",
+                                    fontStyle: "normal",
+                                    fontWeight: 400,
+                                    lineHeight: "normal"
                                 },
                                 "&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus":
                                     {
                                         WebkitBoxShadow:
                                             "0 0 0 1000px #ffffff inset", // same as your bg
-                                        WebkitTextFillColor: accentColor
+                                        WebkitTextFillColor: "#000"
                                     }
                             }
                         }

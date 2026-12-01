@@ -1,6 +1,12 @@
-import { Box, Step, StepConnector, StepLabel, Stepper } from "@mui/material";
+import {
+    Box,
+    Step,
+    StepConnector,
+    StepLabel,
+    Stepper,
+    Typography
+} from "@mui/material";
 import { stepConnectorClasses } from "@mui/material/StepConnector";
-import { useMemo } from "react";
 import { steps } from "../constants/registration";
 import HorseIcon from "./HorseIcon";
 import { STEP_HORSE_POSE } from "./horsePaths";
@@ -18,22 +24,24 @@ const RegistrationStepper = ({
 }: RegistrationStepperProps) => {
     const atEnd = currentStep === steps.length - 1;
 
-    const stepper = useMemo(() => {
-        return (
+    return (
+        <Box component="nav" aria-label="Registration progress">
             <Stepper
+                component="ol"
+                role="list"
                 alternativeLabel
                 activeStep={currentStep}
                 connector={
                     <StepConnector
                         sx={{
                             [`&.${stepConnectorClasses.alternativeLabel}`]: {
-                                top: 34,
+                                top: { xs: 23, sm: 34 },
                                 left: {
-                                    xs: "calc(-50% + 25px)",
+                                    xs: "calc(-50% + 23px)",
                                     sm: "calc(-50% + 36px)"
                                 },
                                 right: {
-                                    xs: "calc(50% + 25px)",
+                                    xs: "calc(50% + 23px)",
                                     sm: "calc(50% + 36px)"
                                 }
                             },
@@ -45,107 +53,117 @@ const RegistrationStepper = ({
                                 opacity: 0.45,
                                 transition: "opacity 0.3s ease"
                             },
-                            // Connector sits on the step to its right: active/completed
-                            // means both endpoints are reached (white) → full opacity.
-                            [`&.${stepConnectorClasses.active} .${stepConnectorClasses.line}`]:
-                                {
-                                    opacity: 1
-                                },
-                            [`&.${stepConnectorClasses.completed} .${stepConnectorClasses.line}`]:
+                            [`&.${stepConnectorClasses.active} .${stepConnectorClasses.line}, &.${stepConnectorClasses.completed} .${stepConnectorClasses.line}`]:
                                 {
                                     opacity: 1
                                 }
                         }}
                     />
                 }
-                sx={{
+                sx={theme => ({
                     pt: {
                         xs: 16.5,
                         md: 17,
                         lg: "max(140px, calc(7.5vw - 12px))"
                     },
-                    width: "100%",
+                    px: { xs: 1, sm: 0 },
+                    listStyle: "none",
                     "& .MuiStepLabel-root": {
                         zIndex: 1,
                         position: "relative"
                     },
                     "& .MuiStepLabel-iconContainer": {
-                        paddingRight: 0
+                        paddingRight: 0,
+                        width: "100%"
+                    },
+                    "& .MuiStepLabel-label.MuiStepLabel-alternativeLabel": {
+                        marginTop: "6px",
+                        color: "#FFF",
+                        textAlign: "center",
+                        fontFamily: "var(--font-inter), Inter, sans-serif",
+                        fontSize: "12px",
+                        fontStyle: "normal",
+                        fontWeight: 400,
+                        lineHeight: "normal",
+                        "&.Mui-active, &.Mui-completed": { color: "white" }
+                    },
+                    [theme.breakpoints.down("sm")]: {
+                        "& .MuiStepLabel-labelContainer": {
+                            position: "absolute",
+                            width: "1px",
+                            height: "1px",
+                            overflow: "hidden",
+                            clipPath: "inset(50%)",
+                            whiteSpace: "nowrap"
+                        }
                     }
-                }}
+                })}
             >
                 {steps.map((step, i) => {
-                    const filled = i <= currentStep;
-                    const clickable = i <= maxStep && !atEnd;
-                    const pose = STEP_HORSE_POSE[i] ?? "gallop";
+                    const active = i === currentStep;
+                    const clickable = i <= maxStep && !active && !atEnd;
 
                     return (
                         <Step
                             key={step.id}
+                            component="li"
+                            aria-current={active ? "step" : undefined}
                             completed={i < currentStep}
-                            sx={{ minWidth: 0, px: { xs: 0.25, sm: 1 } }}
+                            sx={{ minWidth: 0, px: { xs: 0, sm: 1 } }}
                         >
                             <StepLabel
-                                sx={{
-                                    "& .MuiStepLabel-label": {
-                                        marginTop: "6px !important",
-                                        paddingTop: 0,
-                                        fontSize: {
-                                            xs: "8.5px",
-                                            sm: "12px",
-                                            md: "14px"
-                                        },
-                                        color: "white",
-                                        fontFamily: "Tsukimi Rounded",
-                                        "&.Mui-active": { color: "white" },
-                                        "&.Mui-completed": {
-                                            color: "white"
+                                icon={
+                                    <Box
+                                        component={
+                                            clickable ? "button" : "span"
                                         }
-                                    }
-                                }}
-                                slots={{
-                                    stepIcon: () => (
-                                        <Box
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                width: 72,
-                                                maxWidth: "100%",
-                                                "& svg": { maxWidth: "100%" },
-                                                height: 68,
-                                                margin: "0 auto",
-                                                boxSizing: "border-box",
-                                                opacity:
-                                                    i <= maxStep ? 1 : 0.45,
-                                                cursor: clickable
-                                                    ? "pointer"
-                                                    : "default",
-                                                transition: "opacity 0.3s ease",
-                                                "&:hover": {
-                                                    opacity: clickable ? 1 : 0.4
+                                        type={clickable ? "button" : undefined}
+                                        aria-label={
+                                            clickable ? step.name : undefined
+                                        }
+                                        onClick={
+                                            clickable
+                                                ? () => onGoToStep(i)
+                                                : undefined
+                                        }
+                                        sx={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            width: { xs: "100%", sm: 72 },
+                                            height: { xs: 48, sm: 68 },
+                                            mx: "auto",
+                                            background: "none",
+                                            border: 0,
+                                            cursor: clickable
+                                                ? "pointer"
+                                                : "default",
+                                            opacity: i <= maxStep ? 1 : 0.45,
+                                            "& svg": {
+                                                maxHeight: {
+                                                    xs: 26,
+                                                    sm: "none"
+                                                },
+                                                maxWidth: {
+                                                    xs: "calc(100% - 8px)",
+                                                    sm: "none"
                                                 }
-                                            }}
-                                            onClick={() => {
-                                                if (clickable) {
-                                                    onGoToStep(i);
-                                                }
-                                            }}
-                                            role={
-                                                clickable ? "button" : undefined
+                                            },
+                                            "&:focus-visible": {
+                                                outline: "2px solid white",
+                                                outlineOffset: -2
                                             }
-                                            aria-label={`${step.name}${
-                                                filled ? " (reached)" : ""
-                                            }`}
-                                        >
-                                            <HorseIcon
-                                                pose={pose}
-                                                filled={filled}
-                                                instanceId={`${step.id}-${i}`}
-                                            />
-                                        </Box>
-                                    )
-                                }}
+                                        }}
+                                    >
+                                        <HorseIcon
+                                            pose={
+                                                STEP_HORSE_POSE[i] ?? "gallop"
+                                            }
+                                            filled={i <= currentStep}
+                                            instanceId={`${step.id}-${i}`}
+                                        />
+                                    </Box>
+                                }
                             >
                                 {step.name}
                             </StepLabel>
@@ -153,10 +171,28 @@ const RegistrationStepper = ({
                     );
                 })}
             </Stepper>
-        );
-    }, [currentStep, maxStep, onGoToStep, atEnd]);
-
-    return stepper;
+            <Typography
+                role="status"
+                sx={{
+                    display: { xs: "block", sm: "none" },
+                    width: "fit-content",
+                    maxWidth: "calc(100% - 16px)",
+                    mx: "auto",
+                    mt: 1,
+                    px: 1.5,
+                    py: 0.25,
+                    borderRadius: 1,
+                    bgcolor: "rgba(0, 0, 0, 0.6)",
+                    textAlign: "center",
+                    color: "white",
+                    fontFamily: "Tsukimi Rounded",
+                    fontSize: "14px"
+                }}
+            >
+                {`Step ${currentStep + 1} of ${steps.length} · ${steps[currentStep].name}`}
+            </Typography>
+        </Box>
+    );
 };
 
 export default RegistrationStepper;
