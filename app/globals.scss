@@ -7,6 +7,7 @@
 /* Keep fragment targets and focused controls below the fixed navbar. */
 html {
     scroll-padding-top: var(--navbar-clearance);
+    scroll-padding-bottom: var(--footer-bar-clearance);
 }
 
 html,
@@ -30,6 +31,13 @@ body {
     --footer-glass-scrim: 0.1;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
+    /* Frontier overlap + bar height; keep last in-flow content above the glass bar. */
+    --footer-frontier-overlap: 10rem;
+    --footer-bar-clearance: 10rem;
+
+    @media (max-width: 899.95px) {
+        --footer-bar-clearance: 14.5rem;
+    }
 
     --foreground-rgb: 0, 0, 0;
     --background-start-rgb: 214, 219, 220;
@@ -130,9 +138,15 @@ body[data-site-layout="frontier"] {
 }
 
 body[data-site-layout="frontier"] #site-footer {
-    margin-top: -10rem;
+    margin-top: calc(-1 * var(--footer-frontier-overlap));
     position: relative;
     z-index: 25;
+}
+
+body[data-site-layout="frontier"] #site-content {
+    padding-bottom: calc(
+        var(--footer-frontier-overlap) + var(--footer-bar-clearance)
+    );
 }
 
 a {

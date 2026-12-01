@@ -63,6 +63,32 @@ test("unknown routes return 404 with visible error content above the glass foote
     expect(layout.noOverflow).toBe(true);
 });
 
+test("challenge last copy clears the overlapped glass footer on mobile", async ({
+    page
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const response = await page.goto("/challenge");
+    expect(response?.status()).toBe(200);
+
+    await page.evaluate(() => {
+        window.scrollTo(0, document.body.scrollHeight);
+    });
+
+    const layout = await page.evaluate(() => {
+        const footer = document.getElementById("site-footer")!;
+        const copy = [...document.querySelectorAll("p")].find(el =>
+            el.textContent?.includes("Company Expo")
+        );
+        if (!copy) return null;
+        const footerTop = footer.getBoundingClientRect().top;
+        const copyBottom = copy.getBoundingClientRect().bottom;
+        return { footerTop, copyBottom, gap: footerTop - copyBottom };
+    });
+
+    expect(layout).not.toBeNull();
+    expect(layout!.gap).toBeGreaterThan(8);
+});
+
 for (const route of [
     "/",
     "/prizes",

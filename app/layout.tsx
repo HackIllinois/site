@@ -94,9 +94,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Analytics />
                 <Navbar />
                 {isFrontier ? (
-                    children
+                    <div id="site-content">{children}</div>
                 ) : (
-                    <StandardSiteLayout>{children}</StandardSiteLayout>
+                    <StandardSiteLayout>
+                        <div id="site-content">{children}</div>
+                    </StandardSiteLayout>
                 )}
                 {!hideFooter && <Footer />}
             </body>
