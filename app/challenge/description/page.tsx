@@ -195,6 +195,7 @@ function Saloon() {
         tierPassPoints == null
             ? `${passPercent}% of your floor plan's reference score`
             : `${tierPassPoints.toLocaleString("en-US")} points`;
+    const worldFilename = `world-tier-${current.tier}.json`;
 
     const tierRule =
         current.passPoints === null
@@ -202,8 +203,8 @@ function Saloon() {
             : `Reach ${tierTarget} to pass Tier ${current.tier}.`;
     const qualificationRule =
         status.passRatio === 0.6
-            ? `Pro Level qualification requires an average of ${passPercent}% of the reference scores across all live tiers.`
-            : `Each tier requires ${passPercent}% of your assigned floor plan’s reference score, rounded up to a whole point. Pass all three tiers to qualify for Pro Level.`;
+            ? `Pro Level eligibility requires an average of ${passPercent}% of the reference scores across all live tiers if your HackIllinois application is accepted.`
+            : "Pass all three tiers to become eligible for Pro Level if your HackIllinois application is accepted.";
 
     const cards: CardSpec[] = [
         {
@@ -211,7 +212,7 @@ function Saloon() {
             suit: "♠",
             icon: <MapOutlinedIcon />,
             title: "Get the floor plan",
-            body: "Download world.json to get your randomly assigned floor plan, then optimize your routes for that world."
+            body: "Each tier gives you a new, randomly assigned floor plan. After selecting a tier, download its world file and optimize your routes specifically for that floor plan."
         },
         {
             rank: "K",
@@ -316,7 +317,7 @@ function Saloon() {
                                 <FileDownloadOutlinedIcon aria-hidden="true" />
                                 {downloading
                                     ? "Fetching…"
-                                    : "Download world.json"}
+                                    : `Download ${worldFilename}`}
                             </button>
                             <a
                                 href="#upload"
@@ -632,11 +633,12 @@ function Saloon() {
                             Use any language or approach. The program you submit
                             is not graded directly; it only needs to produce a
                             <code>plan.json</code>. Download{" "}
-                            <code>world.json</code>, read the instance data, and
-                            write a route for each Hack-Outlaw you use.
+                            <code>{worldFilename}</code>, read the instance
+                            data, and write a route for each Hack-Outlaw you
+                            use.
                         </p>
                         <p className={styles.ruleText}>
-                            <code>world.json</code> contains{" "}
+                            <code>{worldFilename}</code> contains{" "}
                             <code>instance</code>,<code>shift_end</code>,{" "}
                             <code>nodes</code>,<code>edges</code>,{" "}
                             <code>drivers</code>
@@ -650,7 +652,7 @@ function Saloon() {
                         </p>
                         <div className={styles.paperwork}>
                             <CodeBlock
-                                filename="world.json (example)"
+                                filename={`${worldFilename} (example)`}
                                 code={EXAMPLE_WORLD}
                                 caption="The map and contracts available to your program."
                             />
@@ -659,12 +661,12 @@ function Saloon() {
                                 code={EXAMPLE_PLAN}
                                 copyable
                                 copyTrack="challenge_copy_plan"
-                                caption="Use the exact instance name and exact driver IDs from world.json."
+                                caption={`Use the exact instance name and driver IDs from ${worldFilename}.`}
                             />
                         </div>
                         <p className={styles.ruleText}>
                             In <code>plan.json</code>, <code>instance</code>{" "}
-                            must match <code>world.json</code>. The{" "}
+                            must match <code>{worldFilename}</code>. The{" "}
                             <code>routes</code>
                             object uses one driver ID as each key. Each route is
                             an array of timestamped commands. Routes may be
@@ -900,10 +902,12 @@ function Saloon() {
                                     className={styles.noticeSuccess}
                                     style={{ marginBottom: 28 }}
                                 >
-                                    <strong>Welcome to the gang</strong>
-                                    You passed all three tiers and qualified for
-                                    Pro Level! Your best scores are saved, and
-                                    you can keep refining your plans.
+                                    <strong>Challenge complete!</strong>
+                                    You completed the Pro Challenge. Keep an eye
+                                    on your inbox for an application status
+                                    update over the next few months. Your best
+                                    scores are saved, and you can keep refining
+                                    your plans if you’d like.
                                 </div>
                             )}
                             <h3 className={styles.ruleHeading}>
