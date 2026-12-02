@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
     motion,
     useMotionValue,
@@ -58,7 +58,13 @@ function DesktopFrontier({ className }: { className?: string }) {
     const noteRef = useRef<HTMLDivElement>(null);
     const metrics = useRef<SaloonMetrics | null>(null);
     const metricsVersion = useMotionValue(0);
-    const reduceMotion = useReducedMotion() ?? false;
+    const prefersReducedMotion = useReducedMotion();
+    const [reduceMotion, setReduceMotion] = useState(false);
+
+    // Match the server render before changing the landing's artwork and camera.
+    useEffect(() => {
+        setReduceMotion(prefersReducedMotion ?? false);
+    }, [prefersReducedMotion]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
