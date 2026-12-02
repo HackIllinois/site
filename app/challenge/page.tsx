@@ -9,6 +9,7 @@ import RouletteWheel from "./components/RouletteWheel";
 import SaloonMotion from "./components/SaloonMotion";
 import TableProps from "./components/TableProps";
 import styles from "./track.module.scss";
+import pageStyles from "./page.module.scss";
 
 export const metadata: Metadata = {
     title: "HackOutlaws | HackIllinois Pro Level",
@@ -62,7 +63,7 @@ function Plaque() {
 
 export default function ProTrackLanding() {
     return (
-        <div className={shared.page}>
+        <div className={`${shared.page} ${pageStyles.page}`}>
             <main className={styles.saloon}>
                 <SaloonMotion />
                 <section

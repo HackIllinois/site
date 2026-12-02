@@ -1,6 +1,13 @@
 .footer {
     width: 100%;
-    background: rgba(0, 0, 0, var(--footer-glass-scrim, 0.1));
+    position: relative;
+    z-index: 1099;
+    background-color: rgba(0, 0, 0, var(--footer-glass-scrim, 0.1));
+    background-image: linear-gradient(
+        to bottom,
+        transparent 0 50%,
+        var(--footer-backing, #000) 50% 100%
+    );
     backdrop-filter: blur(14px) saturate(1.12);
     -webkit-backdrop-filter: blur(14px) saturate(1.12);
     border-top: 1px solid rgba(255, 255, 255, 0.14);

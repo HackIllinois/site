@@ -17,6 +17,7 @@
     font-display: swap;
 }
 .page {
+    --footer-overlap: 65px;
     --font-family-primary: "Travel Manrope", sans-serif;
     color: #e7cea5;
     background-color: #a53b20;
@@ -24,6 +25,7 @@
     isolation: isolate;
     overflow: clip;
     padding-bottom: clamp(12px, 1.25vw, 20px);
+    margin-bottom: -65px;
     min-height: 100vh;
     color-scheme: light;
     container-type: inline-size;

@@ -1,16 +1,20 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { prizesEnabled } from "../../app/prizes/availability";
 
 async function expectGlassFooter(footer: Locator) {
     await expect(footer).toHaveCSS("backdrop-filter", /blur\(14px\)/);
     const scrim = await footer.evaluate(el => {
-        const bg = getComputedStyle(el).backgroundColor;
-        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        const style = getComputedStyle(el);
+        const m = style.backgroundColor.match(
+            /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
+        );
         if (!m) return null;
         return {
             r: Number(m[1]),
             g: Number(m[2]),
             b: Number(m[3]),
-            a: m[4] === undefined ? 1 : Number(m[4])
+            a: m[4] === undefined ? 1 : Number(m[4]),
+            backing: style.backgroundImage.includes("rgb(0, 0, 0)")
         };
     });
     expect(scrim).not.toBeNull();
@@ -19,6 +23,7 @@ async function expectGlassFooter(footer: Locator) {
     expect(scrim!.b).toBe(0);
     expect(scrim!.a).toBeGreaterThanOrEqual(0.08);
     expect(scrim!.a).toBeLessThanOrEqual(0.25);
+    expect(scrim!.backing).toBe(true);
 }
 
 test("unknown routes return 404 with visible error content above the glass footer", async ({
@@ -65,13 +70,22 @@ test("unknown routes return 404 with visible error content above the glass foote
 
 for (const route of [
     "/",
-    "/prizes",
+    ...(prizesEnabled ? ["/prizes"] : []),
     "/travel",
     "/challenge",
     "/job-board",
     "/legal"
 ]) {
     test(`${route} shows the site footer at the bottom`, async ({ page }) => {
+        if (route === "/job-board") {
+            await page.route("**/job/", route =>
+                route.fulfill({
+                    status: 200,
+                    contentType: "application/json",
+                    body: "[]"
+                })
+            );
+        }
         const response = await page.goto(route);
         expect(response?.status()).toBe(200);
 
@@ -120,6 +134,33 @@ for (const route of [
         expect(metrics.noOverflow).toBe(true);
     });
 }
+
+test("HackOutlaws final bar copy clears the footer at 333px", async ({
+    page
+}) => {
+    await page.setViewportSize({ width: 333, height: 610 });
+    const response = await page.goto("/challenge");
+    expect(response?.status()).toBe(200);
+    await page.locator("#site-footer").scrollIntoViewIfNeeded();
+
+    const clearance = await page.evaluate(() => {
+        const finalText = [
+            ...document.querySelectorAll(
+                ".saloon > section:last-child h2, .saloon > section:last-child p"
+            )
+        ].filter(element => getComputedStyle(element).display !== "none");
+        const footer = document.querySelector("#site-footer")!;
+        return {
+            lastTextBottom: Math.max(
+                ...finalText.map(
+                    element => element.getBoundingClientRect().bottom + scrollY
+                )
+            ),
+            footerTop: footer.getBoundingClientRect().top + scrollY
+        };
+    });
+    expect(clearance.lastTextBottom).toBeLessThanOrEqual(clearance.footerTop);
+});
 
 test("registration uses the same glass footer as the landing page", async ({
     page

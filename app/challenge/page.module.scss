@@ -1,0 +1,9 @@
+.page {
+    --footer-overlap: 125px;
+    margin-bottom: -125px;
+
+    @media (max-width: 850px) {
+        --footer-overlap: 145px;
+        margin-bottom: -145px;
+    }
+}
