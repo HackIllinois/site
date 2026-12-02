@@ -5,6 +5,7 @@ import { trackClick } from "@/util/analytics";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import OutlawsCardsIcon from "./OutlawsCardsIcon";
 import styles from "./Navbar.module.scss";
 
 const destinations = [
@@ -131,6 +132,11 @@ export default function Navbar() {
                             key={href}
                             href={href}
                             prefetch={false}
+                            className={
+                                label === "HackOutlaws"
+                                    ? styles.outlawsCta
+                                    : undefined
+                            }
                             aria-current={
                                 path === href
                                     ? "page"
@@ -172,7 +178,18 @@ export default function Navbar() {
                                 `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
                             )}
                         >
-                            {label}
+                            {label === "HackOutlaws" ? (
+                                <>
+                                    <OutlawsCardsIcon
+                                        className={styles.outlawsIcon}
+                                    />
+                                    <span className={styles.outlawsLabel}>
+                                        {label}
+                                    </span>
+                                </>
+                            ) : (
+                                label
+                            )}
                         </Link>
                     ))}
                 </nav>
