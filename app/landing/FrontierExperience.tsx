@@ -129,11 +129,6 @@ export default function FrontierExperience() {
     // Same smoothing for art that tracks its own place on screen.
     const smoothScrollY = useSpring(scrollY, scrollSpring);
 
-    const mountainY = useTransform(
-        progress,
-        [0.06, 0.23],
-        reduceMotion ? ["0cqw", "0cqw"] : ["3cqw", "-2cqw"]
-    );
     const mountainScale = useTransform(
         progress,
         [0.06, 0.23],
@@ -152,6 +147,12 @@ export default function FrontierExperience() {
         const end = m.top / scrollable;
         return clamp01((p - 0.06) / Math.max(end - 0.06, 0.01));
     });
+    // Raise the foreground wall faster than the facade during the approach.
+    const mountainY = useTransform(
+        desertTime,
+        [0, 1],
+        reduceMotion ? ["0cqw", "0cqw"] : ["16cqw", "-2cqw"]
+    );
     const cloudY = useTransform(
         progress,
         [0, 0.2],

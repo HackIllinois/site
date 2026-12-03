@@ -11,8 +11,8 @@ const PX_PER_CQW = 14.4;
 // The middle desert's planes, back to front. Each one sinks against the sky
 // by `lag` cqw over the desert's scroll stretch (half above where the art
 // places it at the start, half below at the end), so on screen it moves
-// slower than the page. Farther planes lag more, as real depth does; the
-// rock wall and saloon in front scroll at page speed.
+// slower than the page. Farther planes lag more. The foreground wall has
+// its own faster motion in FrontierExperience.
 const planes = [
     { name: "desert-sun", lag: 48 },
     { name: "desert-clouds", lag: 38 },

@@ -78,6 +78,29 @@ test("farther planes lag further behind the scroll", async ({ page }) => {
     expect((lag[0] - lag[4]) / cq).toBeGreaterThan(25);
 });
 
+test("the foreground rock wall rises faster than the saloon during the approach", async ({
+    page
+}) => {
+    await page.goto("/");
+    const pin = await page
+        .locator('[class*="_doorTrack__"]')
+        .evaluate(el => el.getBoundingClientRect().top + scrollY);
+    const relativeTop = async (fraction: number) => {
+        await planeOffsets(page, pin * fraction);
+        const wall = await page
+            .locator(`${scene} img[src$="/rocks-behind-building.webp"]`)
+            .boundingBox();
+        const facade = await page
+            .locator('img[src$="/saloon-facade.webp"]')
+            .boundingBox();
+        return wall!.y - facade!.y;
+    };
+    const start = await relativeTop(0.45);
+    const end = await relativeTop(0.75);
+    // Over this approach the rocks should gain visibly on the saloon.
+    expect(start - end).toBeGreaterThan(pin * 0.3 * 0.08);
+});
+
 /** Each desert plane's own vertical move (its translateY), settled. Unlike
  * the on-screen offsets, this ignores the camera scaling the backdrop. */
 async function ownMoves(page: Page, scrollTop: number) {
