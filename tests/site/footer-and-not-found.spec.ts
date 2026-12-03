@@ -11,8 +11,9 @@ async function expectGlassFooter(footer: Locator) {
         el.appendChild(marker);
         const backingColor = getComputedStyle(marker).color;
         marker.remove();
-        const backingElement =
-            el.parentElement!.querySelector<HTMLElement>(".footerBacking")!;
+        const backingElement = document.querySelector<HTMLElement>(
+            '[data-testid="footer-backing"]'
+        )!;
         const backingStyleColor =
             getComputedStyle(backingElement).backgroundColor;
         const footerStyle = getComputedStyle(el);
