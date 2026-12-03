@@ -7,8 +7,8 @@
     position: relative;
     width: 100%;
     background: rgba(0, 0, 0, var(--footer-glass-scrim, 0.1));
-    backdrop-filter: blur(14px) saturate(1.12);
-    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+    backdrop-filter: blur(var(--footer-blur, 14px)) saturate(1.12);
+    -webkit-backdrop-filter: blur(var(--footer-blur, 14px)) saturate(1.12);
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     color: white;
     padding: 20px 16px 32px;
