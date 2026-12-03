@@ -5,6 +5,7 @@ async function expectGlassFooter(footer: Locator) {
     await expect(footer).toHaveCSS("position", "relative");
     await expect(footer).toHaveCSS("isolation", "isolate");
     await expect(footer).toHaveCSS("backdrop-filter", /none/);
+    await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const scrim = await footer.evaluate(el => {
         const marker = document.createElement("span");
         marker.style.color = "var(--footer-backing)";
@@ -23,7 +24,12 @@ async function expectGlassFooter(footer: Locator) {
             b: Number(m[3]),
             a: m[4] === undefined ? 1 : Number(m[4]),
             glassBlur: glass.backdropFilter,
-            backing: backing.backgroundColor === backingColor
+            backing: backing.backgroundColor === backingColor,
+            fullHeightBacking:
+                backing.insetBlockStart === "0px" &&
+                backing.insetBlockEnd === "0px",
+            fullHeightGlass:
+                glass.insetBlockStart === "1px" && glass.insetBlockEnd === "0px"
         };
     });
     expect(scrim).not.toBeNull();
@@ -34,6 +40,8 @@ async function expectGlassFooter(footer: Locator) {
     expect(scrim!.a).toBeLessThanOrEqual(0.25);
     expect(scrim!.glassBlur).toMatch(/blur\(14px\)/);
     expect(scrim!.backing).toBe(true);
+    expect(scrim!.fullHeightBacking).toBe(true);
+    expect(scrim!.fullHeightGlass).toBe(true);
 }
 
 test("unknown routes return 404 with visible error content above the glass footer", async ({

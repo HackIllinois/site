@@ -14,7 +14,7 @@
 
     &::before {
         z-index: -1;
-        inset: 50% 0 0;
+        inset: 0;
         background: var(--footer-backing, #000);
     }
 
