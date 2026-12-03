@@ -5,6 +5,11 @@ async function expectGlassFooter(footer: Locator) {
     await expect(footer).toHaveCSS("backdrop-filter", /blur\(14px\)/);
     const scrim = await footer.evaluate(el => {
         const style = getComputedStyle(el);
+        const marker = document.createElement("span");
+        marker.style.color = "var(--footer-backing)";
+        el.appendChild(marker);
+        const backingColor = getComputedStyle(marker).color;
+        marker.remove();
         const m = style.backgroundColor.match(
             /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
         );
@@ -14,7 +19,7 @@ async function expectGlassFooter(footer: Locator) {
             g: Number(m[2]),
             b: Number(m[3]),
             a: m[4] === undefined ? 1 : Number(m[4]),
-            backing: style.backgroundImage.includes("rgb(0, 0, 0)")
+            backing: style.backgroundImage.includes(backingColor)
         };
     });
     expect(scrim).not.toBeNull();

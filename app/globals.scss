@@ -28,6 +28,7 @@ body {
 
     /* Site footer: glass bar uses page art behind it; links stay warm peach. */
     --footer-glass-scrim: 0.1;
+    --footer-backing: #000;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
 
@@ -127,9 +128,38 @@ body {
    blurs the cave/saloon art, not empty body black. */
 body[data-site-layout="frontier"] {
     background-color: #19130c;
+    --footer-backing: #19130c;
+}
+
+body[data-site-route="/challenge"] {
+    --footer-backing: #302216;
+}
+
+body[data-site-route^="/register/"] {
+    --footer-backing: #f4a5a4;
+}
+
+body[data-site-route="/job-board"] {
+    --footer-backing: #492a15;
+}
+
+body[data-site-route="/prizes"] {
+    --footer-backing: #dca67b;
+}
+
+body[data-site-route="/travel"] {
+    --footer-backing: #a53b20;
+}
+
+body[data-site-route="/legal"] {
+    --footer-backing: #1e0431;
 }
 
 @media (max-width: 767.98px) {
+    body[data-site-route="/"] #site-footer {
+        margin-top: 0;
+    }
+
     body[data-site-layout="frontier"] #site-footer {
         margin-top: 0;
     }
