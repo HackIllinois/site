@@ -101,7 +101,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 ) : (
                     <StandardSiteLayout>{children}</StandardSiteLayout>
                 )}
-                {!hideFooter && <Footer />}
+                {!hideFooter && pathname !== "/" && <Footer />}
             </body>
         </html>
     );
