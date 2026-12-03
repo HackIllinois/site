@@ -3,18 +3,17 @@ import { prizesEnabled } from "../../app/prizes/availability";
 
 async function expectGlassFooter(footer: Locator) {
     await expect(footer).toHaveCSS("position", "relative");
-    await expect(footer).toHaveCSS("isolation", "isolate");
-    await expect(footer).toHaveCSS("backdrop-filter", /none/);
-    await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(footer).toHaveCSS("backdrop-filter", /blur\(14px\)/);
+    await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0.1)");
     const scrim = await footer.evaluate(el => {
         const marker = document.createElement("span");
         marker.style.color = "var(--footer-backing)";
         el.appendChild(marker);
         const backingColor = getComputedStyle(marker).color;
         marker.remove();
-        const glass = getComputedStyle(el, "::after");
         const backing = getComputedStyle(el, "::before");
-        const m = glass.backgroundColor.match(
+        const footerStyle = getComputedStyle(el);
+        const m = footerStyle.backgroundColor.match(
             /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
         );
         if (!m) return null;
@@ -23,13 +22,12 @@ async function expectGlassFooter(footer: Locator) {
             g: Number(m[2]),
             b: Number(m[3]),
             a: m[4] === undefined ? 1 : Number(m[4]),
-            glassBlur: glass.backdropFilter,
+            glassBlur: footerStyle.backdropFilter,
             backing: backing.backgroundColor === backingColor,
-            fullHeightBacking:
-                backing.insetBlockStart === "0px" &&
+            lowerBacking:
+                backing.insetBlockStart === "50%" &&
                 backing.insetBlockEnd === "0px",
-            fullHeightGlass:
-                glass.insetBlockStart === "1px" && glass.insetBlockEnd === "0px"
+            backingGlass: footerStyle.backgroundColor === "rgba(0, 0, 0, 0.1)"
         };
     });
     expect(scrim).not.toBeNull();
@@ -40,8 +38,8 @@ async function expectGlassFooter(footer: Locator) {
     expect(scrim!.a).toBeLessThanOrEqual(0.25);
     expect(scrim!.glassBlur).toMatch(/blur\(14px\)/);
     expect(scrim!.backing).toBe(true);
-    expect(scrim!.fullHeightBacking).toBe(true);
-    expect(scrim!.fullHeightGlass).toBe(true);
+    expect(scrim!.lowerBacking).toBe(true);
+    expect(scrim!.backingGlass).toBe(true);
 }
 
 test("unknown routes return 404 with visible error content above the glass footer", async ({
