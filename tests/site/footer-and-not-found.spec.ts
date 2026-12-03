@@ -2,15 +2,18 @@ import { expect, test, type Locator } from "@playwright/test";
 import { prizesEnabled } from "../../app/prizes/availability";
 
 async function expectGlassFooter(footer: Locator) {
-    await expect(footer).toHaveCSS("backdrop-filter", /blur\(14px\)/);
+    await expect(footer).toHaveCSS("position", "relative");
+    await expect(footer).toHaveCSS("isolation", "isolate");
+    await expect(footer).toHaveCSS("backdrop-filter", /none/);
     const scrim = await footer.evaluate(el => {
-        const style = getComputedStyle(el);
         const marker = document.createElement("span");
         marker.style.color = "var(--footer-backing)";
         el.appendChild(marker);
         const backingColor = getComputedStyle(marker).color;
         marker.remove();
-        const m = style.backgroundColor.match(
+        const glass = getComputedStyle(el, "::after");
+        const backing = getComputedStyle(el, "::before");
+        const m = glass.backgroundColor.match(
             /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
         );
         if (!m) return null;
@@ -19,7 +22,8 @@ async function expectGlassFooter(footer: Locator) {
             g: Number(m[2]),
             b: Number(m[3]),
             a: m[4] === undefined ? 1 : Number(m[4]),
-            backing: style.backgroundImage.includes(backingColor)
+            glassBlur: glass.backdropFilter,
+            backing: backing.backgroundColor === backingColor
         };
     });
     expect(scrim).not.toBeNull();
@@ -28,6 +32,7 @@ async function expectGlassFooter(footer: Locator) {
     expect(scrim!.b).toBe(0);
     expect(scrim!.a).toBeGreaterThanOrEqual(0.08);
     expect(scrim!.a).toBeLessThanOrEqual(0.25);
+    expect(scrim!.glassBlur).toMatch(/blur\(14px\)/);
     expect(scrim!.backing).toBe(true);
 }
 
