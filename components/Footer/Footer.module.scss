@@ -1,8 +1,14 @@
+.footerFrame {
+    position: relative;
+    z-index: 1099;
+}
+
 .footer {
+    position: relative;
     width: 100%;
     background: rgba(0, 0, 0, var(--footer-glass-scrim, 0.1));
-    backdrop-filter: blur(14px) saturate(1.12);
-    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+    backdrop-filter: blur(var(--footer-blur, 14px)) saturate(1.12);
+    -webkit-backdrop-filter: blur(var(--footer-blur, 14px)) saturate(1.12);
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     color: white;
     padding: 20px 16px 32px;
@@ -10,7 +16,17 @@
     font-family: var(--font-family-primary, "Montserrat", sans-serif);
 }
 
+.footerBacking {
+    position: absolute;
+    z-index: 0;
+    inset: 50% 0 0;
+    background: var(--footer-backing, #000);
+    pointer-events: none;
+}
+
 .inner {
+    position: relative;
+    z-index: 1;
     max-width: 1200px;
     margin: 0 auto;
     display: flex;

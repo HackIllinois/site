@@ -90,6 +90,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </head>
             <body
                 data-site-layout={isFrontier ? "frontier" : "standard"}
+                data-site-route={pathname}
                 className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${tsukimi.variable} ${jersey.variable} ${oswald.variable} ${rye.variable} ${specialElite.variable}
                             ${montserrat.className}`} // compatibility
             >
@@ -100,7 +101,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 ) : (
                     <StandardSiteLayout>{children}</StandardSiteLayout>
                 )}
-                {!hideFooter && <Footer />}
+                {!hideFooter && pathname !== "/" && <Footer />}
             </body>
         </html>
     );

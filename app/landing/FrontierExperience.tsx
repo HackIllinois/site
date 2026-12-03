@@ -30,6 +30,7 @@ import styles from "../page.module.scss";
 import MobileLanding from "./MobileLanding";
 import mobileStyles from "./MobileLanding.module.scss";
 import { MOBILE_LAYOUT_QUERY } from "./constants";
+import Footer from "@/components/Footer/Footer";
 
 // The page art was laid out on one 1440 x 11799 background; 14.4px = 1cqw.
 const LEGACY_HEIGHT = 11799 / 14.4;
@@ -443,7 +444,11 @@ function DesktopFrontier({ className }: { className?: string }) {
                 </motion.div>
             </section>
 
-            <section className={styles.updates} aria-labelledby="updates-title">
+            <section
+                id="landing-footer-backdrop"
+                className={styles.updates}
+                aria-labelledby="updates-title"
+            >
                 <h2 id="updates-title">Stay up-to-date with HackIllinois!</h2>
                 <nav
                     className={styles.socialLinks}
@@ -513,6 +518,7 @@ export default function FrontierExperience() {
                     }
                 />
             )}
+            <Footer />
         </div>
     );
 }
