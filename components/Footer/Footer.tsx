@@ -6,6 +6,7 @@ import styles from "./Footer.module.scss";
 const Footer = () => {
     return (
         <div className={styles.footerFrame}>
+            <div className={styles.footerBacking} aria-hidden="true" />
             <footer id="site-footer" className={styles.footer}>
                 <div className={styles.inner}>
                     <nav className={styles.linksRow} aria-label="Footer">

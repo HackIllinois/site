@@ -11,8 +11,13 @@ async function expectGlassFooter(footer: Locator) {
         el.appendChild(marker);
         const backingColor = getComputedStyle(marker).color;
         marker.remove();
-        const backing = getComputedStyle(el, "::before");
+        const backingElement =
+            el.parentElement!.querySelector<HTMLElement>(".footerBacking")!;
+        const backingStyleColor =
+            getComputedStyle(backingElement).backgroundColor;
         const footerStyle = getComputedStyle(el);
+        const footerRect = el.getBoundingClientRect();
+        const backingRect = backingElement.getBoundingClientRect();
         const m = footerStyle.backgroundColor.match(
             /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/
         );
@@ -23,10 +28,11 @@ async function expectGlassFooter(footer: Locator) {
             b: Number(m[3]),
             a: m[4] === undefined ? 1 : Number(m[4]),
             glassBlur: footerStyle.backdropFilter,
-            backing: backing.backgroundColor === backingColor,
+            backing: backingStyleColor === backingColor,
             lowerBacking:
-                backing.insetBlockStart === "50%" &&
-                backing.insetBlockEnd === "0px",
+                Math.abs(
+                    backingRect.top - footerRect.top - footerRect.height / 2
+                ) < 1 && Math.abs(backingRect.bottom - footerRect.bottom) < 1,
             backingGlass: footerStyle.backgroundColor === "rgba(0, 0, 0, 0.1)"
         };
     });

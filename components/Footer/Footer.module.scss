@@ -2,19 +2,11 @@
     position: relative;
     z-index: 1099;
     isolation: isolate;
-
-    &::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: 50% 0 0;
-        background: var(--footer-backing, #000);
-        pointer-events: none;
-    }
 }
 
 .footer {
     position: relative;
+    z-index: 1;
     isolation: isolate;
     width: 100%;
     background: rgba(0, 0, 0, var(--footer-glass-scrim, 0.1));
@@ -25,6 +17,14 @@
     padding: 20px 16px 32px;
     margin-top: auto;
     font-family: var(--font-family-primary, "Montserrat", sans-serif);
+}
+
+.footerBacking {
+    position: absolute;
+    z-index: 0;
+    inset: 50% 0 0;
+    background: var(--footer-backing, #000);
+    pointer-events: none;
 }
 
 .inner {
