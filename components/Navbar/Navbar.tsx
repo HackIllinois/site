@@ -11,6 +11,7 @@ import styles from "./Navbar.module.scss";
 const destinations = [
     ["Sponsors", "/#sponsors"],
     ["FAQ", "/#faq"],
+    ["Directory", "/directory"],
     ["Job Board", "/job-board"],
     ["Travel", "/travel"],
     ["Prizes", "/prizes"],
@@ -138,7 +139,9 @@ export default function Navbar() {
                                     : undefined
                             }
                             aria-current={
-                                path === href
+                                path === href ||
+                                (href === "/directory" &&
+                                    path.startsWith("/directory/"))
                                     ? "page"
                                     : path === "/" &&
                                         href === `/#${activeSection}`

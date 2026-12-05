@@ -1,0 +1,137 @@
+.page {
+    padding: 32px var(--hd-gutter-narrow) 56px;
+}
+
+.banner {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.banner :global(.btn) {
+    flex: none;
+}
+
+.error {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--danger);
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 40px var(--hd-gutter-narrow);
+    color: var(--ink-2);
+}
+
+.empty p {
+    max-width: 560px;
+}
+
+.emptyTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.account {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.empty .account {
+    align-self: stretch;
+    margin-top: 28px;
+}
+
+.accountTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.accountRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.accountRow :global(.btn) {
+    flex: none;
+}
+
+.confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.confirmHead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+}
+
+.confirmHead strong {
+    font-weight: 600;
+}
+
+.confirmHead svg {
+    flex: none;
+    color: var(--danger);
+}
+
+.confirmButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.confirmButtons .danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.confirmButtons .danger:hover:not(:disabled) {
+    border-color: var(--danger);
+}
+
+@media (max-width: 860px) {
+    .accountRow {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page {
+        padding: 16px 16px 40px;
+    }
+
+    .banner {
+        flex-wrap: wrap;
+    }
+
+    .banner :global(.banner-body) {
+        flex: 1 1 calc(100% - 40px);
+    }
+
+    .empty {
+        padding: 24px 16px;
+    }
+}

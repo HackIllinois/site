@@ -1,0 +1,37 @@
+.wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 520px;
+    padding: 40px var(--hd-gutter);
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.dev {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-3);
+}
+
+.dev code {
+    font-size: 12px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--sunken);
+    color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+    .wrap {
+        padding: 24px 16px;
+    }
+}
