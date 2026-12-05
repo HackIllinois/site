@@ -1,0 +1,271 @@
+.layout,
+.layoutModal {
+    display: grid;
+    gap: 32px;
+    align-items: start;
+}
+
+.layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.layoutModal {
+    grid-template-columns: minmax(0, 1fr) 272px;
+}
+
+.details {
+    min-width: 0;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+}
+
+.bigName {
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.pace {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-3);
+    white-space: nowrap;
+}
+
+.callout {
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--accent-tint);
+}
+
+.calloutTitle {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--accent-ink);
+}
+
+.calloutBody {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--ink);
+}
+
+.rows {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 20px 16px;
+    margin: 24px 0 0;
+    font-size: 15px;
+}
+
+.rowLabel {
+    font-weight: 500;
+    color: var(--ink-3);
+}
+
+.rowValue {
+    margin: 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.skills {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.skills li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.skillNum {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--sunken);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.aside {
+    min-width: 0;
+}
+
+.photo {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--tile);
+}
+
+.caption {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--brand-charcoal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.idRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    min-height: 26px;
+}
+
+.idRow + .idRow {
+    margin-top: 8px;
+}
+
+.idName {
+    min-width: 0;
+    font-weight: 600;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.badgeWrap {
+    position: relative;
+    flex: none;
+    display: flex;
+}
+
+.note {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    width: 190px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.pronouns {
+    font-size: 14px;
+    color: var(--ink-3);
+}
+
+.socials {
+    flex: none;
+    display: flex;
+    gap: 10px;
+    color: var(--ink-2);
+}
+
+.socials a,
+.socials button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 120ms;
+}
+
+.socials a:hover,
+.socials button:hover {
+    color: var(--accent-ink);
+}
+
+.contact {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.email {
+    margin-top: 6px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1040px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr) 220px;
+    }
+}
+
+@media (max-width: 760px) {
+    .layout,
+    .layoutModal {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .aside {
+        order: -1;
+    }
+
+    .bigName {
+        font-size: 28px;
+    }
+
+    .rows {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .rowValue {
+        margin-bottom: 16px;
+    }
+
+    .note {
+        right: 0;
+    }
+}
