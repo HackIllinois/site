@@ -1012,6 +1012,18 @@
     width: 40%;
 }
 
+.landing {
+    --footer-blur: 20px;
+    padding-bottom: 130px;
+    margin-bottom: -130px;
+}
+
+@media (max-width: 767.98px) {
+    .landing {
+        margin-bottom: -130px;
+    }
+}
+
 .updates {
     position: relative;
     isolation: isolate;
@@ -1043,6 +1055,7 @@
             url("/landing/frontier/sequence/bg-saloon-4-clean.webp") center
                 calc(2cqw - (11174 - 9683) / 14.4 * 1cqw) / 100% auto no-repeat,
             url("/landing/updates/cave-edge.png") center / 100% 100% no-repeat;
+        transform: translateZ(0);
         pointer-events: none;
     }
 

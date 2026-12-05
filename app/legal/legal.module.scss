@@ -2,6 +2,11 @@
 // below the art blend in.
 $base: #1e0431;
 
+.page {
+    padding-bottom: 220px;
+    margin-bottom: -220px;
+}
+
 // Only html gets a color: the art below sits at z-index -1, which paints
 // above the root background but under any in-flow block background.
 :global(html):has(.page) {

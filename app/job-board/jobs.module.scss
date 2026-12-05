@@ -1,6 +1,8 @@
 .room {
     position: relative;
     min-height: 100svh;
+    padding-bottom: 225px;
+    margin-bottom: -225px;
     background: #492a15;
     color: #2f1a0d;
     font-family: var(--body);
@@ -864,7 +866,8 @@
 @media (max-width: 850px) {
     .room {
         min-height: calc(100vw * 1660 / 402);
-        padding: 74.5vw 5% 50px;
+        padding: 74.5vw 5% 210px;
+        margin-bottom: -210px;
         isolation: isolate;
         background: #5c351c;
     }
