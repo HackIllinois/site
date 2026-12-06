@@ -1,13 +1,16 @@
 import type { ApiErrorBody } from "./types";
 
+const NO_ACCESS =
+    "You don't have access to this page. If you think it's a mistake, contact support.";
+
 /** Adonix error codes, written the way a hacker should read them. Anything else falls back to Adonix's own message. */
 const MESSAGES: Record<string, string> = {
     NoToken: "You're signed out. Sign in to use the directory.",
     TokenInvalid: "Your session isn't valid anymore. Sign in again.",
     TokenExpired: "Your session expired. Sign in again.",
     SignedOut: "You're signed out. Sign in to use the directory.",
-    Forbidden:
-        "Your account doesn't have access to the directory. It's for accepted hackers.",
+    Forbidden: NO_ACCESS,
+    NotAdmitted: NO_ACCESS,
     DirectoryClosed:
         "The directory isn't open yet, so you can't add teammates.",
     CannotAddSelf: "You can't add yourself as a teammate.",

@@ -47,6 +47,19 @@ async function send<T = Me>(
     return data as T;
 }
 
+/** Whether to show the Directory tab. Signed out, not admitted, or Adonix unreachable all mean no. */
+export async function canUseDirectory(): Promise<boolean> {
+    try {
+        const { allowed } = await send<{ allowed: boolean }>(
+            "/directory/access/",
+            "GET"
+        );
+        return allowed === true;
+    } catch {
+        return false;
+    }
+}
+
 /** Everything the directory and profile pages render from. */
 export async function getDirectory(): Promise<DirectoryData> {
     const [list, me] = await Promise.all([
