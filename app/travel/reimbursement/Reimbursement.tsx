@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { track, trackSection } from "@/util/analytics";
 import {
@@ -383,29 +384,31 @@ export default function Reimbursement() {
                         rates
                     </span>
                 </button>
-                {open && (
-                    <section
-                        id="international-rates"
-                        ref={popup}
-                        tabIndex={-1}
-                        className={styles.international}
-                        style={{
-                            left: popupPosition.left,
-                            top: popupPosition.top
-                        }}
-                        aria-label="International reimbursement rates"
-                    >
-                        <h3>International rates</h3>
-                        <dl>
-                            {internationalRates.map(([location, rate]) => (
-                                <div key={location}>
-                                    <dt>{location}</dt>
-                                    <dd>${rate}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </section>
-                )}
+                {open &&
+                    createPortal(
+                        <section
+                            id="international-rates"
+                            ref={popup}
+                            tabIndex={-1}
+                            className={styles.international}
+                            style={{
+                                left: popupPosition.left,
+                                top: popupPosition.top
+                            }}
+                            aria-label="International reimbursement rates"
+                        >
+                            <h3>International rates</h3>
+                            <dl>
+                                {internationalRates.map(([location, rate]) => (
+                                    <div key={location}>
+                                        <dt>{location}</dt>
+                                        <dd>${rate}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>,
+                        document.body
+                    )}
             </div>
         </section>
     );
