@@ -35,11 +35,6 @@
         box-shadow: 0 0 0 7px #492a15;
     }
 }
-/* While the international rates popup is open, the travel page paints above
-   the site footer so the popup covers it. The navbar stays above both. */
-.page:has(:global(#international-rates)) {
-    z-index: 1;
-}
 .hero {
     position: relative;
     height: 71.1vw;

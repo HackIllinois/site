@@ -5,7 +5,7 @@ import styles from "./Footer.module.scss";
 
 const Footer = () => {
     return (
-        <div id="site-footer-frame" className={styles.footerFrame}>
+        <div className={styles.footerFrame}>
             <div
                 className={styles.footerBacking}
                 data-testid="footer-backing"

@@ -51,7 +51,6 @@ function colorFor(amount: number) {
 export default function Reimbursement() {
     const [open, setOpen] = useState(false);
     const [pinned, setPinned] = useState(false);
-    const [below, setBelow] = useState(false);
     const [popupPosition, setPopupPosition] = useState({ left: 0, top: 0 });
     const [hoveredState, setHoveredState] = useState<string | null>(null);
     const [pinnedState, setPinnedState] = useState<string | null>(null);
@@ -208,7 +207,6 @@ export default function Reimbursement() {
         const ticketRect = ticket.current.getBoundingClientRect();
         const flip =
             ticketRect.top - headerBottom < popup.current.offsetHeight + 8;
-        setBelow(flip);
         // The popup is fixed to the viewport, so place it from the ticket.
         const width = popup.current.offsetWidth;
         setPopupPosition({
