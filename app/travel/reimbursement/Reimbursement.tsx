@@ -51,6 +51,7 @@ export default function Reimbursement() {
     const [open, setOpen] = useState(false);
     const [pinned, setPinned] = useState(false);
     const [below, setBelow] = useState(false);
+    const [popupPosition, setPopupPosition] = useState({ left: 0, top: 0 });
     const [hoveredState, setHoveredState] = useState<string | null>(null);
     const [pinnedState, setPinnedState] = useState<string | null>(null);
     const [popupAnchor, setPopupAnchor] = useState<{
@@ -203,8 +204,24 @@ export default function Reimbursement() {
         const headerBottom =
             document.querySelector("header")?.getBoundingClientRect().bottom ??
             0;
-        const room = ticket.current.getBoundingClientRect().top - headerBottom;
-        setBelow(room < popup.current.offsetHeight + 8);
+        const ticketRect = ticket.current.getBoundingClientRect();
+        const flip =
+            ticketRect.top - headerBottom < popup.current.offsetHeight + 8;
+        setBelow(flip);
+        // The popup is fixed to the viewport, so place it from the ticket.
+        const width = popup.current.offsetWidth;
+        setPopupPosition({
+            left: Math.max(
+                8,
+                Math.min(
+                    ticketRect.right - width,
+                    window.innerWidth - width - 8
+                )
+            ),
+            top: flip
+                ? ticketRect.bottom - 10
+                : ticketRect.top - popup.current.offsetHeight + 10
+        });
     }, [open]);
 
     useEffect(() => {
@@ -371,7 +388,11 @@ export default function Reimbursement() {
                         id="international-rates"
                         ref={popup}
                         tabIndex={-1}
-                        className={`${styles.international} ${below ? styles.below : ""}`}
+                        className={styles.international}
+                        style={{
+                            left: popupPosition.left,
+                            top: popupPosition.top
+                        }}
                         aria-label="International reimbursement rates"
                     >
                         <h3>International rates</h3>
