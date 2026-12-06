@@ -85,7 +85,7 @@
     .travelPage {
         --footer-overlap: clamp(160px, 48vw, 240px);
         margin-bottom: -126px;
-        padding-bottom: var(--footer-overlap);
+        padding-bottom: calc(var(--footer-overlap) + (700px - 100vw) * 0.2);
         --scene-height: 601.99005vw;
     }
     .scene {
