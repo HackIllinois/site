@@ -15,6 +15,8 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
+    FormControl,
+    FormHelperText,
     FormLabel,
     Typography
 } from "@mui/material";
@@ -69,6 +71,8 @@ const tabletFormInputSx = {
     }
 };
 
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB (S3 limit)
+
 const Rsvp = () => {
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -78,7 +82,7 @@ const Rsvp = () => {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [resumeFile, setResumeFile] = useState<File | null>(null);
-    const [resumeError, setResumeError] = useState(false);
+    const [resumeError, setResumeError] = useState<string | null>(null);
     const [showErrorAlert, setShowErrorAlert] = useState(false);
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
@@ -89,60 +93,49 @@ const Rsvp = () => {
         // edit: Editing the profile, accept: Accepting the RSVP and creating the profile.
         return rsvpData?.response === "ACCEPTED" ? "edit" : "accept";
     }, [rsvpData]);
-    const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
 
-    const handleFileSelect = useCallback(
-        (file: File | null) => {
-            if (!file) return;
+    const handleFileSelect = useCallback((file: File | null) => {
+        if (!file) return;
 
-            const allowedTypes = [
-                "application/pdf",
-                "application/msword",
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            ];
+        if (file.type !== "application/pdf") {
+            setResumeFile(null);
+            setResumeError("Please upload a PDF file.");
+            track("resume_upload_failed", {
+                location: "profile_setup",
+                reason: "wrong_type"
+            });
+            return;
+        }
 
-            if (!allowedTypes.includes(file.type)) {
-                setResumeFile(null);
-                setResumeError(true);
-                setErrorMessage("Please upload a PDF or DOCX file.");
-                track("resume_upload_failed", {
-                    location: "profile_setup",
-                    reason: "wrong_type"
-                });
-                return;
-            }
+        if (file.size > MAX_FILE_SIZE) {
+            setResumeFile(null);
+            setResumeError("File must be 2 MB or smaller.");
+            track("resume_upload_failed", {
+                location: "profile_setup",
+                reason: "too_large"
+            });
+            return;
+        }
 
-            if (file.size > MAX_FILE_SIZE) {
-                setResumeFile(null);
-                setResumeError(true);
-                setErrorMessage("File must be 4MB or smaller.");
-                track("resume_upload_failed", {
-                    location: "profile_setup",
-                    reason: "too_large"
-                });
-                return;
-            }
-
-            setResumeFile(file);
-            setResumeError(false);
-        },
-        [MAX_FILE_SIZE]
-    );
+        setResumeFile(file);
+        setResumeError(null);
+    }, []);
 
     const handleFileInputChange = (
         event: React.ChangeEvent<HTMLInputElement>
     ) => {
         const file = event.target.files?.[0] ?? null;
+        event.target.value = "";
         handleFileSelect(file);
     };
 
-    const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    const handleDrop = (event: React.DragEvent<HTMLElement>) => {
         event.preventDefault();
         const file = event.dataTransfer.files?.[0] ?? null;
         handleFileSelect(file);
     };
 
-    const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    const handleDragOver = (event: React.DragEvent<HTMLElement>) => {
         event.preventDefault();
     };
 
@@ -164,7 +157,7 @@ const Rsvp = () => {
                     await uploadFile(resumeFile);
                 } else if (rsvpData?.response !== "ACCEPTED") {
                     // Only require resume for new RSVP, not when editing
-                    setResumeError(true);
+                    setResumeError(prev => prev || "Resume is required");
 
                     const firstErrorElement = document.querySelector(
                         '[name="resume-upload"]'
@@ -233,7 +226,7 @@ const Rsvp = () => {
 
         // Check resume validation (only required for new RSVP, optional when editing)
         if (!resumeFile && rsvpData?.response !== "ACCEPTED") {
-            setResumeError(true);
+            setResumeError(prev => prev || "Resume is required");
             hasError = true;
             failedFields.push("resume");
             firstErrorElement = document.querySelector(
@@ -570,8 +563,13 @@ const Rsvp = () => {
                                 }
                                 inputProps={{ maxLength: 200 }}
                             />
-                            <Box sx={{ mb: 3, name: "resume-upload" }}>
+                            <FormControl
+                                fullWidth
+                                error={Boolean(resumeError)}
+                                sx={{ mb: 3 }}
+                            >
                                 <FormLabel
+                                    id="resume-upload-label"
                                     sx={{
                                         color: "#ffffff"
                                     }}
@@ -592,11 +590,33 @@ const Rsvp = () => {
                                         </span>
                                     )}
                                 </FormLabel>
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept=".pdf"
+                                    style={{ display: "none" }}
+                                    onChange={handleFileInputChange}
+                                />
                                 <Box
+                                    component="button"
+                                    type="button"
+                                    name="resume-upload"
+                                    aria-labelledby="resume-upload-label"
+                                    aria-describedby={
+                                        resumeError
+                                            ? "resume-upload-error resume-upload-instructions"
+                                            : "resume-upload-instructions"
+                                    }
                                     onDrop={handleDrop}
                                     onDragOver={handleDragOver}
                                     onClick={handleDropzoneClick}
                                     sx={{
+                                        width: "100%",
+                                        display: "block",
+                                        m: 0,
+                                        mt: 1,
+                                        font: "inherit",
+                                        color: "inherit",
                                         border: resumeError
                                             ? "2px dashed #d32f2f"
                                             : "2px dashed #04ff00",
@@ -615,52 +635,66 @@ const Rsvp = () => {
                                                 ? "0 0 4px 2px #ffffff40, inset 0 0 16px 0px #d32f2f"
                                                 : "0 0 4px 2px #ffffff40, inset 0 0 16px 0px #04ff00"
                                         },
-                                        mt: 1
+                                        "&:focus-visible": {
+                                            outline: "2px solid #ffffff",
+                                            outlineOffset: "3px",
+                                            backgroundColor: "#00ff0025",
+                                            boxShadow: resumeError
+                                                ? "0 0 8px 2px #ffffff80, inset 0 0 16px 0px #d32f2f"
+                                                : "0 0 8px 2px #ffffff80, inset 0 0 16px 0px #04ff00"
+                                        }
                                     }}
                                 >
-                                    <input
-                                        ref={fileInputRef}
-                                        type="file"
-                                        accept=".pdf,.doc,.docx"
-                                        style={{ display: "none" }}
-                                        onChange={handleFileInputChange}
-                                    />
-                                    <Typography
-                                        variant="body1"
-                                        sx={{
-                                            color: "rgba(255, 255, 255, 0.9)",
-                                            fontFamily: "Montserrat",
-                                            mb: 1
-                                        }}
+                                    <Box
+                                        component="span"
+                                        id="resume-upload-instructions"
+                                        sx={{ display: "block" }}
                                     >
-                                        Drag and drop PDF or DOCX file here, or
-                                        click to browse.
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{
-                                            color: "rgba(255, 255, 255, 0.7)",
-                                            fontFamily: "Montserrat"
-                                        }}
-                                    >
-                                        Max file size: 4MB
-                                    </Typography>
-                                    {resumeFile && (
                                         <Typography
-                                            variant="body2"
+                                            component="span"
+                                            variant="body1"
                                             sx={{
-                                                color: "#04ff00",
-                                                mt: 2,
+                                                display: "block",
+                                                color: "rgba(255, 255, 255, 0.9)",
                                                 fontFamily: "Montserrat",
-                                                fontWeight: 500
+                                                mb: 1
                                             }}
                                         >
-                                            Selected: {resumeFile.name}
+                                            Drag and drop PDF file here, or
+                                            click to browse.
                                         </Typography>
-                                    )}
+                                        <Typography
+                                            component="span"
+                                            variant="body2"
+                                            sx={{
+                                                display: "block",
+                                                color: "rgba(255, 255, 255, 0.7)",
+                                                fontFamily: "Montserrat"
+                                            }}
+                                        >
+                                            PDF, max 2 MB
+                                        </Typography>
+                                        {resumeFile && (
+                                            <Typography
+                                                component="span"
+                                                variant="body2"
+                                                sx={{
+                                                    display: "block",
+                                                    color: "#04ff00",
+                                                    mt: 2,
+                                                    fontFamily: "Montserrat",
+                                                    fontWeight: 500
+                                                }}
+                                            >
+                                                Selected: {resumeFile.name}
+                                            </Typography>
+                                        )}
+                                    </Box>
                                 </Box>
                                 {resumeError && (
-                                    <Typography
+                                    <FormHelperText
+                                        id="resume-upload-error"
+                                        aria-live="polite"
                                         sx={{
                                             color: "#d32f2f",
                                             mt: 1,
@@ -668,12 +702,10 @@ const Rsvp = () => {
                                             marginLeft: "14px"
                                         }}
                                     >
-                                        {rsvpData?.response !== "ACCEPTED"
-                                            ? "Resume is required"
-                                            : errorMessage || "Invalid file"}
-                                    </Typography>
+                                        {resumeError}
+                                    </FormHelperText>
                                 )}
-                            </Box>
+                            </FormControl>
                             <RadioSelectGroup
                                 name="shirtSize"
                                 label="Shirt Size"
