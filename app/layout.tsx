@@ -22,7 +22,6 @@ const StandardSiteLayout = dynamic(() => import("./StandardSiteLayout"));
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const hideFooter = pathname === "/faq";
     const isFrontier =
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
@@ -101,7 +100,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 ) : (
                     <StandardSiteLayout>{children}</StandardSiteLayout>
                 )}
-                {!hideFooter && pathname !== "/" && <Footer />}
+                {pathname !== "/" && <Footer />}
             </body>
         </html>
     );
