@@ -79,8 +79,6 @@ export const saveMe = (input: {
     if (input.status) body.status = input.status;
     return send("/directory/me/", "PATCH", body);
 };
-export const deleteMe = () =>
-    send<{ success: true }>("/directory/me/", "DELETE");
 export const removeHeadshot = () => send("/directory/me/headshot/", "DELETE");
 
 /** Returns a reason the file can't be a headshot, or null if it can. */
