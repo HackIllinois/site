@@ -199,7 +199,14 @@ function TestimonialBoard({
  * like the desktop scene: the pinned saloon entrance, the rising bartender
  * and boards, the saloon lighting, the minecarts and the note.
  */
-export default function MobileLanding({ className }: { className?: string }) {
+export default function MobileLanding({
+    className,
+    hashIds = true
+}: {
+    className?: string;
+    /** Whether to emit hash-target ids (#faq/#sponsors/#newsletter). */
+    hashIds?: boolean;
+}) {
     const reduce = useReducedMotion() ?? false;
 
     // The bartender rises as he comes up the screen (also used for his copy
@@ -378,7 +385,7 @@ export default function MobileLanding({ className }: { className?: string }) {
                 </div>
 
                 <section
-                    id="sponsors"
+                    id={hashIds ? "sponsors" : undefined}
                     className={styles.sponsors}
                     aria-labelledby="sponsors-title"
                     tabIndex={-1}
@@ -429,7 +436,12 @@ export default function MobileLanding({ className }: { className?: string }) {
                     />
                 ))}
 
-                <MineFaq styles={styles} />
+                <MineFaq
+                    styles={styles}
+                    id={hashIds ? "faq" : undefined}
+                    titleId="mobile-faq-title"
+                    answerIdPrefix="mobile-answer"
+                />
 
                 {/* Anchored to the cave area, not the closing section, so opening an
                     FAQ answer (which grows the FAQ) does not push the cart down. */}
@@ -531,7 +543,7 @@ export default function MobileLanding({ className }: { className?: string }) {
                                 ))}
                             </nav>
                             <div
-                                id="newsletter"
+                                id={hashIds ? "newsletter" : undefined}
                                 className={styles.newsletterWrap}
                                 {...trackSection("landing_newsletter")}
                             >
