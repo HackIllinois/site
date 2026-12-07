@@ -8,7 +8,6 @@ export default function EditDirectoryProfilePage() {
     return (
         <>
             <PageHeader
-                narrow
                 title="Edit Profile"
                 subtitle="Change what other hackers see. Nothing goes live until you save it."
             />

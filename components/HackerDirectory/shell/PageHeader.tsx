@@ -8,20 +8,17 @@ import styles from "./shell.module.scss";
 
 export function PageHeader({
     title,
-    subtitle,
-    narrow = false
+    subtitle
 }: {
     title: string;
     subtitle: string;
-    /** Lines the header up with the narrower profile pages instead of the card grid. */
-    narrow?: boolean;
 }) {
     const pathname = usePathname();
     const { dark, toggle } = useDirectoryTheme();
     const onDirectory = pathname === "/directory";
 
     return (
-        <header className={styles.header} data-narrow={narrow || undefined}>
+        <header className={styles.header}>
             <div className={styles.headerText}>
                 <h1 className={styles.title}>{title}</h1>
                 <p className={styles.subtitle}>{subtitle}</p>

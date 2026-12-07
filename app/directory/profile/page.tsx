@@ -9,7 +9,6 @@ export default function DirectoryProfilePage() {
     return (
         <>
             <PageHeader
-                narrow
                 title="Your Profile"
                 subtitle="Your directory card, project goals and team status. Nothing goes live until you publish."
             />

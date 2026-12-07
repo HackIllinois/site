@@ -5,9 +5,8 @@
 .hd {
     --font: var(--font-montserrat), system-ui, sans-serif;
     --hd-nav: var(--navbar-clearance, 88px);
-    /* Side padding that centers content in a column: wide for the card grid, narrow for profile pages. */
+    /* Side padding that centers every directory page in the same column, so banners and content line up. */
     --hd-gutter: max(36px, calc((100vw - 1280px) / 2));
-    --hd-gutter-narrow: max(36px, calc((100vw - 1040px) / 2));
 
     /* HackIllinois palette, from hackillinois.org */
     --brand-orange: #fba036;
