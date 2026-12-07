@@ -18,14 +18,37 @@ export function activeFilterCount(f: Filters): number {
     return f.looking.length + f.pace.length + f.interests.length;
 }
 
-/** Search covers name, school and interests. Within a group any match counts; across groups all must. */
+/** Nicknames people search by, keyed by a piece of the school's registration name. */
+const SCHOOL_NICKNAMES: [string, string][] = [
+    ["University of Illinois at Urbana", "UIUC Illinois U of I UofI"],
+    ["University of Illinois at Chicago", "UIC"],
+    ["University of Illinois at Springfield", "UIS"]
+];
+
+function schoolSearchText(school: string | null): string {
+    if (!school) return "";
+    const nicknames = SCHOOL_NICKNAMES.filter(([name]) =>
+        school.startsWith(name)
+    ).map(([, nick]) => nick);
+    return [school, ...nicknames].join(" ");
+}
+
+/** Lowercase, with punctuation and runs of spaces collapsed, so "Urbana-Champaign" matches "Urbana - Champaign". */
+function normalize(text: string): string {
+    return text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+/** Search covers name, school (and its nicknames) and interests. Within a group any match counts; across groups all must. */
 export function filterHackers(hackers: Hacker[], f: Filters): Hacker[] {
-    const q = f.q.trim().toLowerCase();
+    const q = normalize(f.q);
     return hackers.filter(h => {
         if (q) {
-            const haystack = [h.name, h.school ?? "", ...h.interests]
-                .join(" ")
-                .toLowerCase();
+            const haystack = normalize(
+                [h.name, schoolSearchText(h.school), ...h.interests].join(" ")
+            );
             if (!haystack.includes(q)) return false;
         }
         if (f.looking.length && !f.looking.includes(h.seeking)) return false;
