@@ -238,7 +238,7 @@
 }
 
 .grid li:nth-child(even) button {
-    background-image: url("/job-board/poster-alternate.png");
+    background-image: url("/job-board/poster-alternate.webp");
 }
 
 .grid li:nth-child(even) button::after {
@@ -364,8 +364,8 @@
     aspect-ratio: 1568/1003;
     padding: 12% 13%;
     color: #342014;
-    background: transparent url("/job-board/detail-poster.png") center/100% 100%
-        no-repeat;
+    background: transparent url("/job-board/detail-poster.webp") center/100%
+        100% no-repeat;
     text-align: center;
     font-size: clamp(15px, 1.6cqw, 25px);
 }
@@ -558,7 +558,7 @@
     position: relative;
     width: min(96vw, 1180px, 169svh);
     aspect-ratio: 1.92;
-    background: url("/job-board/detail-poster.png") center/100% 125% no-repeat;
+    background: url("/job-board/detail-poster.webp") center/100% 125% no-repeat;
     filter: drop-shadow(0 12px 12px rgb(20 10 4 / 58%));
 }
 
@@ -996,7 +996,7 @@
         width: min(94vw, 46.85svh, 430px);
         height: auto;
         aspect-ratio: 386/779;
-        background-image: url("/job-board/detail-poster-mobile.png");
+        background-image: url("/job-board/detail-poster-mobile.webp");
         background-size: 100% 100%;
     }
 
