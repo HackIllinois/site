@@ -135,6 +135,19 @@
     background: var(--tile);
 }
 
+.caption {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--brand-charcoal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
 .idRow {
     display: flex;
     align-items: center;

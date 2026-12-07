@@ -206,6 +206,11 @@ export function ProfileView({
             <div className={styles.aside}>
                 <div className={styles.photo}>
                     <Headshot src={profile.headshot} name={profile.name} />
+                    {profile.caption && (
+                        <span className={styles.caption}>
+                            {profile.caption}
+                        </span>
+                    )}
                 </div>
                 <div className={styles.idRow}>
                     <div className={styles.idName}>

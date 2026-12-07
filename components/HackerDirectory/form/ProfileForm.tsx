@@ -162,7 +162,12 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
         setUploading(true);
         try {
             const me = await removeHeadshot();
-            onChange(prev => ({ ...prev, headshot: me.profile.headshot }));
+            const headshot = me.profile.headshot;
+            onChange(prev => ({
+                ...prev,
+                headshot,
+                caption: headshot ? prev.caption : ""
+            }));
         } catch (e) {
             setUploadError((e as Error).message);
         } finally {
@@ -172,7 +177,7 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
 
     function removeHeadshotOrAvatar() {
         if (isPhoto(p.headshot)) removePhoto();
-        else onChange({ ...p, headshot: null });
+        else onChange({ ...p, headshot: null, caption: "" });
     }
 
     const fileInput = (
@@ -311,6 +316,16 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
                                 data-busy={uploading || undefined}
                             />
                             <div className={styles.uploadedSide}>
+                                <input
+                                    className="input"
+                                    aria-label="Caption"
+                                    placeholder="Caption it!"
+                                    maxLength={LIMITS.caption}
+                                    value={p.caption}
+                                    onChange={e =>
+                                        set("caption", e.target.value)
+                                    }
+                                />
                                 <div className={styles.uploadedActions}>
                                     {uploading ? (
                                         <span
