@@ -625,7 +625,7 @@ export default function RSVP() {
                         }
                     }}
                 >
-                    If you would like to attend HackIllinois 2026, click{" "}
+                    If you would like to attend HackIllinois 2027, click{" "}
                     <b>Next</b> to finish the RSVP process.
                 </Typography>
                 <Box
