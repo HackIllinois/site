@@ -80,9 +80,15 @@
         min-height: 0;
         // Clears the MLH badge that hangs below the site navbar.
         padding-top: calc(var(--hd-nav) + 40px);
-        background-image:
-            linear-gradient(to bottom, rgb(0 0 0 / 0) 25%, rgb(40 16 6 / 0.6)),
-            url("/travel/frontier/motion/mobile/background.webp");
+        // Same canyon as desktop, sized from the banner's height so narrow or zoomed-in
+        // screens show the same view scaled down instead of an empty strip of sky.
+        // The art is 1440x3132; 900% of the banner height keeps it wider than any phone.
+        background-size:
+            auto,
+            auto 900%;
+        background-position:
+            center,
+            center top;
     }
 
     .title {
