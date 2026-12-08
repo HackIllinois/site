@@ -253,7 +253,7 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                                 setQuery(e.target.value);
                                 setPage(0);
                             }}
-                            placeholder="Search bounties by role or company…"
+                            placeholder="Search by role or company…"
                         />
                     </label>
                     {jobs && (

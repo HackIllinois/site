@@ -923,7 +923,8 @@
         flex: 1 1 auto;
         height: 32px;
         gap: 5px;
-        padding: 2px 14px 0 18px;
+        /* Clear the notch cut into the field's left end. */
+        padding: 2px 8px 0 calc(5% + 12px);
     }
 
     .searchIcon {
@@ -939,6 +940,11 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
+    }
+
+    /* Smaller hint so it fits; typed text stays 16px. */
+    .search input::placeholder {
+        font-size: clamp(10px, 2.8vw, 14px);
     }
 
     .searchCount {
