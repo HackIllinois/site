@@ -864,8 +864,9 @@
 }
 
 @media (max-width: 850px) {
+    /* Grow with the postings instead of always being as tall as the art. */
     .room {
-        min-height: calc(100vw * 1660 / 402);
+        min-height: 100svh;
         padding: 74.5vw 5% 210px;
         margin-bottom: -210px;
         isolation: isolate;
@@ -874,8 +875,9 @@
 
     .room > picture {
         position: absolute;
-        inset: 0 0 auto;
+        inset: 0;
         z-index: -1;
+        overflow: hidden;
     }
 
     .room > picture img {
@@ -921,7 +923,8 @@
         flex: 1 1 auto;
         height: 32px;
         gap: 5px;
-        padding: 2px 14px 0 18px;
+        /* Clear the notch cut into the field's left end. */
+        padding: 2px 8px 0 calc(5% + 12px);
     }
 
     .searchIcon {
@@ -937,6 +940,11 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
+    }
+
+    /* Smaller hint so it fits; typed text stays 16px. */
+    .search input::placeholder {
+        font-size: clamp(10px, 2.8vw, 14px);
     }
 
     .searchCount {
@@ -982,12 +990,8 @@
     }
 
     .pages {
-        position: absolute;
-        top: calc(100vw * 1038 / 402);
-        left: 50%;
         width: min(70%, 280px);
-        margin-top: 0;
-        transform: translateX(-50%);
+        margin-top: 12px;
     }
 }
 
