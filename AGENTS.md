@@ -6,12 +6,12 @@ Instructions for coding agents working in this repo.
 
 This is the HackIllinois attendee-facing site: Next.js 15 (App Router), React 19, TypeScript (strict), SCSS, MUI, npm.
 
-- `hackillinois.org` currently redirects to `hype.hackillinois.org`, which is a different repo (`HackIllinois/hype-site`). This is expected. Changes merged here deploy to the `site` Cloudflare Worker but are not what visitors to `hackillinois.org` see right now.
+- Changes merged to `main` deploy to the `site` Cloudflare Worker, which serves both `hackillinois.org` and `register.hackillinois.org`.
 
 Related repos, all under the `HackIllinois` GitHub org:
 
 - `adonix`: the backend API this site calls.
-- `hype-site`: the pre-event site currently on the main domain.
+- `hype-site`: the pre-event site (`hype.hackillinois.org`, previously redirected to from `hackillinois.org`).
 - `site-2026`: the archived 2026 site, served at `2026.hackillinois.org`.
 
 ## Commands
