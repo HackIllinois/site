@@ -864,8 +864,9 @@
 }
 
 @media (max-width: 850px) {
+    /* Grow with the postings instead of always being as tall as the art. */
     .room {
-        min-height: calc(100vw * 1660 / 402);
+        min-height: 100svh;
         padding: 74.5vw 5% 210px;
         margin-bottom: -210px;
         isolation: isolate;
@@ -874,8 +875,9 @@
 
     .room > picture {
         position: absolute;
-        inset: 0 0 auto;
+        inset: 0;
         z-index: -1;
+        overflow: hidden;
     }
 
     .room > picture img {
@@ -982,12 +984,8 @@
     }
 
     .pages {
-        position: absolute;
-        top: calc(100vw * 1038 / 402);
-        left: 50%;
         width: min(70%, 280px);
-        margin-top: 0;
-        transform: translateX(-50%);
+        margin-top: 12px;
     }
 }
 
