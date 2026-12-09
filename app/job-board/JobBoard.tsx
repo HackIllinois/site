@@ -166,7 +166,7 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                     src: "/job-board/jobs-room-mobile",
                     width: 402,
                     height: 1544,
-                    format: "png"
+                    format: "webp"
                 }}
                 priority
             />
