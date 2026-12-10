@@ -52,6 +52,8 @@ export function EditProfile({ data }: { data: DirectoryData }) {
                     value={profile}
                     onChange={setProfile}
                     missing={missing}
+                    registered={me.registered}
+                    school={me.school}
                 />
                 <div className={styles.footer}>
                     {missing.length > 0 && (
@@ -76,22 +78,17 @@ export function EditProfile({ data }: { data: DirectoryData }) {
                                 ? "Save changes"
                                 : "Save and publish"}
                         </button>
-                        <button
-                            type="button"
-                            className="btn"
-                            disabled={busy}
-                            onClick={() =>
-                                save(
-                                    me.status === "published"
-                                        ? "draft"
-                                        : undefined
-                                )
-                            }
-                        >
-                            {me.status === "published"
-                                ? "Save and unpublish"
-                                : "Save as draft"}
-                        </button>
+                        {/* A published profile stays listed, so there's no way back to a draft */}
+                        {me.status !== "published" && (
+                            <button
+                                type="button"
+                                className="btn"
+                                disabled={busy}
+                                onClick={() => save()}
+                            >
+                                Save as draft
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

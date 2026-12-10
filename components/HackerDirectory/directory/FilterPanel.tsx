@@ -2,9 +2,9 @@
 
 import { CaretDown } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
-import { INTERESTS, PACES } from "@/util/directory/constants";
+import { IDEAS, INTERESTS, PACES, ROLES } from "@/util/directory/constants";
 import type { Filters } from "@/util/directory/filter";
-import type { Pace } from "@/util/directory/types";
+import type { Idea, Pace, Role } from "@/util/directory/types";
 import styles from "./directory.module.scss";
 
 function toggle<T>(list: T[], value: T): T[] {
@@ -65,13 +65,6 @@ function Check({
     );
 }
 
-const LOOKING = [
-    { value: 1, label: "1 teammate" },
-    { value: 2, label: "2 teammates" },
-    { value: 3, label: "3 teammates" },
-    { value: 0, label: "Not looking" }
-];
-
 type Props = {
     filters: Filters;
     onChange: (f: Filters) => void;
@@ -81,16 +74,40 @@ type Props = {
 export function FilterPanel({ filters, onChange, onClear }: Props) {
     return (
         <aside className={styles.filters} aria-label="Filters">
-            <Section title="Looking for" count={filters.looking.length}>
-                {LOOKING.map(o => (
+            <Section title="Team" count={Number(filters.looking)}>
+                <Check
+                    label="Looking for teammates"
+                    checked={filters.looking}
+                    onChange={() =>
+                        onChange({ ...filters, looking: !filters.looking })
+                    }
+                />
+            </Section>
+            <Section title="Role" count={filters.roles.length}>
+                {ROLES.map(o => (
                     <Check
                         key={o.value}
                         label={o.label}
-                        checked={filters.looking.includes(o.value)}
+                        checked={filters.roles.includes(o.value)}
                         onChange={() =>
                             onChange({
                                 ...filters,
-                                looking: toggle(filters.looking, o.value)
+                                roles: toggle<Role>(filters.roles, o.value)
+                            })
+                        }
+                    />
+                ))}
+            </Section>
+            <Section title="Project idea" count={filters.ideas.length}>
+                {IDEAS.map(o => (
+                    <Check
+                        key={o.value}
+                        label={o.label}
+                        checked={filters.ideas.includes(o.value)}
+                        onChange={() =>
+                            onChange({
+                                ...filters,
+                                ideas: toggle<Idea>(filters.ideas, o.value)
                             })
                         }
                     />

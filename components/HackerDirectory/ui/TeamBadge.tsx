@@ -1,13 +1,17 @@
 import { Check, Clock, User } from "@phosphor-icons/react";
+import { lookingLabel } from "@/util/directory/profile";
 import type { Relation } from "@/util/directory/types";
 
 /** Compact on cards ("3" + person), long on profiles ("Looking for 3" + person). */
 export function TeamBadge({
+    lookingForTeam,
     seeking,
     relation,
     long
 }: {
-    seeking: number;
+    lookingForTeam: boolean;
+    /** How many teammates they want, if they said. */
+    seeking: number | null;
     relation: Relation;
     long?: boolean;
 }) {
@@ -49,19 +53,17 @@ export function TeamBadge({
             </span>
         );
     }
+    // Only people looking for teammates get the tag
+    if (!lookingForTeam) return null;
+    const label = lookingLabel(true, seeking);
     return (
-        <span
-            className={seeking === 0 ? "badge badge-none" : "badge"}
-            title={
-                seeking === 0
-                    ? "Not looking for teammates"
-                    : `Looking for ${seeking} more`
-            }
-        >
+        <span className="badge" title={label}>
             {long ? (
-                `Looking for ${seeking}`
+                label
+            ) : seeking ? (
+                <span aria-label={label}>{seeking}</span>
             ) : (
-                <span aria-label={`Looking for ${seeking}`}>{seeking}</span>
+                <span aria-label={label}>Looking</span>
             )}
             <User size={14} weight="fill" />
         </span>

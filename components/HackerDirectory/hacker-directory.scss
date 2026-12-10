@@ -201,6 +201,17 @@
     resize: vertical;
 }
 
+:where(.hd) .input[readonly] {
+    background: var(--sunken);
+    color: var(--ink-2);
+    cursor: default;
+}
+
+:where(.hd) .input[readonly]:focus {
+    border-color: var(--line-strong);
+    box-shadow: none;
+}
+
 :where(.hd) .input::placeholder,
 :where(.hd) .textarea::placeholder {
     color: var(--ink-3);

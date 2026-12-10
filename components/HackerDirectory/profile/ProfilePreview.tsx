@@ -37,7 +37,11 @@ export function ProfilePreview({
                         name={profile.name || "?"}
                     />
                     <span className={styles.previewBadge}>
-                        <TeamBadge seeking={profile.seeking} relation="self" />
+                        <TeamBadge
+                            lookingForTeam={profile.lookingForTeam}
+                            seeking={profile.seeking}
+                            relation="self"
+                        />
                     </span>
                 </div>
                 <div className={styles.previewName}>

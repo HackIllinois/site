@@ -81,24 +81,12 @@ export function YourProfile({ data }: { data: DirectoryData }) {
                     </>
                 }
                 actions={
-                    <>
-                        <Link
-                            href="/directory/profile/edit"
-                            className="btn btn-primary"
-                        >
-                            Edit Profile
-                        </Link>
-                        {me.status === "published" && (
-                            <button
-                                type="button"
-                                className="btn"
-                                disabled={busy}
-                                onClick={() => setStatus("draft")}
-                            >
-                                Unpublish
-                            </button>
-                        )}
-                    </>
+                    <Link
+                        href="/directory/profile/edit"
+                        className="btn btn-primary"
+                    >
+                        Edit Profile
+                    </Link>
                 }
             />
         </div>

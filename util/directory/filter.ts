@@ -1,21 +1,32 @@
-import type { Hacker, Me, Pace } from "./types";
+import type { Hacker, Idea, Me, Pace, Role } from "./types";
 
 export type Filters = {
     q: string;
-    looking: number[];
+    /** Only people with the "Looking for teammates" tag. */
+    looking: boolean;
+    roles: Role[];
+    ideas: Idea[];
     pace: Pace[];
     interests: string[];
 };
 
 export const NO_FILTERS: Filters = {
     q: "",
-    looking: [],
+    looking: false,
+    roles: [],
+    ideas: [],
     pace: [],
     interests: []
 };
 
 export function activeFilterCount(f: Filters): number {
-    return f.looking.length + f.pace.length + f.interests.length;
+    return (
+        Number(f.looking) +
+        f.roles.length +
+        f.ideas.length +
+        f.pace.length +
+        f.interests.length
+    );
 }
 
 /** Nicknames people search by, keyed by a piece of the school's registration name. */
@@ -51,7 +62,11 @@ export function filterHackers(hackers: Hacker[], f: Filters): Hacker[] {
             );
             if (!haystack.includes(q)) return false;
         }
-        if (f.looking.length && !f.looking.includes(h.seeking)) return false;
+        if (f.looking && !h.lookingForTeam) return false;
+        if (f.roles.length && !f.roles.some(r => h.roles.includes(r)))
+            return false;
+        if (f.ideas.length && !(h.idea && f.ideas.includes(h.idea)))
+            return false;
         if (f.pace.length && !f.pace.includes(h.pace)) return false;
         if (
             f.interests.length &&
@@ -67,7 +82,7 @@ function matchScore(h: Hacker, me: Me): number {
         me.profile.interests.includes(i)
     ).length;
     const samePace = h.pace === me.profile.pace || h.pace === "any" ? 1 : 0;
-    const looking = h.seeking > 0 ? 1 : 0;
+    const looking = h.lookingForTeam ? 1 : 0;
     return shared * 3 + samePace * 2 + looking * 2;
 }
 

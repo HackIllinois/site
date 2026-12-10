@@ -3,9 +3,11 @@
 import {
     Check,
     CheckSquare,
+    Circle,
     CircleNotch,
     ImageSquare,
     Plus,
+    RadioButton,
     Square,
     Warning,
     X
@@ -29,18 +31,18 @@ import {
 import {
     AVATARS,
     HEADSHOT_TYPES,
+    IDEAS,
     INTERESTS,
     LIMITS,
     MAX_INTERESTS,
     PACES,
     PROMPTS,
-    MAX_TEAMMATES,
     PRONOUNS,
-    seekingOptions,
-    TEAM_SIZE_OPTIONS
+    ROLES,
+    SEEKING_OPTIONS
 } from "@/util/directory/constants";
 import { isAvatar, isPhoto, MISSING } from "@/util/directory/profile";
-import type { Pace, Profile } from "@/util/directory/types";
+import type { Pace, Profile, Role } from "@/util/directory/types";
 import styles from "./form.module.scss";
 
 function Field({
@@ -77,6 +79,7 @@ const ACCEPT = HEADSHOT_TYPES.join(",");
 /** What to say under a field Adonix flagged when publishing. */
 const MISSING_HINTS: Record<keyof typeof MISSING, string> = {
     name: "Add a display name to publish.",
+    role: "Pick at least one role to publish.",
     skill: "Add at least one skill to publish.",
     interest: "Pick at least one interest to publish.",
     contact: "Add one way to reach you to publish."
@@ -104,9 +107,19 @@ type Props = {
     onChange: Dispatch<SetStateAction<Profile>>;
     /** Fields Adonix said are missing when publishing (422 `missing`). Shown next to each field. */
     missing?: string[];
+    /** Name, email and school come from registration and are shown read-only. */
+    registered?: boolean;
+    /** School from registration, shown under the name when registered. */
+    school?: string | null;
 };
 
-export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
+export function ProfileForm({
+    value: p,
+    onChange,
+    missing = [],
+    registered = false,
+    school = null
+}: Props) {
     const [uploadError, setUploadError] = useState("");
     const [uploading, setUploading] = useState(false);
     const [customInterest, setCustomInterest] = useState<string | null>(null);
@@ -131,6 +144,13 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
             ? p.pronouns.filter(y => y !== x)
             : [...p.pronouns, x];
         set("pronouns", next);
+    }
+
+    function toggleRole(r: Role) {
+        set(
+            "roles",
+            p.roles.includes(r) ? p.roles.filter(x => x !== r) : [...p.roles, r]
+        );
     }
 
     function setOtherPronouns(text: string) {
@@ -220,19 +240,82 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
             <section className={styles.section}>
                 <h3 className={styles.sectionTitle}>General</h3>
 
-                <Field label="Display name">
-                    <input
-                        className="input"
-                        placeholder="Enter your display name"
-                        maxLength={LIMITS.name}
-                        value={p.name}
-                        onChange={e => set("name", e.target.value)}
-                    />
-                    <div className={styles.help}>
-                        This is the name on your hacker profile. It can be
-                        different from your legal or account name.
+                {registered ? (
+                    <>
+                        <Field label="Name">
+                            <input
+                                className="input"
+                                value={p.name}
+                                readOnly
+                                aria-readonly
+                            />
+                            <div className={styles.help}>
+                                From your HackIllinois registration.
+                            </div>
+                        </Field>
+                        <Field label="School">
+                            <input
+                                className="input"
+                                value={school ?? ""}
+                                placeholder="Not on your registration"
+                                readOnly
+                                aria-readonly
+                            />
+                            <div className={styles.help}>
+                                From your HackIllinois registration.
+                            </div>
+                        </Field>
+                    </>
+                ) : (
+                    <Field label="Display name">
+                        <input
+                            className="input"
+                            placeholder="Enter your display name"
+                            maxLength={LIMITS.name}
+                            value={p.name}
+                            onChange={e => set("name", e.target.value)}
+                        />
+                        <div className={styles.help}>
+                            This is the name on your hacker profile.
+                        </div>
+                        <Missing missing={missing} field="name" />
+                    </Field>
+                )}
+
+                <Field
+                    label="Your role at HackIllinois"
+                    hint="Pick all that apply."
+                >
+                    <div className={styles.checks}>
+                        {ROLES.map(r => {
+                            const on = p.roles.includes(r.value);
+                            return (
+                                <button
+                                    key={r.value}
+                                    type="button"
+                                    className={styles.checkRow}
+                                    role="checkbox"
+                                    aria-checked={on}
+                                    onClick={() => toggleRole(r.value)}
+                                >
+                                    {on ? (
+                                        <CheckSquare
+                                            size={20}
+                                            weight="fill"
+                                            className={styles.checkOn}
+                                        />
+                                    ) : (
+                                        <Square
+                                            size={20}
+                                            className={styles.checkOff}
+                                        />
+                                    )}
+                                    {r.label}
+                                </button>
+                            );
+                        })}
                     </div>
-                    <Missing missing={missing} field="name" />
+                    <Missing missing={missing} field="role" />
                 </Field>
 
                 <Field label="Preferred pronouns">
@@ -593,39 +676,100 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
 
             <section className={styles.section}>
                 <h3 className={styles.sectionTitle}>Your team</h3>
-                <Field
-                    label="Do you already have teammates?"
-                    hint="Count the people you're already teaming with, not including you."
-                >
-                    <Select
-                        label="Teammates you already have"
-                        value={p.teamSize}
-                        placeholder="Select an option"
-                        options={TEAM_SIZE_OPTIONS}
-                        onChange={v =>
-                            onChange(prev => ({
-                                ...prev,
-                                teamSize: v,
-                                // Keep the team and the people they're looking for within one team of 4
-                                seeking: Math.min(
-                                    prev.seeking,
-                                    MAX_TEAMMATES - v
-                                )
-                            }))
-                        }
-                    />
+                <Field label="Are you looking for teammates?">
+                    <div className={styles.checks} role="radiogroup">
+                        {[
+                            { value: true, label: "Yes, I'm looking" },
+                            { value: false, label: "No, not right now" }
+                        ].map(o => {
+                            const on = p.lookingForTeam === o.value;
+                            return (
+                                <button
+                                    key={o.label}
+                                    type="button"
+                                    className={styles.checkRow}
+                                    role="radio"
+                                    aria-checked={on}
+                                    onClick={() =>
+                                        onChange(prev => ({
+                                            ...prev,
+                                            lookingForTeam: o.value,
+                                            // No count without looking
+                                            seeking: o.value
+                                                ? prev.seeking
+                                                : null
+                                        }))
+                                    }
+                                >
+                                    {on ? (
+                                        <RadioButton
+                                            size={20}
+                                            weight="fill"
+                                            className={styles.checkOn}
+                                        />
+                                    ) : (
+                                        <Circle
+                                            size={20}
+                                            className={styles.checkOff}
+                                        />
+                                    )}
+                                    {o.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <div className={styles.help}>
+                        Shows a &ldquo;Looking for teammates&rdquo; tag on your
+                        card.
+                    </div>
                 </Field>
-                <Field
-                    label="How many more teammates are you looking for?"
-                    hint="Teams of up to 4 hackers are permitted, including you."
-                >
-                    <Select
-                        label="Teammates you're looking for"
-                        value={p.seeking}
-                        placeholder="Select an option"
-                        options={seekingOptions(p.teamSize)}
-                        onChange={v => set("seeking", v)}
-                    />
+                {p.lookingForTeam && (
+                    <Field
+                        label="How many teammates do you want? (optional)"
+                        hint="Teams of up to 4 hackers are permitted, including you."
+                    >
+                        <Select
+                            label="Teammates you want"
+                            value={p.seeking}
+                            placeholder="Select an option"
+                            options={SEEKING_OPTIONS}
+                            onChange={v => set("seeking", v)}
+                        />
+                    </Field>
+                )}
+                <Field label="Do you have a project idea?">
+                    <div className={styles.checks} role="radiogroup">
+                        {IDEAS.map(o => {
+                            const on = p.idea === o.value;
+                            return (
+                                <button
+                                    key={o.value}
+                                    type="button"
+                                    className={styles.checkRow}
+                                    role="radio"
+                                    aria-checked={on}
+                                    title={o.hint}
+                                    onClick={() =>
+                                        set("idea", on ? null : o.value)
+                                    }
+                                >
+                                    {on ? (
+                                        <RadioButton
+                                            size={20}
+                                            weight="fill"
+                                            className={styles.checkOn}
+                                        />
+                                    ) : (
+                                        <Circle
+                                            size={20}
+                                            className={styles.checkOff}
+                                        />
+                                    )}
+                                    {o.label}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </Field>
                 <Field
                     label="Your weekend pace"
@@ -698,12 +842,14 @@ export function ProfileForm({ value: p, onChange, missing = [] }: Props) {
                             placeholder="you@illinois.edu"
                             maxLength={LIMITS.handle}
                             value={p.contact.email}
+                            readOnly={registered}
+                            aria-readonly={registered || undefined}
                             onChange={e => setContact("email", e.target.value)}
                         />
                         <div className={styles.help}>
-                            Hackers reach out here first. We filled in your
-                            account email; change it to whichever inbox you
-                            check.
+                            {registered
+                                ? "Hackers reach out here first. It's the email from your HackIllinois registration."
+                                : "Hackers reach out here first. We filled in your account email; change it to whichever inbox you check."}
                         </div>
                     </label>
                     <label>

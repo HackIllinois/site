@@ -14,7 +14,7 @@ type Props<T> = {
     label?: string;
 };
 
-export function Select<T extends string | number>({
+export function Select<T extends string | number | null>({
     value,
     options,
     placeholder,
@@ -87,7 +87,7 @@ export function Select<T extends string | number>({
                 <ul className={styles.list} role="listbox" id={listId}>
                     {options.map((o, i) => (
                         <li
-                            key={o.value}
+                            key={String(o.value)}
                             id={`${listId}-${i}`}
                             role="option"
                             aria-selected={i === selectedIndex}

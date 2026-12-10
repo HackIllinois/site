@@ -1,4 +1,4 @@
-import type { Pace } from "./types";
+import type { Idea, Pace, Role } from "./types";
 
 export const INTERESTS = [
     "AI",
@@ -60,21 +60,35 @@ export const PACES: { value: Pace; label: string; hint: string }[] = [
     }
 ];
 
-export const TEAM_SIZE_OPTIONS = [
-    { value: 0, label: "No, it's just me for now" },
-    { value: 1, label: "Yes, 1 other person" },
-    { value: 2, label: "Yes, 2 other people" },
-    { value: 3, label: "Yes, 3 other people (we're full)" }
+export const ROLES: { value: Role; label: string }[] = [
+    { value: "hacker", label: "Hacker" },
+    { value: "sponsor", label: "Sponsor" },
+    { value: "mentor", label: "Mentor" },
+    { value: "judge", label: "Judge" },
+    { value: "staff", label: "Staff" }
 ];
 
-/** How many more they can look for, given their team so far. Teams are up to 4 including them. */
-export function seekingOptions(teamSize: number) {
-    const room = MAX_TEAMMATES - teamSize;
-    return Array.from({ length: room + 1 }, (_, n) => ({
-        value: n,
-        label: n === 0 ? "0, I'm not looking right now" : String(n)
-    }));
-}
+export const IDEAS: { value: Idea; label: string; hint: string }[] = [
+    {
+        value: "own",
+        label: "Has my own idea",
+        hint: "I'm coming with something I want to build."
+    },
+    {
+        value: "any",
+        label: "Willing to build anything",
+        hint: "Happy to jump on whatever the team picks."
+    }
+];
+
+/** "Not sure yet" is null. Teams are up to 4, including them. */
+export const SEEKING_OPTIONS: { value: number | null; label: string }[] = [
+    { value: null, label: "Not sure yet" },
+    ...Array.from({ length: MAX_TEAMMATES }, (_, i) => ({
+        value: i + 1,
+        label: String(i + 1)
+    }))
+];
 
 /** What Adonix accepts for an uploaded headshot. */
 export const HEADSHOT_TYPES = [

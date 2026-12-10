@@ -14,7 +14,9 @@ import {
     linkedinHref,
     mailtoHref,
     schoolingLine,
-    teamSummary,
+    ideaLabel,
+    lookingLabel,
+    roleLabel,
     xHref
 } from "@/util/directory/profile";
 import type { Profile, Relation } from "@/util/directory/types";
@@ -195,8 +197,18 @@ export function ProfileView({
                     {profile.lookingFor && (
                         <Row label="Looking for">{profile.lookingFor}</Row>
                     )}
+                    {profile.roles.length > 0 && (
+                        <Row label="Role">
+                            {profile.roles.map(roleLabel).join(", ")}
+                        </Row>
+                    )}
+                    {profile.idea && (
+                        <Row label="Project idea">
+                            {ideaLabel(profile.idea)}
+                        </Row>
+                    )}
                     <Row label="Team">
-                        {teamSummary(profile.teamSize, profile.seeking)}
+                        {lookingLabel(profile.lookingForTeam, profile.seeking)}
                     </Row>
                 </dl>
 
@@ -219,6 +231,7 @@ export function ProfileView({
                     <div className={styles.badgeWrap}>
                         {note && <div className={styles.note}>{note}</div>}
                         <TeamBadge
+                            lookingForTeam={profile.lookingForTeam}
                             seeking={profile.seeking}
                             relation={relation}
                             long

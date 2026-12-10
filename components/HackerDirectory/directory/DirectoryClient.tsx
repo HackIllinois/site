@@ -1,7 +1,6 @@
 "use client";
 
-import { Compass, Funnel, Info, MagnifyingGlass } from "@phosphor-icons/react";
-import Link from "next/link";
+import { Compass, Funnel, MagnifyingGlass } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
@@ -12,7 +11,7 @@ import {
     suggestOrder,
     type Filters
 } from "@/util/directory/filter";
-import type { DirectoryData, Pace } from "@/util/directory/types";
+import type { DirectoryData, Idea, Pace, Role } from "@/util/directory/types";
 import { FilterPanel } from "./FilterPanel";
 import { HackerCard } from "./HackerCard";
 import { ProfileModal } from "./ProfileModal";
@@ -23,7 +22,9 @@ const list = (v: string | null) => (v ? v.split(",").filter(Boolean) : []);
 function readUrl(params: URLSearchParams): Filters {
     return {
         q: params.get("q") ?? "",
-        looking: list(params.get("looking")).map(Number),
+        looking: params.get("looking") === "1",
+        roles: list(params.get("roles")) as Role[],
+        ideas: list(params.get("ideas")) as Idea[],
         pace: list(params.get("pace")) as Pace[],
         interests: list(params.get("interests"))
     };
@@ -32,7 +33,9 @@ function readUrl(params: URLSearchParams): Filters {
 function writeUrl(f: Filters, suggest: boolean, hacker: string | null): string {
     const p = new URLSearchParams();
     if (f.q) p.set("q", f.q);
-    if (f.looking.length) p.set("looking", f.looking.join(","));
+    if (f.looking) p.set("looking", "1");
+    if (f.roles.length) p.set("roles", f.roles.join(","));
+    if (f.ideas.length) p.set("ideas", f.ideas.join(","));
     if (f.pace.length) p.set("pace", f.pace.join(","));
     if (f.interests.length) p.set("interests", f.interests.join(","));
     if (suggest) p.set("suggest", "1");
@@ -95,24 +98,8 @@ export function DirectoryClient({ data }: { data: DirectoryData }) {
         window.history.pushState(null, "", writeUrl(filters, suggest, null));
     }
 
-    const notListed = me.status !== "published";
-
     return (
         <div className={styles.page}>
-            {notListed && (
-                <div className={`banner ${styles.notice}`}>
-                    <Info size={18} weight="fill" />
-                    <div className="banner-body">
-                        You can browse, but other hackers can’t find you yet.{" "}
-                        <Link href="/directory/profile" className="btn-link">
-                            {me.status === "draft"
-                                ? "Publish your profile"
-                                : "Create a profile"}
-                        </Link>
-                    </div>
-                </div>
-            )}
-
             <div className={styles.toolbar}>
                 <label className={styles.search}>
                     <MagnifyingGlass size={16} className={styles.searchIcon} />

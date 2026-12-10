@@ -15,12 +15,18 @@ export default function DirectoryPage() {
             />
             <DirectoryGate>
                 {data =>
-                    data.open ? (
+                    !data.open ? (
+                        <ClosedDirectory status={data.me.status} />
+                    ) : data.me.status !== "published" ? (
+                        // Only people with a published profile can see the directory
+                        <ClosedDirectory
+                            status={data.me.status}
+                            reason="unlisted"
+                        />
+                    ) : (
                         <Suspense>
                             <DirectoryClient data={data} />
                         </Suspense>
-                    ) : (
-                        <ClosedDirectory status={data.me.status} />
                     )
                 }
             </DirectoryGate>

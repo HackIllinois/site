@@ -1,5 +1,10 @@
 export type Pace = "any" | "mild" | "medium" | "maxxed";
 
+export type Role = "hacker" | "sponsor" | "mentor" | "judge" | "staff";
+
+/** Coming with an idea of their own, or happy to build whatever the team picks. */
+export type Idea = "own" | "any";
+
 export type ProfileStatus = "none" | "draft" | "published";
 
 /** How the signed-in hacker relates to someone in the directory. */
@@ -28,9 +33,11 @@ export type Profile = {
     skills: string[];
     interests: string[];
     why: string;
-    seeking: number;
-    /** How many people are already on their team, not counting them. */
-    teamSize: number;
+    roles: Role[];
+    idea: Idea | null;
+    lookingForTeam: boolean;
+    /** How many teammates they want, if they said. Always null when not looking. */
+    seeking: number | null;
     pace: Pace;
     lookingFor: string;
     contact: Contact;
@@ -54,6 +61,8 @@ export type Me = Schooling & {
     id: string;
     status: ProfileStatus;
     profile: Profile;
+    /** Registered hackers' name, email and school come from registration and can't be edited. */
+    registered: boolean;
     added: string[];
     addedMe: string[];
 };

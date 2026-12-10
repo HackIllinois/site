@@ -1,8 +1,10 @@
-import type { Profile, ProfileUpdate } from "./types";
+import { IDEAS, ROLES } from "./constants";
+import type { Idea, Profile, ProfileUpdate, Role } from "./types";
 
 /** The labels Adonix uses in a 422 `missing` list. The form uses them to point at the right field. */
 export const MISSING = {
     name: "display name",
+    role: "at least one role",
     skill: "at least one skill",
     interest: "at least one interest",
     contact: "one way to reach you"
@@ -12,6 +14,7 @@ export const MISSING = {
 export function missingFields(p: Profile): string[] {
     const missing: string[] = [];
     if (!p.name.trim()) missing.push(MISSING.name);
+    if (p.roles.length === 0) missing.push(MISSING.role);
     if (!p.skills.some(s => s.trim())) missing.push(MISSING.skill);
     if (p.interests.length === 0) missing.push(MISSING.interest);
     if (
@@ -48,8 +51,10 @@ export function toProfileUpdate(p: Profile): ProfileUpdate {
         skills: p.skills.slice(0, 3).map(s => s.trim()),
         interests: p.interests.map(i => i.trim()).filter(Boolean),
         why: p.why,
-        seeking: p.seeking,
-        teamSize: p.teamSize,
+        roles: p.roles,
+        idea: p.idea,
+        lookingForTeam: p.lookingForTeam,
+        seeking: p.lookingForTeam ? p.seeking : null,
         pace: p.pace,
         lookingFor: p.lookingFor,
         contact: p.contact
@@ -105,15 +110,27 @@ export function schoolingLine(school: string | null, education: string | null) {
     return [school, levelLabel(education)].filter(Boolean).join(" • ");
 }
 
-/** "Solo" or "Team of 3", from how many people are already on their team besides them. */
-export function teamLabel(teamSize: number): string {
-    return teamSize > 0 ? `Team of ${teamSize + 1}` : "Solo";
+/** "Looking for 2 teammates", "Looking for teammates" or "Not looking for teammates". */
+export function lookingLabel(
+    lookingForTeam: boolean,
+    seeking: number | null
+): string {
+    if (!lookingForTeam) return "Not looking for teammates";
+    if (!seeking) return "Looking for teammates";
+    return `Looking for ${seeking} teammate${seeking === 1 ? "" : "s"}`;
 }
 
-/** "Solo, looking for 2 more" / "Team of 4, not looking". */
-export function teamSummary(teamSize: number, seeking: number): string {
-    const looking = seeking > 0 ? `looking for ${seeking} more` : "not looking";
-    return `${teamLabel(teamSize)}, ${looking}`;
+export function roleLabel(role: Role): string {
+    return ROLES.find(r => r.value === role)?.label ?? role;
+}
+
+export function ideaLabel(idea: Idea | null): string | null {
+    return IDEAS.find(i => i.value === idea)?.label ?? null;
+}
+
+/** Roles worth calling out on a card. Plain hackers are the default, so "Hacker" alone isn't shown. */
+export function notableRoles(roles: Role[]): Role[] {
+    return roles.filter(r => r !== "hacker");
 }
 
 const KNOWN_MISSING: string[] = Object.values(MISSING);

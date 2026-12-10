@@ -1,7 +1,12 @@
 import type { CSSProperties, MouseEvent } from "react";
 import { Headshot } from "@/components/HackerDirectory/ui/Headshot";
 import { TeamBadge } from "@/components/HackerDirectory/ui/TeamBadge";
-import { levelLabel, teamLabel } from "@/util/directory/profile";
+import {
+    ideaLabel,
+    levelLabel,
+    notableRoles,
+    roleLabel
+} from "@/util/directory/profile";
 import type { Hacker } from "@/util/directory/types";
 import styles from "./directory.module.scss";
 
@@ -19,6 +24,7 @@ export function HackerCard({ hacker, href, onOpen }: Props) {
                 <Headshot src={hacker.headshot} name={hacker.name} />
                 <span className={styles.photoBadge}>
                     <TeamBadge
+                        lookingForTeam={hacker.lookingForTeam}
                         seeking={hacker.seeking}
                         relation={hacker.relation}
                     />
@@ -34,7 +40,11 @@ export function HackerCard({ hacker, href, onOpen }: Props) {
                 {hacker.school || "School not listed"}
             </div>
             <div className={styles.team}>
-                {[levelLabel(hacker.education), teamLabel(hacker.teamSize)]
+                {[
+                    levelLabel(hacker.education),
+                    ...notableRoles(hacker.roles).map(roleLabel),
+                    ideaLabel(hacker.idea)
+                ]
                     .filter(Boolean)
                     .join(" • ")}
             </div>
