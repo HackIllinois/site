@@ -93,7 +93,7 @@ type FaqStyles = Readonly<Record<string, string>>;
 /** `styles` swaps in another layout's classes (the mobile page's). */
 export default function MineFaq({
     styles = pageStyles,
-    id = "faq",
+    id,
     titleId = "faq-title",
     answerIdPrefix = "answer"
 }: {
