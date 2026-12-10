@@ -5,7 +5,7 @@ import Reimbursement from "./reimbursement/Reimbursement";
 import styles from "./styles.module.scss";
 
 export const metadata: Metadata = {
-    title: "Travel Information | HackIllinois 2027",
+    title: "Travel Information",
     description:
         "Travel reimbursement requirements and regional reimbursement caps for HackIllinois."
 };
