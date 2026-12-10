@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ApplyNow from "@/components/ApplyNow/ApplyNow";
+import { SignGate } from "./SignGate";
 import { useEffect, useRef, useState } from "react";
 import {
     motion,
@@ -462,35 +463,37 @@ export default function MobileSaloon({
                             {[...mobileSign.boardText].reverse().join(": ")}
                         </p>
                     )}
-                    <MobileLayer name="ext-sign" priority />
-                    <SignBulbs reduceMotion={reduceMotion} />
-                    {mobileSign.cta && (
-                        <ApplyNow
-                            href="/register/general"
-                            label={`${mobileSign.ctaText ?? "Apply Now"} for HackIllinois 2027`}
-                            trackId="landing_register"
-                            style={{
-                                position: "absolute",
-                                zIndex: 3,
-                                left: cq(mobileSign.cta.x),
-                                top: cq(mobileSign.cta.y),
-                                width: cq(mobileSign.cta.w)
-                            }}
-                        />
-                    )}
-                    {mobileSign.clock && (
-                        <div
-                            className={styles.clockBox}
-                            style={{
-                                left: cq(mobileSign.clock.x),
-                                top: cq(mobileSign.clock.y),
-                                width: cq(mobileSign.clock.w),
-                                height: cq(mobileSign.clock.h)
-                            }}
-                        >
-                            <MarqueeClock className={styles.clock} />
-                        </div>
-                    )}
+                    <SignGate>
+                        <MobileLayer name="ext-sign" priority />
+                        <SignBulbs reduceMotion={reduceMotion} />
+                        {mobileSign.cta && (
+                            <ApplyNow
+                                href="/register/general"
+                                label={`${mobileSign.ctaText ?? "Apply Now"} for HackIllinois 2027`}
+                                trackId="landing_register"
+                                style={{
+                                    position: "absolute",
+                                    zIndex: 3,
+                                    left: cq(mobileSign.cta.x),
+                                    top: cq(mobileSign.cta.y),
+                                    width: cq(mobileSign.cta.w)
+                                }}
+                            />
+                        )}
+                        {mobileSign.clock && (
+                            <div
+                                className={styles.clockBox}
+                                style={{
+                                    left: cq(mobileSign.clock.x),
+                                    top: cq(mobileSign.clock.y),
+                                    width: cq(mobileSign.clock.w),
+                                    height: cq(mobileSign.clock.h)
+                                }}
+                            >
+                                <MarqueeClock className={styles.clock} />
+                            </div>
+                        )}
+                    </SignGate>
 
                     <MobileLayer name="ext-desert" />
                     {!reduceMotion && (
