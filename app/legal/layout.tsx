@@ -17,7 +17,7 @@ export default function LegalLayout({ children }: { children?: ReactNode }) {
                 minHeight: "100vh",
                 px: { xs: 1.5, md: 4 },
                 pt: "max(96px, var(--navbar-clearance))",
-                pb: { xs: 4, md: 8 }
+                pb: { xs: 16, md: 12 }
             }}
         >
             {children}
