@@ -15,7 +15,7 @@ export const metadata: Metadata = {
         siteName: "HackIllinois",
         images: [
             {
-                url: "/og-image.jpg",
+                url: "/og-image-2027.jpg",
                 width: 1200,
                 height: 630,
                 alt: "HackIllinois 2027"
