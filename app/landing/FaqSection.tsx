@@ -3,7 +3,7 @@
 import { FAQ } from "@/components/FAQ/FAQ";
 import { SocialIconsRow } from "@/components/GradientButton/GradientSocialButton";
 import NewsletterSubscription from "@/components/NewsletterSubscription/NewsletterSubscription";
-import { tsukimi } from "@/theme/fonts";
+import { tsukimi } from "@/theme/legacy-fonts";
 import { Box, Typography } from "@mui/material";
 import clsx from "clsx";
 import { motion, Variants } from "framer-motion";

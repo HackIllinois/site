@@ -242,7 +242,7 @@
 }
 
 .grid li:nth-child(even) button {
-    background-image: url("/job-board/poster-alternate.png");
+    background-image: url("/job-board/poster-alternate.webp");
 }
 
 .grid li:nth-child(even) button::after {
@@ -368,8 +368,8 @@
     aspect-ratio: 1568/1003;
     padding: 12% 13%;
     color: #342014;
-    background: transparent url("/job-board/detail-poster.png") center/100% 100%
-        no-repeat;
+    background: transparent url("/job-board/detail-poster.webp") center/100%
+        100% no-repeat;
     text-align: center;
     font-size: clamp(15px, 1.6cqw, 25px);
 }
@@ -562,7 +562,7 @@
     position: relative;
     width: min(96vw, 1180px, 169svh);
     aspect-ratio: 1.92;
-    background: url("/job-board/detail-poster.png") center/100% 125% no-repeat;
+    background: url("/job-board/detail-poster.webp") center/100% 125% no-repeat;
     filter: drop-shadow(0 12px 12px rgb(20 10 4 / 58%));
 }
 
@@ -868,8 +868,9 @@
 }
 
 @media (max-width: 850px) {
+    /* Grow with the postings instead of always being as tall as the art. */
     .room {
-        min-height: calc(100vw * 1660 / 402);
+        min-height: 100svh;
         padding: 74.5vw 5% 210px;
         margin-bottom: -210px;
         isolation: isolate;
@@ -878,8 +879,9 @@
 
     .room > picture {
         position: absolute;
-        inset: 0 0 auto;
+        inset: 0;
         z-index: -1;
+        overflow: hidden;
     }
 
     .room > picture img {
@@ -939,6 +941,7 @@
         width: 100%;
         height: 32px;
         gap: 5px;
+        /* Clear the notch cut into the field's left end. */
         padding: 2px 10px 0 15px;
     }
 
@@ -955,6 +958,11 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
+    }
+
+    /* Smaller hint so it fits; typed text stays 16px. */
+    .search input::placeholder {
+        font-size: clamp(10px, 2.8vw, 14px);
     }
 
     .searchCount {
@@ -1000,12 +1008,8 @@
     }
 
     .pages {
-        position: absolute;
-        top: calc(100vw * 1038 / 402);
-        left: 50%;
         width: min(70%, 280px);
-        margin-top: 0;
-        transform: translateX(-50%);
+        margin-top: 12px;
     }
 }
 
@@ -1014,7 +1018,7 @@
         width: min(94vw, 46.85svh, 430px);
         height: auto;
         aspect-ratio: 386/779;
-        background-image: url("/job-board/detail-poster-mobile.png");
+        background-image: url("/job-board/detail-poster-mobile.webp");
         background-size: 100% 100%;
     }
 
