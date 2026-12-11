@@ -439,8 +439,8 @@ export default function MobileLanding({
                 <MineFaq
                     styles={styles}
                     id={hashIds ? "faq" : undefined}
-                    titleId="mobile-faq-title"
-                    answerIdPrefix="mobile-answer"
+                    titleId={hashIds ? "faq-title" : "mobile-faq-title"}
+                    answerIdPrefix={hashIds ? "answer" : "mobile-answer"}
                 />
 
                 {/* Anchored to the cave area, not the closing section, so opening an
