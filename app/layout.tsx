@@ -15,7 +15,6 @@ const LegacyFonts = dynamic(() => import("./LegacyFonts"));
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const hideFooter = pathname === "/faq";
     const isFrontier =
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
@@ -29,16 +28,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             "/registration-closed"
         ].includes(pathname);
     const legacyFontRoutes = [
-        "/faq",
         "/rsvp",
         "/rsvp-unavailable",
         "/profile",
         "/profile-setup",
         "/profile-unavailable",
-        "/registration-closed",
-        "/ctf",
-        "/judges",
-        "/mentors"
+        "/registration-closed"
     ];
     const usesLegacyFonts = legacyFontRoutes.some(
         route => pathname === route || pathname.startsWith(`${route}/`)
@@ -126,7 +121,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         )}
                     </StandardSiteLayout>
                 )}
-                {!hideFooter && pathname !== "/" && <Footer />}
+                {pathname !== "/" && <Footer />}
             </body>
         </html>
     );

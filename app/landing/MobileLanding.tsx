@@ -59,7 +59,7 @@ const testimonials: {
     {
         board: "room-board-1",
         quote: [
-            "“Did the HackVoyagers path this year and the Shark Tank showcase was a ",
+            "“Did the HackOutlaws Pro path this year and the Shark Tank showcase was a ",
             { bold: "different level" },
             ". Presenting to actual company reps and having to defend your technical decisions on the spot is something ",
             { bold: "you can’t replicate in class" },
@@ -86,7 +86,7 @@ const testimonials: {
         quote: [
             "“The John Deere hardware track was the perfect excuse to finally ",
             { bold: "combine software and hardware in a real project" },
-            ". Getting to work with actual components and compete for the Best Hardware Hack was a different experience from your typical app-building hackathon. HackAstra didn’t disappoint.”"
+            ". Getting to work with actual components and compete for the Best Hardware Hack was a different experience from your typical app-building hackathon. HackIllinois didn’t disappoint.”"
         ],
         author: "P.S. | Junior, Electrical & Computer Engineering",
         text: { x: 37.17, y: 34.67, w: 303.9 },
