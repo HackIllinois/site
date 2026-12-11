@@ -196,8 +196,6 @@ export type CtaId =
     | "registration_pro_track_info"
     | `registration_policy_${string}`
     | "registration_login_retry"
-    | "open_in_browser_copy_link"
-    | "open_in_browser_continue"
     | "confirmation_challenge"
     | "profile_edit"
     | "legal_contact_email";

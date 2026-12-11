@@ -89,8 +89,7 @@ Staff make referral links on the admin site, in the form `hackillinois.org/?ref=
 
 - A page that loads with `?ref=<code>` keeps the code in the cookie `referral_code` for 30 days (`components/ReferralCapture`, and `middleware.ts` for redirects that happen before page code runs). A newer code replaces an older one.
 - When the visitor is signed in on the registration page, `claimPendingReferral()` in `util/api.ts` sends the code to Adonix (`POST /referral/claim/`). The code in the URL wins over the code in the cookie. Adonix keeps the first claim for each applicant and ignores a code that does not exist.
-- Keep `?ref=` on the URL through each redirect on the way to the form (`middleware.ts`, `app/register/page.tsx`, `authenticate()`). A cookie does not go with a visitor who moves from an in-app browser to the phone's browser; the URL does.
-- Google refuses sign-in inside the Instagram and TikTok apps. `middleware.ts` sends those visitors to `/open-in-browser`, which gives them a link, with the code, to open in Safari or Chrome.
+- Keep `?ref=` on the URL through each redirect on the way to the form (`middleware.ts`, `app/register/page.tsx`, `authenticate()`). A cookie does not go with a visitor who moves from an in-app browser (Instagram, TikTok) to the phone's browser; the URL does.
 
 ## Gotchas
 

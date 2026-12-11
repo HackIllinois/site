@@ -48,27 +48,6 @@ export function referralCookieDomain(hostname: string): string | null {
     return hostname === site || hostname.endsWith(`.${site}`) ? site : null;
 }
 
-// In-app browsers (the page opens inside the Instagram or TikTok app). Google
-// refuses sign-in there, so we ask the visitor to open the page in their
-// phone's browser first. The list is short on purpose: a wrong match stops a
-// person who could have signed in.
-const IN_APP_BROWSER_PATTERN =
-    /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok/i;
-
-export function isInAppBrowser(userAgent: string | null | undefined): boolean {
-    return Boolean(userAgent && IN_APP_BROWSER_PATTERN.test(userAgent));
-}
-
-/** Where a visitor in an in-app browser is sent in place of Google sign-in. */
-export const OPEN_IN_BROWSER_PATH = "/open-in-browser";
-
-/**
- * A visitor in an in-app browser chose to continue there. Set on the URL by
- * the link on the open-in-browser page; middleware.ts then lets them through.
- */
-export const IN_APP_CONTINUE_PARAM = "inapp";
-export const IN_APP_CONTINUE_VALUE = "continue";
-
 // ---- Browser only ----
 
 function readCookie(name: string): string | null {

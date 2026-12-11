@@ -180,36 +180,4 @@ test.describe("Referral links", () => {
         expect(callback.searchParams.get("ref")).toBe("jane-doe");
         expect(await referralCookie(page)).toBe("jane-doe");
     });
-
-    test("the open-in-browser page gives a link with the code on it", async ({
-        page
-    }, testInfo) => {
-        const baseURL = testInfo.project.use.baseURL || "http://127.0.0.1:3023";
-        await page.goto("/open-in-browser?next=/register&ref=Jane-Doe");
-        await expect(
-            page.getByRole("heading", {
-                name: /open this page in your browser/i
-            })
-        ).toBeVisible();
-        await expect(page.getByTestId("open-in-browser-link")).toHaveText(
-            `${baseURL}/register?ref=jane-doe`
-        );
-        await expect(
-            page.getByRole("link", { name: "Continue in this app" })
-        ).toHaveAttribute("href", "/register?ref=jane-doe&inapp=continue");
-    });
-
-    test("the open-in-browser page ignores a target that is not a path on this site", async ({
-        page
-    }, testInfo) => {
-        const baseURL = testInfo.project.use.baseURL || "http://127.0.0.1:3023";
-        for (const next of ["https://example.com/x", "//example.com", "x"]) {
-            await page.goto(
-                `/open-in-browser?next=${encodeURIComponent(next)}`
-            );
-            await expect(page.getByTestId("open-in-browser-link")).toHaveText(
-                `${baseURL}/register`
-            );
-        }
-    });
 });
