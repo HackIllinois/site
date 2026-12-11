@@ -166,7 +166,9 @@ export default function Profile() {
                 setName(profile.displayName);
 
                 setTrack(
-                    RSVPInfo.admittedPro ? "HACKVOYAGER" : "GENERAL ATTENDEE"
+                    RSVPInfo.admittedPro
+                        ? "HACKOUTLAWS PRO"
+                        : "GENERAL ATTENDEE"
                 );
                 setLoading(false);
             } catch (error: any) {

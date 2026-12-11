@@ -420,7 +420,7 @@ export default function RSVP() {
                     ) : rsvpData?.correctProChallenge ? (
                         <>
                             {
-                                "While we unfortunately couldn't offer you a spot as a HackVoyager, "
+                                "While we unfortunately couldn't offer you a spot in HackOutlaws Pro Level, "
                             }
                             <br />
                             {"you've been accepted as a"}
@@ -432,7 +432,7 @@ export default function RSVP() {
                 {rsvpData?.admittedPro ? (
                     <img
                         src="/rsvp/hackVoyager.svg"
-                        alt="Hack Voyager"
+                        alt="HackOutlaws Pro Level"
                         style={{
                             maxWidth: "500px",
                             width: "100%",

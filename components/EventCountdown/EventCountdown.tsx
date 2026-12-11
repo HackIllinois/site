@@ -64,7 +64,7 @@ function getPhase(startMs: number, endMs: number, nowMs: number): Phase {
 export const EventCountdownPill: React.FC<CountdownProps> = ({
     startDateTime,
     endDateTime,
-    label = "Countdown to HackIllinois 2026",
+    label = "Countdown to HackIllinois 2027",
     liveLabel = "HackIllinois is LIVE!",
     onRocketClick
 }) => {
