@@ -47,6 +47,12 @@ $plank-text: 0 d(2) 0 $ink;
     inset: 0;
 }
 
+// The lamps and their glow cover the whole room, above the testimonial
+// boards: let taps and text selection through to the boards.
+.lamps {
+    pointer-events: none;
+}
+
 // Looping animations stop while their element is far off screen.
 .paused,
 .paused * {

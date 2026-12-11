@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
 import {
     motion,
     useMotionValue,
@@ -14,13 +14,16 @@ import ApplyNow from "@/components/ApplyNow/ApplyNow";
 import { socials } from "@/modules/FooterData";
 import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
+import { hand } from "./fonts";
 import HangingLight from "./HangingLight";
+import { HowdyLetter, QuoteText, stats, testimonials } from "./landingCopy";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
 import RiseIntoView from "./RiseIntoView";
 import { useRestingPlace, useScreenProgress } from "./useRestingPlace";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
 import SequenceImage from "./SequenceImage";
+import { sequenceAssets } from "./sequenceAssets";
 import BackgroundSlices, {
     desertSlices,
     saloonSlices
@@ -52,6 +55,25 @@ const socialOrder = [
 const orderedSocials = socialOrder.flatMap(name =>
     socials.filter(social => social.name === name)
 );
+// The testimonial tables: the scene art (its board painted blank) and where
+// the live-text board sits on it.
+const tables = [
+    {
+        art: "testimonial-table-1",
+        place: styles.testimonialOne,
+        board: styles.boardOne
+    },
+    {
+        art: "testimonial-table-2",
+        place: styles.testimonialTwo,
+        board: styles.boardTwo
+    },
+    {
+        art: "testimonial-table-3",
+        place: styles.testimonialThree,
+        board: styles.boardThree
+    }
+] as const;
 
 function DesktopFrontier({
     className,
@@ -223,9 +245,9 @@ function DesktopFrontier({
 
     return (
         <main
-            className={
-                className ? `${styles.landing} ${className}` : styles.landing
-            }
+            className={[styles.landing, hand.variable, className ?? ""].join(
+                " "
+            )}
         >
             <section
                 ref={canvasRef}
@@ -309,6 +331,12 @@ function DesktopFrontier({
                 <HangingLight ref={lightTwo} className={styles.lightTwo} />
 
                 <p className={styles.lastYear}>Last year we had...</p>
+                {/* The stats are painted into the frames on the wall. */}
+                <ul className={shared.hidden}>
+                    {stats.map(stat => (
+                        <li key={stat}>{stat}</li>
+                    ))}
+                </ul>
 
                 <motion.div
                     className={styles.bartender}
@@ -324,42 +352,46 @@ function DesktopFrontier({
                 >
                     Hear from the Hackers
                 </h2>
-                <RiseIntoView
-                    className={`${styles.testimonial} ${styles.testimonialOne}`}
-                    scrollY={smoothScrollY}
-                    layoutVersion={metricsVersion}
-                    reduceMotion={reduceMotion}
-                >
-                    <SequenceImage
-                        name="testimonial-1"
-                        alt="A HackVoyagers participant testimonial"
-                        sizes="94vw"
-                    />
-                </RiseIntoView>
-                <RiseIntoView
-                    className={`${styles.testimonial} ${styles.testimonialTwo}`}
-                    scrollY={smoothScrollY}
-                    layoutVersion={metricsVersion}
-                    reduceMotion={reduceMotion}
-                >
-                    <SequenceImage
-                        name="testimonial-2"
-                        alt="A first-year participant testimonial"
-                        sizes="94vw"
-                    />
-                </RiseIntoView>
-                <RiseIntoView
-                    className={`${styles.testimonial} ${styles.testimonialThree}`}
-                    scrollY={smoothScrollY}
-                    layoutVersion={metricsVersion}
-                    reduceMotion={reduceMotion}
-                >
-                    <SequenceImage
-                        name="testimonial-3"
-                        alt="A hardware track participant testimonial"
-                        sizes="94vw"
-                    />
-                </RiseIntoView>
+                {testimonials.map(({ quote, author }, i) => {
+                    const { art, place, board } = tables[i];
+                    const { width, height } = sequenceAssets[art];
+                    const rise = {
+                        scrollY: smoothScrollY,
+                        layoutVersion: metricsVersion,
+                        reduceMotion
+                    };
+                    return (
+                        <Fragment key={art}>
+                            <RiseIntoView
+                                className={`${styles.testimonial} ${place}`}
+                                {...rise}
+                            >
+                                <SequenceImage name={art} sizes="94vw" />
+                            </RiseIntoView>
+                            {/* The board rises with its table but in a layer above
+                                every table, so a board that grows with its text is
+                                never covered by the next table's art. */}
+                            <RiseIntoView
+                                className={`${styles.testimonial} ${styles.boardLayer} ${place}`}
+                                {...rise}
+                            >
+                                <div
+                                    style={{
+                                        aspectRatio: `${width} / ${height}`
+                                    }}
+                                />
+                                <figure
+                                    className={`${styles.storyBoard} ${board}`}
+                                >
+                                    <blockquote>
+                                        <QuoteText quote={quote} />
+                                    </blockquote>
+                                    <figcaption>{author}</figcaption>
+                                </figure>
+                            </RiseIntoView>
+                        </Fragment>
+                    );
+                })}
 
                 <motion.div
                     className={styles.saloonShader}
@@ -410,13 +442,16 @@ function DesktopFrontier({
                     ref={noteRef}
                     className={styles.howdyNote}
                     style={{ y: noteY }}
+                    data-testid="howdy-note"
                     {...trackSection("landing_howdy_note")}
                 >
-                    <SequenceImage
-                        name="howdy-note"
-                        alt="A welcome note from the HackIllinois team"
-                        sizes="45.07vw"
-                    />
+                    <figure className={styles.note}>
+                        <HowdyLetter
+                            className={styles.letter}
+                            greetingClassName={styles.greeting}
+                            signoffClassName={styles.signoff}
+                        />
+                    </figure>
                 </motion.div>
 
                 <motion.div
