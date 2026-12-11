@@ -206,7 +206,14 @@ const Rsvp = () => {
                         track("rsvp_accepted");
                     }
                     // Update the user's auth token
-                    await postAuthRefresh();
+                    try {
+                        await postAuthRefresh();
+                    } catch (refreshError) {
+                        console.warn(
+                            "Failed to refresh auth token after RSVP acceptance:",
+                            refreshError
+                        );
+                    }
                 }
 
                 // Redirect to profile page after successful submission
