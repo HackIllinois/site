@@ -218,7 +218,7 @@ const Legal: React.FC = () => {
     const doc = LEGAL_DOCS.find(d => d.id === tab) ?? LEGAL_DOCS[0];
 
     return (
-        <div className={styles.page}>
+        <>
             <div className={styles.background} aria-hidden="true" />
             <Box className={styles.panel}>
                 <Tabs
@@ -263,7 +263,7 @@ const Legal: React.FC = () => {
                 </Tabs>
                 <LegalDocument doc={doc} onSelectTab={selectTab} />
             </Box>
-        </div>
+        </>
     );
 };
 

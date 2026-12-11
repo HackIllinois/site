@@ -72,17 +72,18 @@ const questions = [
         "How can I get involved without attending as a hacker?",
         <>
             You can get involved with HackIllinois as a mentor, judge, or
-            volunteer! If you’re interested in becoming a mentor or judge, email
-            us at{" "}
+            volunteer! If you’re interested in becoming a mentor or judge, apply
+            at{" "}
             <a
-                href="mailto:judging@hackillinois.org"
-                {...trackClick("faq_link_judging_email")}
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdRPTfTBl7s9QzxpE9i3DXcGtvVRW-ZDvLv_i7BAgpqdfpuUQ/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+                {...trackClick("faq_link_mentor_judge_form")}
             >
-                judging@hackillinois.org
-            </a>
-            . We’ll add you to our mailing list and send the official
-            application once it’s available. Volunteer applications will open
-            closer to the event, so stay tuned!
+                this form
+            </a>{" "}
+            by January 15th. Volunteer applications will open closer to the
+            event, so stay tuned!
         </>
     ]
 ] as const;

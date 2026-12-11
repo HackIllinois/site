@@ -6,12 +6,12 @@ Instructions for coding agents working in this repo.
 
 This is the HackIllinois attendee-facing site: Next.js 15 (App Router), React 19, TypeScript (strict), SCSS, MUI, npm.
 
-- `hackillinois.org` currently redirects to `hype.hackillinois.org`, which is a different repo (`HackIllinois/hype-site`). This is expected. Changes merged here deploy to the `site` Cloudflare Worker but are not what visitors to `hackillinois.org` see right now.
+- Changes merged to `main` deploy to the `site` Cloudflare Worker, which serves both `hackillinois.org` and `register.hackillinois.org`.
 
 Related repos, all under the `HackIllinois` GitHub org:
 
 - `adonix`: the backend API this site calls.
-- `hype-site`: the pre-event site currently on the main domain.
+- `hype-site`: the pre-event site (`hype.hackillinois.org`, previously redirected to from `hackillinois.org`).
 - `site-2026`: the archived 2026 site, served at `2026.hackillinois.org`.
 
 ## Commands
@@ -82,6 +82,14 @@ The site sends product analytics to PostHog: what visitors view, click and compl
 - To see events locally, put a token in `.env.local` and open a page with `?__posthog_debug=true`. The console then shows each event.
 - `posthog-js` drops events from automated browsers, so the Playwright suites send nothing.
 - If you change what is collected, update section 2.3 of the privacy policy in `app/legal/content.ts`.
+
+## Referral links
+
+Staff make referral links on the admin site, in the form `hackillinois.org/?ref=<code>`, for people outside HackIllinois to share. The site's part is in `util/referral.ts`:
+
+- A page that loads with `?ref=<code>` keeps the code in the cookie `referral_code` for 30 days (`components/ReferralCapture`, and `middleware.ts` for redirects that happen before page code runs). A newer code replaces an older one.
+- When the visitor is signed in on the registration page, `claimPendingReferral()` in `util/api.ts` sends the code to Adonix (`POST /referral/claim/`). The code in the URL wins over the code in the cookie. Adonix keeps the first claim for each applicant and ignores a code that does not exist.
+- Keep `?ref=` on the URL through each redirect on the way to the form (`middleware.ts`, `app/register/page.tsx`, `authenticate()`). A cookie does not go with a visitor who moves from an in-app browser (Instagram, TikTok) to the phone's browser; the URL does.
 
 ## Gotchas
 
