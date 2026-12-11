@@ -56,7 +56,7 @@ async function mockApi(
     const draftSaves: Record<string, unknown>[] = [];
     // Draft saves Adonix received after the application was submitted.
     const lateDraftSaves: Record<string, unknown>[] = [];
-    await page.route("https://upload.test/**", route =>
+    await page.route("https://s3.amazonaws.com/mock-resume-upload/**", route =>
         route.fulfill({
             status: 204,
             headers: { "Access-Control-Allow-Origin": "*" }
@@ -82,7 +82,10 @@ async function mockApi(
                 data = { userId: "test-user", email: accountEmail };
             else if (path === "/registration/status/") data = { alive: true };
             else if (path === "/resume/upload") {
-                data = { url: "https://upload.test/", fields: {} };
+                data = {
+                    url: "https://s3.amazonaws.com/mock-resume-upload/",
+                    fields: {}
+                };
             } else if (path === "/registration/draft") {
                 data = request.method() === "GET" ? saved : {};
                 const body =
