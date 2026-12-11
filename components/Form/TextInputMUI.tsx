@@ -49,6 +49,7 @@ const TextInput: React.FC<TextInputProps> = ({
                 onChange={onChange}
                 error={error}
                 multiline={multiline}
+                placeholder={placeholder}
                 {...props}
                 sx={{
                     backgroundColor: "#d9d9d9",
