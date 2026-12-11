@@ -276,13 +276,7 @@ const JoinUsSponsors = () => {
     const xsViewport = useMediaQuery("(max-width:449px)");
     const xxsViewport = useMediaQuery("(max-width:300px)");
 
-    const bottomRowCount = useMemo(() => {
-        console.log("smViewport", smViewport);
-        if (smViewport) {
-            return 2;
-        }
-        return 3;
-    }, [smViewport]);
+    const bottomRowCount = smViewport ? 2 : 3;
 
     const allSponsorsForGrid: Array<Sponsor> = useMemo(() => {
         if (!xsViewport) return bottomSponsorsRows;
