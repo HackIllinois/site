@@ -12,7 +12,7 @@ import styles from "./track.module.scss";
 import pageStyles from "./page.module.scss";
 
 export const metadata: Metadata = {
-    title: "HackOutlaws | HackIllinois Pro Level",
+    title: "HackOutlaws Pro Level",
     description:
         "Join the HackIllinois Pro Level, enter the Saloon Rush coding challenge and compete for the HackOutlaws grand prize."
 };
