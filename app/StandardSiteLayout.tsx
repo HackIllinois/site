@@ -14,8 +14,8 @@ export default function StandardSiteLayout({
             <ThemeProvider theme={theme}>
                 {children}
                 <EventCountdownPill
-                    startDateTime="2026-02-27T14:00:00-06:00"
-                    endDateTime="2026-03-01T06:00:00-06:00"
+                    startDateTime="2027-02-26T12:00:00-06:00"
+                    endDateTime="2027-03-01T06:00:00-06:00"
                 />
             </ThemeProvider>
         </AppRouterCacheProvider>
