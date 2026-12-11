@@ -30,6 +30,8 @@ import styles from "../page.module.scss";
 import MobileLanding from "./MobileLanding";
 import mobileStyles from "./MobileLanding.module.scss";
 import { MOBILE_LAYOUT_QUERY } from "./constants";
+import { SignGate } from "./SignGate";
+import { SIGN_GATE_ARGS, revealSign } from "./signGate";
 import Footer from "@/components/Footer/Footer";
 
 // The page art was laid out on one 1440 x 11799 background; 14.4px = 1cqw.
@@ -247,14 +249,16 @@ function DesktopFrontier({ className }: { className?: string }) {
                     />
                 </div>
 
-                <MarqueeSign>
-                    <ApplyNow
-                        href="/register/general"
-                        label="Apply Now for HackIllinois 2027"
-                        className={styles.signApply}
-                        trackId="landing_register"
-                    />
-                </MarqueeSign>
+                <SignGate>
+                    <MarqueeSign>
+                        <ApplyNow
+                            href="/register/general"
+                            label="Apply Now for HackIllinois 2027"
+                            className={styles.signApply}
+                            trackId="landing_register"
+                        />
+                    </MarqueeSign>
+                </SignGate>
 
                 <div className={styles.navCover} aria-hidden="true" />
 
@@ -502,6 +506,7 @@ function useMobileLayout() {
 
 export default function FrontierExperience() {
     const mobile = useMobileLayout();
+    useEffect(() => revealSign(...SIGN_GATE_ARGS), []);
     return (
         <div className={shared.page}>
             {mobile !== true && (

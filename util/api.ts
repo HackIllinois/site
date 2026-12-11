@@ -3,6 +3,12 @@ import { API_BASE_URL } from "./api-config";
 import { APIError } from "./error";
 import { handleError } from "./helpers";
 import {
+    REFERRAL_PARAM,
+    captureReferralCode,
+    clearReferralCode,
+    pendingReferralCode
+} from "./referral";
+import {
     AcceptAdmissionRSVPRequest,
     AttendeeProfile,
     ChallengeResponse,
@@ -63,7 +69,12 @@ export function authenticate(provider: AuthProvider = "google"): void {
     if (typeof window !== "undefined") {
         sessionStorage.setItem(AUTH_PROVIDER_KEY, provider);
 
-        const callbackUrl = `${window.location.origin}${window.location.pathname}`;
+        // The callback URL has no query string, so keep a referral code in
+        // the cookie and put it back on the URL.
+        const referralCode = captureReferralCode();
+        const callbackUrl =
+            `${window.location.origin}${window.location.pathname}` +
+            (referralCode ? `?${REFERRAL_PARAM}=${referralCode}` : "");
 
         const authUrl = `${API_BASE_URL}/auth/login/${provider}/?redirect=${encodeURIComponent(callbackUrl)}`;
         window.location.replace(authUrl);
@@ -108,6 +119,38 @@ export async function requestv2(
     }
 
     return responseJSON;
+}
+
+// The answer for a code is final, so one request for each page load is enough.
+let referralClaimStarted = false;
+
+/**
+ * Tells Adonix that the signed-in visitor came through a referral link, if
+ * they did (see util/referral.ts). Call it when the visitor is signed in.
+ *
+ * It never throws and never sends the visitor to sign in: a referral must not
+ * get in the way of registration. It does not use requestv2 for that reason.
+ */
+export async function claimPendingReferral(): Promise<void> {
+    if (referralClaimStarted) return;
+    const code = pendingReferralCode();
+    if (!code) return;
+    referralClaimStarted = true;
+    try {
+        const response = await fetch(API_BASE_URL + "/referral/claim/", {
+            method: "POST",
+            mode: "cors",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+        });
+        // Adonix answered for this code (it keeps the first claim only, and
+        // ignores a code that is unknown or off), so there is nothing to send
+        // again. On an error, the cookie stays for the next visit.
+        if (response.ok) clearReferralCode();
+    } catch {
+        // Ignore: the cookie stays for the next visit.
+    }
 }
 
 export async function loadChallengeStatus(): Promise<ChallengeStatus> {

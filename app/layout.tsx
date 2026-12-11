@@ -4,21 +4,14 @@ import { prizesEnabled } from "@/app/prizes/availability";
 import Analytics from "@/components/Analytics/Analytics";
 import Footer from "@/components/Footer/Footer";
 import Navbar from "@/components/Navbar/Navbar";
+import ReferralCapture from "@/components/ReferralCapture/ReferralCapture";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import {
-    montserrat,
-    inter,
-    manrope,
-    tsukimi,
-    jersey,
-    oswald,
-    rye,
-    specialElite
-} from "../theme/fonts";
+import { montserrat, inter, manrope, oswald } from "../theme/fonts";
 import "./globals.scss";
 
 const StandardSiteLayout = dynamic(() => import("./StandardSiteLayout"));
+const LegacyFonts = dynamic(() => import("./LegacyFonts"));
 
 export default function Layout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -26,6 +19,30 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     const isFrontier =
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
+    // Ultra is only used by the registration headings and the wordmark on the
+    // closed/unavailable pages. Frontier pages load their own local Ultra file.
+    const usesUltra =
+        pathname.startsWith("/register") ||
+        [
+            "/rsvp-unavailable",
+            "/profile-unavailable",
+            "/registration-closed"
+        ].includes(pathname);
+    const legacyFontRoutes = [
+        "/faq",
+        "/rsvp",
+        "/rsvp-unavailable",
+        "/profile",
+        "/profile-setup",
+        "/profile-unavailable",
+        "/registration-closed",
+        "/ctf",
+        "/judges",
+        "/mentors"
+    ];
+    const usesLegacyFonts = legacyFontRoutes.some(
+        route => pathname === route || pathname.startsWith(`${route}/`)
+    );
     return (
         <html lang="en">
             <head>
@@ -81,25 +98,33 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             name="twitter:image"
                             content="https://hackillinois.org/og-image.jpg"
                         />
-                        <link
-                            href="https://fonts.googleapis.com/css2?family=Ultra&display=swap"
-                            rel="stylesheet"
-                        />
+                        {usesUltra && (
+                            <link
+                                href="https://fonts.googleapis.com/css2?family=Ultra&display=swap"
+                                rel="stylesheet"
+                            />
+                        )}
                     </>
                 )}
             </head>
             <body
                 data-site-layout={isFrontier ? "frontier" : "standard"}
                 data-site-route={pathname}
-                className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${tsukimi.variable} ${jersey.variable} ${oswald.variable} ${rye.variable} ${specialElite.variable}
-                            ${montserrat.className}`} // compatibility
+                className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${oswald.variable} ${montserrat.className}`}
             >
                 <Analytics />
+                <ReferralCapture />
                 <Navbar />
                 {isFrontier ? (
                     children
                 ) : (
-                    <StandardSiteLayout>{children}</StandardSiteLayout>
+                    <StandardSiteLayout>
+                        {usesLegacyFonts ? (
+                            <LegacyFonts>{children}</LegacyFonts>
+                        ) : (
+                            children
+                        )}
+                    </StandardSiteLayout>
                 )}
                 {!hideFooter && pathname !== "/" && <Footer />}
             </body>
