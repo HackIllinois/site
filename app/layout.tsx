@@ -18,15 +18,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     const isFrontier =
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
-    // Ultra is only used by the registration headings and the wordmark on the
-    // closed/unavailable pages. Frontier pages load their own local Ultra file.
-    const usesUltra =
-        pathname.startsWith("/register") ||
-        [
-            "/rsvp-unavailable",
-            "/profile-unavailable",
-            "/registration-closed"
-        ].includes(pathname);
     const legacyFontRoutes = [
         "/faq",
         "/rsvp",
@@ -97,12 +88,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                             name="twitter:image"
                             content="https://hackillinois.org/og-image.jpg"
                         />
-                        {usesUltra && (
-                            <link
-                                href="https://fonts.googleapis.com/css2?family=Ultra&display=swap"
-                                rel="stylesheet"
-                            />
-                        )}
                     </>
                 )}
             </head>

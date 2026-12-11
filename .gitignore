@@ -33,3 +33,12 @@ yarn-error.log*
 .env
 /test-results/
 /playwright-report/
+
+# Local agent scratch (not part of the site)
+/build.log
+/full_log.txt
+/git_all.log
+/git_log.txt
+/gitlog.txt
+/mr_log.txt
+/pr_search.log
