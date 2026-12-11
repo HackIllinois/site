@@ -48,7 +48,6 @@ export async function GET(req: Request) {
           ]);
 
     const expected = await sha256(hiddenFlag + SERVER_SECRET);
-    console.log(expected);
 
     if (param !== expected) {
         return NextResponse.json(

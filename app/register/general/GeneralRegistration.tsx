@@ -238,8 +238,6 @@ export const GeneralRegistration = () => {
                     await validationSchemas[i].validate(values);
                     furthestValidPage = i + 1;
                 } catch {
-                    // Validation failed, stop here
-                    console.log("Failed at", i);
                     break;
                 }
             }
