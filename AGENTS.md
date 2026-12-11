@@ -83,6 +83,14 @@ The site sends product analytics to PostHog: what visitors view, click and compl
 - `posthog-js` drops events from automated browsers, so the Playwright suites send nothing.
 - If you change what is collected, update section 2.3 of the privacy policy in `app/legal/content.ts`.
 
+## Referral links
+
+Staff make referral links on the admin site, in the form `hackillinois.org/?ref=<code>`, for people outside HackIllinois to share. The site's part is in `util/referral.ts`:
+
+- A page that loads with `?ref=<code>` keeps the code in the cookie `referral_code` for 30 days (`components/ReferralCapture`, and `middleware.ts` for redirects that happen before page code runs). A newer code replaces an older one.
+- When the visitor is signed in on the registration page, `claimPendingReferral()` in `util/api.ts` sends the code to Adonix (`POST /referral/claim/`). The code in the URL wins over the code in the cookie. Adonix keeps the first claim for each applicant and ignores a code that does not exist.
+- Keep `?ref=` on the URL through each redirect on the way to the form (`middleware.ts`, `app/register/page.tsx`, `authenticate()`). A cookie does not go with a visitor who moves from an in-app browser (Instagram, TikTok) to the phone's browser; the URL does.
+
 ## Gotchas
 
 - `npm run lint` runs ESLint only on `app/` and `components/` (Next's default `eslint.dirs`). Files in `util/`, `hooks/`, `theme/` and `modules/` are linted only by the pre-commit hook, and only when staged. Prettier and `tsc` do cover the whole repo.
