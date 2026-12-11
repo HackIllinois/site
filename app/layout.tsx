@@ -4,6 +4,7 @@ import { prizesEnabled } from "@/app/prizes/availability";
 import Analytics from "@/components/Analytics/Analytics";
 import Footer from "@/components/Footer/Footer";
 import Navbar from "@/components/Navbar/Navbar";
+import ReferralCapture from "@/components/ReferralCapture/ReferralCapture";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { montserrat, inter, manrope, oswald } from "../theme/fonts";
@@ -112,6 +113,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${oswald.variable} ${montserrat.className}`}
             >
                 <Analytics />
+                <ReferralCapture />
                 <Navbar />
                 {isFrontier ? (
                     children

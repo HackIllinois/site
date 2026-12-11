@@ -56,6 +56,13 @@ export type AnalyticsEvents = {
     login_failed: { reason: "cancelled" | "provider_error" | "not_completed" };
     /** An API call found the sign-in expired, and the visitor is sent to sign in again. */
     auth_session_expired: NoProps;
+    /**
+     * A page loaded from a referral link (?ref=<code>, see util/referral.ts).
+     * One time for each code in a browser tab. `code` is the code of the
+     * link, in the checked form (letters, digits and hyphens). It tells us
+     * which link, not who the visitor is.
+     */
+    referral_link_opened: { code: string };
 
     // ---- Landing ----
     faq_toggled: { index: number; open: boolean };
@@ -189,6 +196,8 @@ export type CtaId =
     | "registration_pro_track_info"
     | `registration_policy_${string}`
     | "registration_login_retry"
+    | "open_in_browser_copy_link"
+    | "open_in_browser_continue"
     | "confirmation_challenge"
     | "profile_edit"
     | "legal_contact_email";

@@ -480,6 +480,10 @@ const privacyPolicy: LegalDoc = {
             type: "p",
             text: "PostHog stores an identifier in your browser, using cookies and local storage, to recognize repeat visits. When you sign in, analytics information is associated with your HackIllinois user ID."
         },
+        {
+            type: "p",
+            text: "If you open our website through a referral link, we store the code of that link in a cookie in your browser for up to 30 days. If you then sign in to apply, we record that your application came through that link."
+        },
         { type: "h3", text: "2.4. Authentication" },
         {
             type: "p",

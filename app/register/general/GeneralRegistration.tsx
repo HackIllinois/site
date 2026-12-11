@@ -38,6 +38,7 @@ import {
     track
 } from "@/util/analytics";
 import {
+    claimPendingReferral,
     getUserInfo,
     loadSubmission,
     loadDraft,
@@ -188,6 +189,12 @@ export const GeneralRegistration = () => {
         validationSchema: validationSchemas[currentStep],
         onSubmit: () => {}
     });
+
+    // The visitor is signed in: record the referral link they came through,
+    // if any. This does not wait for the form and cannot fail it.
+    useEffect(() => {
+        if (registrationAuth.authenticated) void claimPendingReferral();
+    }, [registrationAuth.authenticated]);
 
     const handleLoadDraft = useCallback(async () => {
         setIsLoadingComponent(true);
