@@ -4,6 +4,14 @@
     box-sizing: border-box;
 }
 
+@font-face {
+    font-family: "Ultra";
+    src: url("/frontier/fonts/ultra.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* Keep fragment targets and focused controls below the fixed navbar. */
 html {
     scroll-padding-top: var(--navbar-clearance);
