@@ -93,15 +93,25 @@ type FaqStyles = Readonly<Record<string, string>>;
 
 /** `styles` swaps in another layout's classes (the mobile page's). */
 export default function MineFaq({
-    styles = pageStyles
+    styles = pageStyles,
+    id,
+    titleId = "faq-title",
+    answerIdPrefix = "answer"
 }: {
     styles?: FaqStyles;
+    /** Hash target for the section. Omit to suppress the id (avoids duplicates when multiple layouts render). */
+    id?: string;
+    /** Id for the section heading (aria-labelledby target). */
+    titleId?: string;
+    /** Prefix for answer control ids, kept unique per layout instance. */
+    answerIdPrefix?: string;
 }) {
     const [active, setActive] = useState<number | null>(null);
 
     function item(index: number) {
         const [question, answer] = questions[index];
         const isOpen = active === index;
+        const answerId = `${answerIdPrefix}-${index}`;
 
         return (
             <div key={question} className={styles.faqItem}>
@@ -109,7 +119,7 @@ export default function MineFaq({
                     <button
                         type="button"
                         aria-expanded={isOpen}
-                        aria-controls={`answer-${index}`}
+                        aria-controls={answerId}
                         onClick={() => {
                             track("faq_toggled", { index, open: !isOpen });
                             setActive(current =>
@@ -121,7 +131,7 @@ export default function MineFaq({
                     </button>
                 </h3>
                 <div
-                    id={`answer-${index}`}
+                    id={answerId}
                     className={`${styles.answerReveal} ${isOpen ? styles.answerRevealOpen : ""}`}
                     inert={!isOpen}
                 >
@@ -140,13 +150,13 @@ export default function MineFaq({
 
     return (
         <section
-            id="faq"
+            id={id}
             className={styles.questions}
-            aria-labelledby="faq-title"
+            aria-labelledby={titleId}
             tabIndex={-1}
             {...trackSection("landing_faq")}
         >
-            <h2 id="faq-title">FAQ</h2>
+            <h2 id={titleId}>FAQ</h2>
             <div className={styles.columns}>
                 <div>{indices.slice(0, split).map(item)}</div>
                 <div>{indices.slice(split).map(item)}</div>

@@ -30,6 +30,8 @@ import styles from "../page.module.scss";
 import MobileLanding from "./MobileLanding";
 import mobileStyles from "./MobileLanding.module.scss";
 import { MOBILE_LAYOUT_QUERY } from "./constants";
+import { SignGate } from "./SignGate";
+import { SIGN_GATE_ARGS, revealSign } from "./signGate";
 import Footer from "@/components/Footer/Footer";
 
 // The page art was laid out on one 1440 x 11799 background; 14.4px = 1cqw.
@@ -51,7 +53,14 @@ const orderedSocials = socialOrder.flatMap(name =>
     socials.filter(social => social.name === name)
 );
 
-function DesktopFrontier({ className }: { className?: string }) {
+function DesktopFrontier({
+    className,
+    hashIds = true
+}: {
+    className?: string;
+    /** Whether to emit hash-target ids (#faq/#sponsors/#newsletter). */
+    hashIds?: boolean;
+}) {
     const canvasRef = useRef<HTMLElement>(null);
     const roomRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
@@ -247,14 +256,16 @@ function DesktopFrontier({ className }: { className?: string }) {
                     />
                 </div>
 
-                <MarqueeSign>
-                    <ApplyNow
-                        href="/register/general"
-                        label="Apply Now for HackIllinois 2027"
-                        className={styles.signApply}
-                        trackId="landing_register"
-                    />
-                </MarqueeSign>
+                <SignGate>
+                    <MarqueeSign>
+                        <ApplyNow
+                            href="/register/general"
+                            label="Apply Now for HackIllinois 2027"
+                            className={styles.signApply}
+                            trackId="landing_register"
+                        />
+                    </MarqueeSign>
+                </SignGate>
 
                 <div className={styles.navCover} aria-hidden="true" />
 
@@ -360,7 +371,7 @@ function DesktopFrontier({ className }: { className?: string }) {
                 />
 
                 <section
-                    id="sponsors"
+                    id={hashIds ? "sponsors" : undefined}
                     className={styles.sponsorsComingSoon}
                     aria-label="Sponsors"
                     tabIndex={-1}
@@ -382,7 +393,7 @@ function DesktopFrontier({ className }: { className?: string }) {
                     </div>
                 </section>
 
-                <MineFaq />
+                <MineFaq id={hashIds ? "faq" : undefined} />
 
                 <motion.div
                     className={styles.firstMinecart}
@@ -472,7 +483,10 @@ function DesktopFrontier({ className }: { className?: string }) {
                         </a>
                     ))}
                 </nav>
-                <div id="newsletter" {...trackSection("landing_newsletter")}>
+                <div
+                    id={hashIds ? "newsletter" : undefined}
+                    {...trackSection("landing_newsletter")}
+                >
                     <FrontierNewsletter />
                 </div>
             </section>
@@ -502,6 +516,29 @@ function useMobileLayout() {
 
 export default function FrontierExperience() {
     const mobile = useMobileLayout();
+    const handledHashRef = useRef(false);
+
+    useEffect(() => {
+        if (mobile !== true || handledHashRef.current) return;
+        const hash = window.location.hash.slice(1);
+        if (!hash) return;
+
+        handledHashRef.current = true;
+        // The browser's native hash scroll can miss on mobile because SSR
+        // renders both layouts and the first matching #id belongs to the
+        // hidden desktop copy. Wait for layout to settle, then scroll to the
+        // visible mobile target.
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                const target = document.getElementById(hash);
+                if (target) {
+                    target.scrollIntoView({ block: "start" });
+                }
+            });
+        });
+    }, [mobile]);
+
+    useEffect(() => revealSign(...SIGN_GATE_ARGS), []);
     return (
         <div className={shared.page}>
             {mobile !== true && (
@@ -509,6 +546,7 @@ export default function FrontierExperience() {
                     className={
                         mobile === null ? mobileStyles.desktopOnly : undefined
                     }
+                    hashIds
                 />
             )}
             {mobile !== false && (
@@ -516,6 +554,7 @@ export default function FrontierExperience() {
                     className={
                         mobile === null ? mobileStyles.mobileOnly : undefined
                     }
+                    hashIds={mobile !== null}
                 />
             )}
             <Footer />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FrontierExperience from "./landing/FrontierExperience";
+import { SignGateScript } from "./landing/SignGate";
 
 export const metadata: Metadata = {
     title: { absolute: "HackIllinois 2027 | Forge Your Frontier" },
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-    return <FrontierExperience />;
+    return (
+        <>
+            <FrontierExperience />
+            <SignGateScript />
+        </>
+    );
 }
