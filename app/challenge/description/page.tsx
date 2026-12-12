@@ -138,7 +138,7 @@ function Saloon() {
                     actionText="Back to town"
                     actionTrack="challenge_gate_home"
                 >
-                    Saloon Rush is the HackOutlaws Pro Level challenge, and your
+                    Saloon Rush is the HackOutlaws challenge, and your
                     application wasn’t submitted for Pro Level.
                 </SaloonNotice>
             );
