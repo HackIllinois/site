@@ -51,7 +51,7 @@ export const prizeSections: PrizeSection[] = [
         label: "Path",
         prizes: [
             {
-                title: "Best HackOutlaws Hack",
+                title: "Best Outlaw Hack",
                 artwork: "purple",
                 rewards: ["$5000"]
             },

@@ -675,9 +675,7 @@ test("one area suffices to submit with optional answers blank", async ({
     await page.goto("/register/general");
     await expect(page).toHaveURL(/#application-questions$/);
     await expect(
-        page.getByText(
-            "Would you like to be considered for HackOutlaws Pro Level?"
-        )
+        page.getByText("Would you like to be considered for HackOutlaws?")
     ).toBeVisible();
     await page.locator("#pro input[type=checkbox]").check();
     await uploadResume(page);
@@ -753,7 +751,7 @@ test("one area suffices to submit with optional answers blank", async ({
 
     await expect(page.getByText("Newsletter Opt-In")).toHaveCount(0);
     await expect(
-        page.getByText(/in order to be considered for HackOutlaws Pro Level/)
+        page.getByText(/in order to be considered for HackOutlaws/)
     ).toBeVisible();
 
     for (const field of [

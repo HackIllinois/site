@@ -102,9 +102,9 @@ export const MLH_CONTEST_TERMS_URL =
 export const MLH_CODE_OF_CONDUCT_URL =
     "https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md";
 
-export const PRO_LEVEL_NAME = "HackOutlaws Pro Level";
+export const PRO_LEVEL_NAME = "HackOutlaws";
 
-/** Page describing HackOutlaws Pro Level. */
+/** Page describing HackOutlaws (the pro track). */
 export const PRO_LEVEL_URL = "/challenge";
 
 export const HARDWARE_INTEREST_FORM_URL =

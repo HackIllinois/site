@@ -321,7 +321,7 @@ function DesktopFrontier({ className }: { className?: string }) {
                 >
                     <SequenceImage
                         name="testimonial-1"
-                        alt="A HackIllinois participant testimonial"
+                        alt="A HackOutlaws participant testimonial"
                         sizes="94vw"
                     />
                 </RiseIntoView>

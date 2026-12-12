@@ -160,9 +160,9 @@ export default function ChallengeGate({ children }: { children: ReactNode }) {
                 actionText="Back to town"
                 actionTrack="challenge_gate_home"
             >
-                Saloon Rush is the HackOutlaws Pro Level challenge. Your
-                application wasn’t submitted for Pro Level, so there’s no seat
-                at this table for you this time.
+                Saloon Rush is the HackOutlaws challenge. Your application
+                wasn’t submitted for Pro Level, so there’s no seat at this table
+                for you this time.
             </SaloonNotice>
         );
     }

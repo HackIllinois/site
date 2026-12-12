@@ -25,7 +25,7 @@ const questions = [
             to start your application. If you’re looking for an additional
             challenge, you can also choose to apply for our{" "}
             <Link href="/challenge" {...trackClick("faq_link_challenge")}>
-                Pro Level
+                HackOutlaws
             </Link>{" "}
             and take the coding challenge. We look forward to seeing your
             application!
