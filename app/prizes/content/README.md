@@ -16,7 +16,7 @@ Find its `title`, then edit these fields:
 | `artwork` | One of `purple`, `red`, or `gold`, selecting the existing cat/barrel artwork.                   |
 | `rewards` | List of reward paragraphs on the wooden sign. State whether an award is per team or per member. |
 
-For example, this is the existing sample Voyager card:
+For example, this is the existing sample Outlaw card:
 
 ```ts
 {
