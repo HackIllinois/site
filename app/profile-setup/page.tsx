@@ -209,8 +209,13 @@ const Rsvp = () => {
                     await postAuthRefresh();
                 }
 
-                // Redirect to profile page after successful submission
-                router.push("/profile");
+                // A new RSVP goes straight on to the directory profile, which is part of RSVPing.
+                // Edits to an existing RSVP go back to the profile page.
+                router.push(
+                    rsvpData?.response === "ACCEPTED"
+                        ? "/profile"
+                        : "/directory/profile/edit"
+                );
             } catch (error: unknown) {
                 console.error("Error submitting profile:", error);
                 setErrorMessage(

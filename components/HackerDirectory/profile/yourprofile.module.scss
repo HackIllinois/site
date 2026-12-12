@@ -1,0 +1,56 @@
+.page {
+    padding: 32px var(--hd-gutter) 56px;
+}
+
+.banner {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.banner :global(.btn) {
+    flex: none;
+}
+
+.error {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--danger);
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 40px var(--hd-gutter);
+    color: var(--ink-2);
+}
+
+.empty p {
+    max-width: 560px;
+}
+
+.emptyTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+@media (max-width: 860px) {
+    .page {
+        padding: 16px 16px 40px;
+    }
+
+    .banner {
+        flex-wrap: wrap;
+    }
+
+    .banner :global(.banner-body) {
+        flex: 1 1 calc(100% - 40px);
+    }
+
+    .empty {
+        padding: 24px 16px;
+    }
+}
