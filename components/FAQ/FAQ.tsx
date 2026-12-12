@@ -70,7 +70,7 @@ const faqItems = [
                     href="/challenge"
                     style={{ color: "inherit", textDecoration: "underline" }}
                 >
-                    Pro Level
+                    HackOutlaws
                 </a>{" "}
                 {
                     "and take the coding challenge. We look forward to seeing your application!"

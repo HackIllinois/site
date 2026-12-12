@@ -86,7 +86,7 @@ test("keeps a passing report visible, unlocks the next download and resumes on r
     await expect(page.getByText("Tier 1: Solo Mission")).toBeVisible();
     await expect(page.getByText("Tier 2: Full Crew")).toHaveCount(0);
     await expect(page.getByText("Tier 3 starts with 0 coins")).toHaveCount(0);
-    await expect(page.getByText(/eligible for Pro Level/)).toBeVisible();
+    await expect(page.getByText(/eligible for HackOutlaws/)).toBeVisible();
     for (const tier of [1, 2, 3]) {
         const downloaded = page.waitForEvent("download");
         await page
