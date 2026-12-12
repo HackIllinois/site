@@ -12,7 +12,7 @@ Find its `title`, then edit these fields:
 
 | Field     | What appears on the page                                                                        |
 | --------- | ----------------------------------------------------------------------------------------------- |
-| `title`   | Heading above the barrel, such as `Best Voyager Hack`.                                          |
+| `title`   | Heading above the barrel, such as `Best Outlaw Hack`.                                           |
 | `artwork` | One of `purple`, `red`, or `gold`, selecting the existing cat/barrel artwork.                   |
 | `rewards` | List of reward paragraphs on the wooden sign. State whether an award is per team or per member. |
 
@@ -20,7 +20,7 @@ For example, this is the existing sample Voyager card:
 
 ```ts
 {
-    title: "Best Voyager Hack",
+    title: "Best Outlaw Hack",
     artwork: "purple",
     rewards: ["$5000"]
 }

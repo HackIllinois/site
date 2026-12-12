@@ -133,13 +133,13 @@ function Saloon() {
             return (
                 <SaloonNotice
                     sub="Members only"
-                    heading="Pro Level only"
+                    heading="HackOutlaws only"
                     actionHref="/"
                     actionText="Back to town"
                     actionTrack="challenge_gate_home"
                 >
                     Saloon Rush is the HackOutlaws challenge, and your
-                    application wasn’t submitted for Pro Level.
+                    application wasn’t submitted for HackOutlaws.
                 </SaloonNotice>
             );
         }
@@ -153,7 +153,7 @@ function Saloon() {
                     actionTrack="challenge_gate_finish_application"
                 >
                     We couldn’t find a submitted application. Submit yours with
-                    the Pro Level box ticked, then come back.
+                    the HackOutlaws box ticked, then come back.
                 </SaloonNotice>
             );
         }
@@ -203,8 +203,8 @@ function Saloon() {
             : `Reach ${tierTarget} to pass Tier ${current.tier}.`;
     const qualificationRule =
         status.passRatio === 0.6
-            ? `Pro Level eligibility requires an average of ${passPercent}% of the reference scores across all live tiers if your HackIllinois application is accepted.`
-            : "Pass all three tiers to become eligible for Pro Level if your HackIllinois application is accepted.";
+            ? `HackOutlaws eligibility requires an average of ${passPercent}% of the reference scores across all live tiers if your HackIllinois application is accepted.`
+            : "Pass all three tiers to become eligible for HackOutlaws if your HackIllinois application is accepted.";
 
     const cards: CardSpec[] = [
         {

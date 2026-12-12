@@ -113,7 +113,7 @@ export const HARDWARE_INTEREST_FORM_URL =
 export const REGISTRATION_YEAR = 2027;
 const DEADLINE_TIME = "11:59 p.m. CT";
 
-/** Apply (and finish the Pro Level challenge) by this date for priority consideration. */
+/** Apply (and finish the HackOutlaws challenge) by this date for priority consideration. */
 export const PRIORITY_DEADLINE_DATE = `January 15, ${REGISTRATION_YEAR}`;
 
 /** Registration closes on this date. */
