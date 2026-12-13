@@ -22,12 +22,15 @@ function SaloonArt({
     phoneName,
     height,
     phoneHeight,
+    phoneLargeWidth,
     priority = false
 }: {
     name: string;
     phoneName?: string;
     height: number;
     phoneHeight: number;
+    /** Width of a sharper `-phone-large` file, for high-density phones. */
+    phoneLargeWidth?: number;
     priority?: boolean;
 }) {
     const src = "/challenge/saloon/" + name;
@@ -38,7 +41,8 @@ function SaloonArt({
             phone={{
                 src: `/challenge/saloon/${phoneName ?? name}-phone`,
                 width: 402,
-                height: phoneHeight
+                height: phoneHeight,
+                largeWidth: phoneLargeWidth
             }}
             priority={priority}
         />
@@ -74,6 +78,7 @@ export default function ProTrackLanding() {
                         name="entrance"
                         height={1024}
                         phoneHeight={780}
+                        phoneLargeWidth={1206}
                         priority
                     />
                     <TableProps scene="entrance" play="load" />
@@ -90,15 +95,6 @@ export default function ProTrackLanding() {
                         alt=""
                         width={435}
                         height={73}
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        className={styles.plaquePatchPhone}
-                        src="/challenge/saloon/plaque-patch-phone.webp"
-                        alt=""
-                        width={196}
-                        height={37}
-                        loading="lazy"
                     />
                     <Link
                         href="#about-outlaws"
@@ -127,6 +123,17 @@ export default function ProTrackLanding() {
                     />
                     <TableProps scene="roulette" play="view" />
                     <TableProps scene="roulette-phone" play="view" />
+                    {/* The phone artwork leaves the wheel out: its rim is this
+                        image, and RouletteWheel spins on top of it. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        className={styles.wheelRimPhone}
+                        src="/challenge/saloon/roulette-wheel/rim-phone.webp"
+                        alt=""
+                        width={147}
+                        height={276}
+                        loading="lazy"
+                    />
                     <RouletteWheel />
                     <div className={styles.rouletteCopy} data-reveal>
                         <h2>What is HackOutlaws?</h2>

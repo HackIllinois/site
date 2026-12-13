@@ -58,22 +58,13 @@
     paint-order: stroke fill;
     text-shadow: 0 7px #3b1c14;
 }
-.plaquePatch,
-.plaquePatchPhone {
+.plaquePatch {
     position: absolute;
     height: auto;
     pointer-events: none;
-}
-.plaquePatch {
     left: 31.528%;
     top: 59.18%;
     width: 30.208%;
-}
-.plaquePatchPhone {
-    display: none;
-    left: 28.856%;
-    top: 52.179%;
-    width: 48.756%;
 }
 .plaque {
     position: absolute;
@@ -114,7 +105,6 @@
     color: #ffead4;
 }
 .roulette h2 {
-    text-transform: uppercase;
     font-size: 3.33cqw;
     color: #f5e8d0;
     text-shadow: 2px 3px #263f38;
@@ -192,6 +182,11 @@
     background: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    // The ball's travel is in cqw of the wheel, so it scales with the wheel.
+    container-type: inline-size;
+}
+.wheelRimPhone {
+    display: none;
 }
 .rotor {
     position: absolute;
@@ -215,7 +210,7 @@
         #f3ebdd 45%,
         #b8aa94 100%
     );
-    box-shadow: 0.08cqw 0.12cqw 0.12cqw rgb(20 6 0 / 0.55);
+    box-shadow: 0.28cqw 0.42cqw 0.42cqw rgb(20 6 0 / 0.55);
     &:not([style]) {
         visibility: hidden;
     }
@@ -327,31 +322,50 @@
     .plaquePatch {
         display: none;
     }
-    .plaquePatchPhone {
-        display: block;
-    }
-    .wheel,
     .desktopOnly {
-        // The phone artwork has no wheel and only placeholder glasses.
+        // The phone artwork has only placeholder glasses.
         display: none;
     }
+    // Figma phone frame: the wheel sits half off the right edge and hangs
+    // over the floor below the table (rim at 255,148 in the 402 x 370 scene).
+    .saloon .roulette {
+        z-index: 1;
+    }
+    .wheelRimPhone {
+        display: block;
+        position: absolute;
+        left: 63.43%;
+        top: 40%;
+        width: 36.57%;
+        height: auto;
+        pointer-events: none;
+    }
+    .wheel {
+        // Rotor centre (392.5, 286.2), radius 89.5, drawn 2.9% flatter.
+        left: 75.37%;
+        top: 53.16%;
+        width: 44.53%;
+        transform: scaleY(0.971);
+    }
     .rouletteCopy {
-        left: 3%;
-        top: 15%;
-        width: 61%;
+        left: 5.97%;
+        top: 21.62%;
+        width: 66.92%;
     }
     .saloon .roulette h2 {
-        font-size: 5.25cqw;
-        max-width: 77%;
-        line-height: 1.1;
-        color: #d3c8b3;
+        font-size: 5.97cqw;
+        max-width: 82.5%;
+        line-height: 1.29;
+        margin-bottom: 0.33em;
+        color: #eee2cb;
         -webkit-text-stroke: 1px #521c19;
         paint-order: stroke fill;
         text-shadow: 0 2px #341906;
     }
     .saloon .roulette p {
-        font-size: clamp(12px, 3.2cqw, 20px);
-        line-height: 1.25;
+        font-size: clamp(10px, 2.49cqw, 20px);
+        line-height: 1.37;
+        color: #eee2cb;
     }
     .saloon h2 {
         font-size: 7.47cqw;

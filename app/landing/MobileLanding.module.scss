@@ -117,16 +117,27 @@ $plank-text: 0 d(2) 0 $ink;
     height: d(3091);
 }
 
+// The "Learn more" plank in ext-front.webp, at x 134.7-266.7, y 1348.7-1414
+// of the 402-wide design (MobileSaloon places the box). Clipped to the
+// plank's outline (skewed face plus the thick right edge) so hovering darkens
+// the plank itself rather than a box around it, as on desktop.
 .hotspot {
     position: absolute;
     z-index: 3;
-    border-radius: d(3);
+    clip-path: polygon(
+        0% 8.2%,
+        95.5% 0%,
+        100% 8.2%,
+        100% 85.7%,
+        96.5% 90.8%,
+        1.5% 100%
+    );
+    transition: background-color 0.15s ease;
 }
 
 .hotspot:hover,
 .hotspot:focus-visible {
-    background: #fff2;
-    box-shadow: 0 0 d(10) #ffe090aa;
+    background-color: rgb(0 0 0 / 22%);
 }
 
 // The alternate bulb pattern over the sign (see SignBulbs).

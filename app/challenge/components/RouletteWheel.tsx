@@ -7,9 +7,10 @@ import styles from "../track.module.scss";
 // cone and hub cut out of that artwork; pockets are 10° wide, starting at 0°.
 const POCKET_COUNT = 36;
 const POCKET_DEGREES = 360 / POCKET_COUNT;
-// Track and pocket radii as percentages of the 1440px scene width.
-const TRACK_DISTANCE = (244 / 1440) * 100;
-const POCKET_DISTANCE = (137 / 1440) * 100;
+// Track and pocket radii as percentages of the wheel's width (412px on the
+// 1440px artwork), so the ball stays on the wheel at any size.
+const TRACK_DISTANCE = (244 / 412) * 100;
+const POCKET_DISTANCE = (137 / 412) * 100;
 const LAUNCH_ANGLE = 180;
 const ORBIT_MS = 2700;
 const LAND_MS = 4200;

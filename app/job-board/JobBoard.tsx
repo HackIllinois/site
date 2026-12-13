@@ -251,15 +251,27 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                             <span className={shared.hidden}>
                                 Search job postings
                             </span>
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={e => {
-                                    setQuery(e.target.value);
-                                    setPage(0);
-                                }}
-                                placeholder="Search role or company…"
-                            />
+                            {/* The hint is smaller than the typed text. A native
+                                placeholder would sit on the typed text's baseline,
+                                below the icon, so it is drawn centred over the box. */}
+                            <span className={styles.searchInput}>
+                                <input
+                                    type="search"
+                                    value={query}
+                                    onChange={e => {
+                                        setQuery(e.target.value);
+                                        setPage(0);
+                                    }}
+                                    aria-describedby="job-search-hint"
+                                />
+                                <span
+                                    id="job-search-hint"
+                                    className={styles.searchHint}
+                                    hidden={query !== ""}
+                                >
+                                    Search role or company…
+                                </span>
+                            </span>
                         </label>
                     </div>
                     {jobs && (

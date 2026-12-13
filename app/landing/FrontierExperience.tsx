@@ -31,7 +31,7 @@ import MobileLanding from "./MobileLanding";
 import mobileStyles from "./MobileLanding.module.scss";
 import { MOBILE_LAYOUT_QUERY } from "./constants";
 import { SignGate } from "./SignGate";
-import { SIGN_GATE_ARGS, revealSign } from "./signGate";
+import { SIGN_GATE_ARGS, revealSign } from "./signReveal";
 import Footer from "@/components/Footer/Footer";
 
 // The page art was laid out on one 1440 x 11799 background; 14.4px = 1cqw.
