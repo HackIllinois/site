@@ -14,7 +14,6 @@ const LegacyFonts = dynamic(() => import("@/app/LegacyFonts"));
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const hideFooter = pathname === "/faq";
     const isFrontier =
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
@@ -28,7 +27,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             "/registration-closed"
         ].includes(pathname);
     const legacyFontRoutes = [
-        "/faq",
         "/rsvp",
         "/rsvp-unavailable",
         "/profile",
@@ -73,7 +71,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                         )}
                     </StandardSiteLayout>
                 )}
-                {!hideFooter && pathname !== "/" && <Footer />}
+                {pathname !== "/" && <Footer />}
             </body>
         </html>
     );
