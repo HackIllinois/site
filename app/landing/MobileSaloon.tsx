@@ -597,10 +597,10 @@ export default function MobileSaloon({
                             href="/challenge"
                             className={styles.hotspot}
                             style={{
-                                left: cq(130),
-                                top: cq(1346 - FRONT.y),
-                                width: cq(138),
-                                height: cq(72)
+                                left: cq(134.7),
+                                top: cq(1348.7 - FRONT.y),
+                                width: cq(132),
+                                height: cq(65.3)
                             }}
                             aria-label="Learn more about HackOutlaws"
                             {...trackClick("landing_saloon_door")}

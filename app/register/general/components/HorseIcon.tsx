@@ -23,7 +23,7 @@ const HorseIcon = ({ pose, filled, instanceId, className }: HorseIconProps) => {
             aria-hidden
             style={{
                 width: "auto",
-                height: "clamp(40px, 8vw, 56px)",
+                height: "clamp(32px, 5vw, 40px)",
                 display: "block",
                 overflow: "visible"
             }}

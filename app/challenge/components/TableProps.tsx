@@ -67,13 +67,9 @@ const scenes = {
         width: 402,
         height: 780,
         phone: true,
-        patches: [
-            { src: "ep-cards-t", box: [277, 170, 76, 70] },
-            { src: "ep-cards-br", box: [301, 497, 64, 78] },
-            { src: "ep-chips-t", box: [232, 178, 44, 32] },
-            { src: "ep-chips-l", box: [60, 448, 42, 46] },
-            { src: "ep-chips-b", box: [237, 554, 72, 48] }
-        ],
+        // The phone table art (from the Figma phone frame) has no cards or
+        // chips drawn in, so nothing needs covering.
+        patches: [],
         props: [
             card("ep-cards-t", [279, 172, 72, 66], [70, -60, 22]),
             card("ep-cards-br", [303, 499, 60, 74], [70, 60, -20]),
@@ -88,10 +84,11 @@ const scenes = {
         phone: true,
         patches: [],
         props: [
-            card("r-cards-t", [256, 56, 84, 69.2], [70, -60, 20]),
-            chip("chip-red", [348, 80, 18, 18]),
-            chip("chip-blue", [367, 104, 18, 18]),
-            chip("chip-white", [349, 128, 18, 18])
+            // Placed as in the Figma phone frame.
+            card("r-cards-t", [243, 50, 99, 81.6], [70, -60, 20]),
+            chip("chip-red", [355.5, 64.5, 18, 18]),
+            chip("chip-blue", [373.6, 76.3, 18, 18]),
+            chip("chip-white", [355.1, 88.3, 18, 18])
         ]
     }
 } satisfies Record<string, Scene>;
