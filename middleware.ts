@@ -6,6 +6,13 @@ import {
     POSTHOG_PROJECT_TOKEN
 } from "@/util/analytics-config";
 import { API_BASE_URL, LOCAL_AUTH_ENABLED } from "@/util/api-config";
+import {
+    REFERRAL_COOKIE,
+    REFERRAL_COOKIE_MAX_AGE,
+    REFERRAL_PARAM,
+    parseReferralCode,
+    referralCookieDomain
+} from "@/util/referral";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 
 // Adonix sets the sign-in cookie on its own registrable domain, e.g.
@@ -104,13 +111,48 @@ function trackLoginRedirect(
     }
 }
 
+/**
+ * Keeps the code of a referral link (?ref=<code>, see util/referral.ts) in a
+ * cookie. The pages do this too, but a redirect from here happens before any
+ * page code runs.
+ */
+function keepReferralCode(
+    response: NextResponse,
+    code: string | null,
+    hostname: string
+): NextResponse {
+    if (!code) return response;
+    const domain = referralCookieDomain(hostname);
+    response.cookies.set(REFERRAL_COOKIE, code, {
+        path: "/",
+        maxAge: REFERRAL_COOKIE_MAX_AGE,
+        sameSite: "lax",
+        secure: true,
+        ...(domain ? { domain } : {})
+    });
+    return response;
+}
+
 export function middleware(request: NextRequest, event: NextFetchEvent) {
-    const { pathname, search, searchParams } = request.nextUrl;
+    const { searchParams } = request.nextUrl;
     // The Host header, not nextUrl: the dev server reports its own bind
     // address in nextUrl whatever host the browser asked for.
     const hostname = (
         request.headers.get("host") ?? request.nextUrl.host
     ).replace(/:\d+$/, "");
+    const referralCode = parseReferralCode(searchParams.get(REFERRAL_PARAM));
+
+    const response = checkSignIn(request, event, hostname, referralCode);
+    return keepReferralCode(response, referralCode, hostname);
+}
+
+function checkSignIn(
+    request: NextRequest,
+    event: NextFetchEvent,
+    hostname: string,
+    referralCode: string | null
+): NextResponse {
+    const { pathname, search, searchParams } = request.nextUrl;
 
     // In local development with mock users, allow access to render local dev sign-in controls.
     if (LOCAL_AUTH_ENABLED) {
@@ -155,8 +197,12 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
     }
 
     // Redirect directly to Google OAuth on Adonix before rendering protected page UI.
+    // /register goes to the form, with the referral code still on the URL.
     const callbackPath =
-        pathname === "/register" ? "/register/general" : `${pathname}${search}`;
+        pathname === "/register"
+            ? "/register/general" +
+              (referralCode ? `?${REFERRAL_PARAM}=${referralCode}` : "")
+            : `${pathname}${search}`;
     const callbackUrl = new URL(callbackPath, request.url).toString();
     const authUrl = `${API_BASE_URL}/auth/login/google/?redirect=${encodeURIComponent(callbackUrl)}`;
 

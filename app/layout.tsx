@@ -1,107 +1,38 @@
-"use client";
-
-import { prizesEnabled } from "@/app/prizes/availability";
-import Analytics from "@/components/Analytics/Analytics";
-import Footer from "@/components/Footer/Footer";
-import Navbar from "@/components/Navbar/Navbar";
-import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
-import {
-    montserrat,
-    inter,
-    manrope,
-    tsukimi,
-    jersey,
-    oswald,
-    rye,
-    specialElite
-} from "../theme/fonts";
+import SiteShell from "@/components/SiteShell/SiteShell";
+import type { Metadata, Viewport } from "next";
 import "./globals.scss";
 
-const StandardSiteLayout = dynamic(() => import("./StandardSiteLayout"));
+export const metadata: Metadata = {
+    metadataBase: new URL("https://hackillinois.org"),
+    title: {
+        default: "HackIllinois 2027",
+        template: "%s | HackIllinois 2027"
+    },
+    description:
+        "Forge Your Frontier at HackIllinois 2027. February 26 – 28 2027. Registrations open.",
+    openGraph: {
+        type: "website",
+        siteName: "HackIllinois",
+        images: [
+            {
+                url: "/og-image-2027.jpg",
+                width: 1200,
+                height: 630,
+                alt: "HackIllinois 2027"
+            }
+        ]
+    },
+    twitter: {
+        card: "summary_large_image"
+    }
+};
+
+export const viewport: Viewport = {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover"
+};
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-    const pathname = usePathname();
-    const isFrontier =
-        ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
-        (prizesEnabled && pathname === "/prizes");
-    return (
-        <html lang="en">
-            <head>
-                {!isFrontier && (
-                    <>
-                        <title>HackIllinois 2027</title>
-                        <meta
-                            name="description"
-                            content="Forge Your Frontier at HackIllinois 2027. February 26 – 28 2027. Registrations open."
-                        />
-                        <meta
-                            name="viewport"
-                            content="width=device-width, initial-scale=1, viewport-fit=cover"
-                        />
-
-                        {/* OpenGraph */}
-                        <meta property="og:title" content="HackIllinois 2027" />
-                        <meta
-                            property="og:description"
-                            content="Forge Your Frontier at HackIllinois 2027. February 26 – 28 2027. Registrations open."
-                        />
-                        <meta property="og:type" content="website" />
-                        <meta property="og:site_name" content="HackIllinois" />
-                        <meta
-                            property="og:url"
-                            content="https://hackillinois.org"
-                        />
-                        <meta
-                            property="og:image"
-                            content="https://hackillinois.org/og-image.jpg"
-                        />
-                        <meta property="og:image:width" content="1200" />
-                        <meta property="og:image:height" content="630" />
-                        <meta
-                            property="og:image:alt"
-                            content="HackIllinois 2027"
-                        />
-
-                        {/* Twitter */}
-                        <meta
-                            name="twitter:card"
-                            content="summary_large_image"
-                        />
-                        <meta
-                            name="twitter:title"
-                            content="HackIllinois 2027"
-                        />
-                        <meta
-                            name="twitter:description"
-                            content="Forge Your Frontier at HackIllinois 2027. February 26 – 28 2027. Registrations open."
-                        />
-                        <meta
-                            name="twitter:image"
-                            content="https://hackillinois.org/og-image.jpg"
-                        />
-                        <link
-                            href="https://fonts.googleapis.com/css2?family=Ultra&display=swap"
-                            rel="stylesheet"
-                        />
-                    </>
-                )}
-            </head>
-            <body
-                data-site-layout={isFrontier ? "frontier" : "standard"}
-                data-site-route={pathname}
-                className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${tsukimi.variable} ${jersey.variable} ${oswald.variable} ${rye.variable} ${specialElite.variable}
-                            ${montserrat.className}`} // compatibility
-            >
-                <Analytics />
-                <Navbar />
-                {isFrontier ? (
-                    children
-                ) : (
-                    <StandardSiteLayout>{children}</StandardSiteLayout>
-                )}
-                {pathname !== "/" && <Footer />}
-            </body>
-        </html>
-    );
+    return <SiteShell>{children}</SiteShell>;
 }

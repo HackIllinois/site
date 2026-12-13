@@ -7,6 +7,7 @@ import {
     Typography
 } from "@mui/material";
 import { stepConnectorClasses } from "@mui/material/StepConnector";
+import { manrope } from "@/theme/fonts";
 import { steps } from "../constants/registration";
 import HorseIcon from "./HorseIcon";
 import { STEP_HORSE_POSE } from "./horsePaths";
@@ -185,7 +186,7 @@ const RegistrationStepper = ({
                     bgcolor: "rgba(0, 0, 0, 0.6)",
                     textAlign: "center",
                     color: "white",
-                    fontFamily: "Tsukimi Rounded",
+                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
                     fontSize: "14px"
                 }}
             >

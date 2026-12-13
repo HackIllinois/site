@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { track, trackSection } from "@/util/analytics";
 import {
@@ -50,7 +51,7 @@ function colorFor(amount: number) {
 export default function Reimbursement() {
     const [open, setOpen] = useState(false);
     const [pinned, setPinned] = useState(false);
-    const [below, setBelow] = useState(false);
+    const [popupPosition, setPopupPosition] = useState({ left: 0, top: 0 });
     const [hoveredState, setHoveredState] = useState<string | null>(null);
     const [pinnedState, setPinnedState] = useState<string | null>(null);
     const [popupAnchor, setPopupAnchor] = useState<{
@@ -203,8 +204,23 @@ export default function Reimbursement() {
         const headerBottom =
             document.querySelector("header")?.getBoundingClientRect().bottom ??
             0;
-        const room = ticket.current.getBoundingClientRect().top - headerBottom;
-        setBelow(room < popup.current.offsetHeight + 8);
+        const ticketRect = ticket.current.getBoundingClientRect();
+        const flip =
+            ticketRect.top - headerBottom < popup.current.offsetHeight + 8;
+        // The popup is fixed to the viewport, so place it from the ticket.
+        const width = popup.current.offsetWidth;
+        setPopupPosition({
+            left: Math.max(
+                8,
+                Math.min(
+                    ticketRect.right - width,
+                    window.innerWidth - width - 8
+                )
+            ),
+            top: flip
+                ? ticketRect.bottom - 10
+                : ticketRect.top - popup.current.offsetHeight + 10
+        });
     }, [open]);
 
     useEffect(() => {
@@ -366,25 +382,31 @@ export default function Reimbursement() {
                         rates
                     </span>
                 </button>
-                {open && (
-                    <section
-                        id="international-rates"
-                        ref={popup}
-                        tabIndex={-1}
-                        className={`${styles.international} ${below ? styles.below : ""}`}
-                        aria-label="International reimbursement rates"
-                    >
-                        <h3>International rates</h3>
-                        <dl>
-                            {internationalRates.map(([location, rate]) => (
-                                <div key={location}>
-                                    <dt>{location}</dt>
-                                    <dd>${rate}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </section>
-                )}
+                {open &&
+                    createPortal(
+                        <section
+                            id="international-rates"
+                            ref={popup}
+                            tabIndex={-1}
+                            className={styles.international}
+                            style={{
+                                left: popupPosition.left,
+                                top: popupPosition.top
+                            }}
+                            aria-label="International reimbursement rates"
+                        >
+                            <h3>International rates</h3>
+                            <dl>
+                                {internationalRates.map(([location, rate]) => (
+                                    <div key={location}>
+                                        <dt>{location}</dt>
+                                        <dd>${rate}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>,
+                        document.body
+                    )}
             </div>
         </section>
     );

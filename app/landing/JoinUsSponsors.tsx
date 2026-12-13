@@ -3,7 +3,7 @@
 import { Box, Link, Typography, useMediaQuery } from "@mui/material";
 import styles from "./JoinUsSponsors.module.scss";
 import Image from "next/image";
-import { tsukimi } from "@/theme/fonts";
+import { tsukimi } from "@/theme/legacy-fonts";
 import NewsletterSubscription from "@/components/NewsletterSubscription/NewsletterSubscription";
 import { GradientButtonInstagram } from "@/components/GradientButton/GradientButtonInstagram";
 import clsx from "clsx";

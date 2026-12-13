@@ -6,7 +6,7 @@ import styles from "./styles.module.scss";
 import { prizeSections } from "./content/prize-data";
 
 export const metadata: Metadata = {
-    title: "Prizes | HackIllinois 2027",
+    title: "Prizes",
     description:
         "Explore sample path, track, company, and extra prizes for HackIllinois. Final prize details will be announced."
 };

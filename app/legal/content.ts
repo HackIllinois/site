@@ -480,6 +480,10 @@ const privacyPolicy: LegalDoc = {
             type: "p",
             text: "PostHog stores an identifier in your browser, using cookies and local storage, to recognize repeat visits. When you sign in, analytics information is associated with your HackIllinois user ID."
         },
+        {
+            type: "p",
+            text: "If you open our website through a referral link, we store the code of that link in a cookie in your browser for up to 30 days. If you then sign in to apply, we record that your application came through that link."
+        },
         { type: "h3", text: "2.4. Authentication" },
         {
             type: "p",
@@ -496,6 +500,7 @@ const privacyPolicy: LegalDoc = {
             items: [
                 "Websites: Netlify, Cloudflare",
                 "Website analytics: PostHog",
+                "AI application review: Lumen",
                 "API infrastructure: Vercel, Cloudflare",
                 "Mobile applications: Apple App Store, Google Play Store"
             ]
@@ -504,7 +509,31 @@ const privacyPolicy: LegalDoc = {
             type: "p",
             text: "Users should review the privacy policies of these third-party providers for information about how those providers collect, process, and retain data."
         },
-        { type: "h3", text: "2.6. Event Photography, Video, and Audio" },
+        {
+            type: "h3",
+            text: "2.6. Use of Artificial Intelligence in Application Review"
+        },
+        {
+            type: "p",
+            text: "HackIllinois uses a third-party artificial intelligence (AI) service to help review applications. When you submit an application, your written answers to the application questions, along with your school, major, and expected graduation year, may be sent to that AI service. The AI service gives each application a score from 1 to 5 and a short list of reasons for that score."
+        },
+        {
+            type: "p",
+            text: "We do not send your name, contact information, or demographic information (such as age, gender, race, or ethnicity) to the AI service."
+        },
+        {
+            type: "p",
+            text: "The AI score and its reasons are stored with your application. HackIllinois reviewers can see the AI score and its reasons and may change the score. Admission decisions are made by HackIllinois staff, not by the AI service."
+        },
+        {
+            type: "p",
+            text: [
+                "Questions about the use of AI in application review may be directed to ",
+                CONTACT_EMAIL,
+                "."
+            ]
+        },
+        { type: "h3", text: "2.7. Event Photography, Video, and Audio" },
         {
             type: "p",
             text: "HackIllinois may photograph, videotape, or otherwise record events, workshops, webinars, presentations, and other HackIllinois activities. These photographs and recordings may be used and shared publicly for HackIllinois promotional, educational, archival, marketing, recruiting, and organizational purposes. By attending a HackIllinois event, participants acknowledge that they may appear in photographs, videos, audio recordings, livestreams, or other event media."
@@ -786,7 +815,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
 ];
 
 /** Shown under each document title. */
-export const LEGAL_LAST_UPDATED = "Last Updated: November 29, 2026";
+export const LEGAL_LAST_UPDATED = "Last Updated: December 12, 2026";
 
 export const DEFAULT_LEGAL_TAB: LegalTabId = "code-of-conduct";
 

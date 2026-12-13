@@ -5,7 +5,7 @@ import type { JobPosting } from "@/util/types";
 import JobBoard from "./JobBoard";
 
 export const metadata: Metadata = {
-    title: "Job Board | HackIllinois",
+    title: "Job Board",
     description: "Explore job opportunities from HackIllinois companies."
 };
 
