@@ -135,8 +135,10 @@ body[data-site-route="/challenge"] {
     --footer-backing: #302216;
 }
 
-body[data-site-route^="/register/"] {
-    --footer-backing: #f4a5a4;
+/* Registration pages have a full-page background, so the glass footer sits
+   directly on it and the solid backing band is not rendered. */
+body[data-site-route^="/register/"] #site-footer-backing {
+    display: none;
 }
 
 body[data-site-route="/job-board"] {

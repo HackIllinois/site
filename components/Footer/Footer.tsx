@@ -7,6 +7,7 @@ const Footer = () => {
     return (
         <div className={styles.footerFrame}>
             <div
+                id="site-footer-backing"
                 className={styles.footerBacking}
                 data-testid="footer-backing"
                 aria-hidden="true"
