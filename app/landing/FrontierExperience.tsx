@@ -16,9 +16,10 @@ import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
 import { hand } from "./fonts";
 import HangingLight from "./HangingLight";
-import { HowdyLetter, QuoteText, stats, testimonials } from "./landingCopy";
+import { HowdyLetter, QuoteText, testimonials } from "./landingCopy";
 import MarqueeSign from "./MarqueeSign";
 import MineFaq from "./MineFaq";
+import { StatFrames } from "./StatFrames";
 import RiseIntoView from "./RiseIntoView";
 import { useRestingPlace, useScreenProgress } from "./useRestingPlace";
 import SaloonEntrance, { clamp01, type SaloonMetrics } from "./SaloonEntrance";
@@ -330,13 +331,8 @@ function DesktopFrontier({
                 <HangingLight ref={lightOne} className={styles.lightOne} />
                 <HangingLight ref={lightTwo} className={styles.lightTwo} />
 
-                <p className={styles.lastYear}>Last year we had...</p>
-                {/* The stats are painted into the frames on the wall. */}
-                <ul className={shared.hidden}>
-                    {stats.map(stat => (
-                        <li key={stat}>{stat}</li>
-                    ))}
-                </ul>
+                <h2 className={styles.lastYear}>Last year we had...</h2>
+                <StatFrames />
 
                 <motion.div
                     className={styles.bartender}
@@ -405,10 +401,16 @@ function DesktopFrontier({
                 <section
                     id={hashIds ? "sponsors" : undefined}
                     className={styles.sponsorsComingSoon}
-                    aria-label="Sponsors"
+                    aria-labelledby="desktop-sponsors-title"
                     tabIndex={-1}
                     {...trackSection("landing_sponsors")}
                 >
+                    <h2
+                        id="desktop-sponsors-title"
+                        className={styles.sponsorsHeading}
+                    >
+                        Sponsors
+                    </h2>
                     <div className={styles.sponsorsCard}>
                         <p className={styles.sponsorsCardTitle}>Coming Soon!</p>
                         <p className={styles.sponsorsCardCopy}>

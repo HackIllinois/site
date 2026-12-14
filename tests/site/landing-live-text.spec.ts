@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// The testimonials, the "Howdy Hackers" letter and the stats are text, not
-// pictures of text, in both layouts: screen readers read them, the browser's
-// font size and zoom apply, and find-in-page and translation work.
+// The section headings, the stats, the testimonials and the "Howdy Hackers"
+// letter are text, not pictures of text, in both layouts: screen readers
+// read them, and find-in-page and translation work.
 
 for (const [label, viewport] of [
     ["desktop", { width: 1440, height: 900 }],
@@ -55,17 +55,46 @@ for (const [label, viewport] of [
             }
         });
 
-        test("the stats are in the page text", async ({ page }) => {
+        test("the section headings are visible headings", async ({ page }) => {
+            await page.goto("/");
+            for (const name of [
+                /Introducing… HackOutlaws/,
+                /Last year we had/,
+                /Hear from the Hackers/,
+                /^Sponsors$/,
+                /^FAQ$/
+            ]) {
+                const heading = page.getByRole("heading", { level: 2, name });
+                await expect(heading).toHaveCount(1);
+                await heading.scrollIntoViewIfNeeded();
+                await expect(heading).toBeVisible();
+            }
+        });
+
+        test("the stats are visible text", async ({ page }) => {
             await page.goto("/");
             for (const stat of [
                 "800+ hackers",
                 "80 unique schools",
                 "226 projects"
             ]) {
-                await expect(
-                    page.getByRole("listitem").filter({ hasText: stat })
-                ).toHaveCount(1);
+                const item = page
+                    .getByRole("listitem")
+                    .filter({ hasText: stat });
+                await expect(item).toHaveCount(1);
+                await item.scrollIntoViewIfNeeded();
+                await expect(item).toBeVisible();
             }
+        });
+
+        test("the saloon's Learn more link shows its label", async ({
+            page
+        }) => {
+            await page.goto("/");
+            const link = page
+                .getByRole("link", { name: "Learn more about HackOutlaws" })
+                .filter({ visible: true });
+            await expect(link).toHaveText(/learn more/i);
         });
 
         test("no landing image carries their words", async ({ page }) => {

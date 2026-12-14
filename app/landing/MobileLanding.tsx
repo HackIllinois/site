@@ -9,7 +9,6 @@ import {
     useScroll,
     useTransform
 } from "motion/react";
-import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
 import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
@@ -17,11 +16,11 @@ import { hand } from "./fonts";
 import {
     HowdyLetter,
     QuoteText,
-    stats,
     type Testimonial,
     testimonials as copy
 } from "./landingCopy";
 import MineFaq from "./MineFaq";
+import { HackersHeading, LastYearHeading, RoomStats } from "./MobileRoomText";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
 import { mobileLayers } from "./mobileLayers";
 import MobileSaloon, { bartenderClip, ROOM_TOP } from "./MobileSaloon";
@@ -45,6 +44,7 @@ const caveBands = [
 // Text is live and larger than Figma's 10px; each board stretches to fit it.
 // `text` is where the quote starts and `signRight` the gap right of the
 // signature, both in Figma px inside the board's box.
+
 const boards: {
     board: "room-board-1" | "room-board-2" | "room-board-3";
     text: { x: number; y: number; w: number };
@@ -276,15 +276,12 @@ export default function MobileLanding({
                 aria-label="The HackOutlaws saloon"
             >
                 <MobileLayer name="room-base" originY={ROOM_TOP} />
-                {/* The headings and stats are part of the art; their text comes
-                    first so the testimonials read under their heading. */}
-                <h2 className={shared.hidden}>Last year we had…</h2>
-                <ul className={shared.hidden}>
-                    {stats.map(stat => (
-                        <li key={stat}>{stat}</li>
-                    ))}
-                </ul>
-                <h2 className={shared.hidden}>Hear from the Hackers</h2>
+                {/* Lettered over the blank art. The stats sit on the frames in
+                    room-base; the headings are raised above the later layers,
+                    as they were in room-upper. */}
+                <LastYearHeading />
+                <RoomStats />
+                <HackersHeading />
                 <motion.div
                     ref={shaderRef}
                     className={styles.shader}
@@ -361,7 +358,7 @@ export default function MobileLanding({
                     tabIndex={-1}
                     {...trackSection("landing_sponsors")}
                 >
-                    <h2 id="sponsors-title" className={shared.hidden}>
+                    <h2 id="sponsors-title" className={styles.sponsorsHeading}>
                         Sponsors
                     </h2>
                     <div className={styles.sponsorsCard}>

@@ -109,6 +109,13 @@ $plank-text: 0 d(2) 0 $ink;
     will-change: transform;
 }
 
+// Dropped for two frames once the camera stops, so the scaled layers are
+// redrawn sharp (see MobileSaloon).
+.rasterReset .exterior,
+.rasterReset .sceneRoom {
+    will-change: auto;
+}
+
 .exterior {
     z-index: 1;
     height: d(1902);
@@ -133,6 +140,60 @@ $plank-text: 0 d(2) 0 $ink;
 .hotspot:focus-visible {
     background: #fff2;
     box-shadow: 0 0 d(10) #ffe090aa;
+}
+
+// The lettering on the saloon's signs, over the blank boards in ext-front
+// (Figma x 65-333). The h2's top is set inline.
+.outlawsSign {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+}
+
+.outlawsIntro,
+.learnMore {
+    font-family: var(--condensed);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.outlawsIntro {
+    display: block;
+    color: #ffedd5;
+    font-size: d(20.3);
+    text-shadow: 0 0.1em #431f03;
+}
+
+// As on desktop (.outlawsName in page.module.scss).
+.outlawsName {
+    display: block;
+    margin-top: d(6.5);
+    color: #fff0db;
+    font: 400 #{d(32.3)} / 1 var(--display);
+    -webkit-text-stroke: 0.05em $ink;
+    paint-order: stroke fill;
+    text-shadow: 0 0.125em $ink;
+    rotate: -1.5deg;
+}
+
+// Centred on the plank's face and tilted with it.
+.learnMore {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    translate: d(-1.5) d(-2.3);
+    rotate: -2.5deg;
+    color: #ffedd6;
+    text-transform: uppercase;
+    // Semi-bold, a thin dark edge and a deep drop, like the painted label.
+    font-weight: 600;
+    font-size: d(15.9);
+    -webkit-text-stroke: 0.04em #442004;
+    paint-order: stroke fill;
+    text-shadow: 0 0.13em #442004;
 }
 
 // The alternate bulb pattern over the sign (see SignBulbs).
@@ -312,6 +373,79 @@ $plank-text: 0 d(2) 0 $ink;
     margin-top: d(-333);
 }
 
+// Headings lettered on the room (they were in the top layer, room-upper),
+// styled like the "Stay up-to-date" heading: a 4px drop, plus the 1px
+// outside stroke the painted ones had. Tops are from the room's top
+// (Figma y 1569); a line box starts 0.148em above Ultra's letters.
+.roomHeading {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    color: $cream;
+    font: 400 #{d(24)} / 1 var(--display);
+    -webkit-text-stroke: d(2) $ink;
+    paint-order: stroke fill;
+    text-shadow: 0 d(4) $ink;
+
+    span {
+        display: block;
+    }
+}
+
+// Figma x 27-166, y 1913.
+.lastYear {
+    top: d(340.1);
+    left: d(27.2);
+}
+
+// Centred, Figma y 2538.
+.hackersHeading {
+    top: d(965.4);
+    left: 0;
+    width: 100%;
+    line-height: 1.04;
+    text-align: center;
+}
+
+// Last year's numbers, on the photo frames in room-base.
+.stats {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: absolute;
+        // One word to a line, centred on the frame.
+        width: min-content;
+        translate: -50% 0;
+        color: #fff;
+        text-align: center;
+        font: 400 #{d(17)} / 1 var(--display);
+        // As on desktop: a black outline and a hard drop.
+        -webkit-text-stroke: 0.16em #010101;
+        paint-order: stroke fill;
+        text-shadow: 0 0.1em #010101;
+    }
+}
+
+.statOne {
+    left: d(86.05);
+    top: d(548.9);
+}
+
+.statTwo {
+    left: d(234.1);
+    top: d(599.6);
+}
+
+.statThree {
+    left: d(319);
+    top: d(757);
+}
+
 .shader {
     mix-blend-mode: overlay;
     pointer-events: none;
@@ -356,6 +490,21 @@ $plank-text: 0 d(2) 0 $ink;
     display: grid;
     align-content: center;
     scroll-margin-top: d(8);
+}
+
+// Over the blank strip above the grid (Figma y 3704).
+.sponsorsHeading {
+    position: absolute;
+    top: d(3.9);
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #fff0db;
+    text-align: center;
+    font: 400 #{d(24)} / 1 var(--display);
+    -webkit-text-stroke: d(2) $ink;
+    paint-order: stroke fill;
+    text-shadow: 0 d(4) $ink;
 }
 
 .landing .sponsors:focus {
