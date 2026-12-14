@@ -2,6 +2,7 @@
 
 import { prizesEnabled } from "@/app/prizes/availability";
 import { trackClick } from "@/util/analytics";
+import { canUseDirectory } from "@/util/directory/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +12,7 @@ import styles from "./Navbar.module.scss";
 const destinations = [
     ["Sponsors", "/#sponsors"],
     ["FAQ", "/#faq"],
+    ["Directory", "/directory"],
     ["Job Board", "/job-board"],
     ["Travel", "/travel"],
     ["Prizes", "/prizes"],
@@ -23,12 +25,24 @@ export default function Navbar() {
     const path = usePathname();
     const [open, setOpen] = useState(false);
     const [activeSection, setActiveSection] = useState<string>();
+    // The Directory tab is only for admitted hackers and staff, so it stays hidden until Adonix says yes
+    const [showDirectory, setShowDirectory] = useState(false);
     const header = useRef<HTMLElement>(null);
     const toggle = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         setOpen(false);
     }, [path]);
+
+    useEffect(() => {
+        let current = true;
+        canUseDirectory().then(allowed => {
+            if (current) setShowDirectory(allowed);
+        });
+        return () => {
+            current = false;
+        };
+    }, []);
 
     useEffect(() => {
         const navbar = header.current;
@@ -127,71 +141,81 @@ export default function Navbar() {
                     data-open={open}
                     className={styles.links}
                 >
-                    {destinations.map(([label, href]) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            prefetch={false}
-                            className={
-                                label === "HackOutlaws"
-                                    ? styles.outlawsCta
-                                    : undefined
-                            }
-                            aria-current={
-                                path === href
-                                    ? "page"
-                                    : path === "/" &&
-                                        href === `/#${activeSection}`
-                                      ? "location"
-                                      : undefined
-                            }
-                            onClick={() => setOpen(false)}
-                            onNavigate={event => {
-                                if (path !== "/" || !href.startsWith("/#"))
-                                    return;
-
-                                const hash = href.slice(1);
-                                const section = document.getElementById(
-                                    hash.slice(1)
-                                );
-                                if (!section) return;
-
-                                event.preventDefault();
-                                if (
-                                    window.location.hash !== hash ||
-                                    window.location.search
-                                ) {
-                                    window.history.pushState(null, "", href);
+                    {destinations
+                        .filter(
+                            ([, href]) => href !== "/directory" || showDirectory
+                        )
+                        .map(([label, href]) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                prefetch={false}
+                                className={
+                                    label === "HackOutlaws"
+                                        ? styles.outlawsCta
+                                        : undefined
                                 }
-                                section.focus({ preventScroll: true });
-                                section.scrollIntoView({
-                                    behavior: window.matchMedia(
-                                        "(prefers-reduced-motion: reduce)"
-                                    ).matches
-                                        ? "instant"
-                                        : "smooth"
-                                });
-                            }}
-                            // Analytics id from the destination:
-                            // "/job-board" is nav_job_board, "/#faq" is nav_faq.
-                            {...trackClick(
-                                `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
-                            )}
-                        >
-                            {label === "HackOutlaws" ? (
-                                <>
-                                    <OutlawsCardsIcon
-                                        className={styles.outlawsIcon}
-                                    />
-                                    <span className={styles.outlawsLabel}>
-                                        {label}
-                                    </span>
-                                </>
-                            ) : (
-                                label
-                            )}
-                        </Link>
-                    ))}
+                                aria-current={
+                                    path === href ||
+                                    (href === "/directory" &&
+                                        path.startsWith("/directory/"))
+                                        ? "page"
+                                        : path === "/" &&
+                                            href === `/#${activeSection}`
+                                          ? "location"
+                                          : undefined
+                                }
+                                onClick={() => setOpen(false)}
+                                onNavigate={event => {
+                                    if (path !== "/" || !href.startsWith("/#"))
+                                        return;
+
+                                    const hash = href.slice(1);
+                                    const section = document.getElementById(
+                                        hash.slice(1)
+                                    );
+                                    if (!section) return;
+
+                                    event.preventDefault();
+                                    if (
+                                        window.location.hash !== hash ||
+                                        window.location.search
+                                    ) {
+                                        window.history.pushState(
+                                            null,
+                                            "",
+                                            href
+                                        );
+                                    }
+                                    section.focus({ preventScroll: true });
+                                    section.scrollIntoView({
+                                        behavior: window.matchMedia(
+                                            "(prefers-reduced-motion: reduce)"
+                                        ).matches
+                                            ? "instant"
+                                            : "smooth"
+                                    });
+                                }}
+                                // Analytics id from the destination:
+                                // "/job-board" is nav_job_board, "/#faq" is nav_faq.
+                                {...trackClick(
+                                    `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
+                                )}
+                            >
+                                {label === "HackOutlaws" ? (
+                                    <>
+                                        <OutlawsCardsIcon
+                                            className={styles.outlawsIcon}
+                                        />
+                                        <span className={styles.outlawsLabel}>
+                                            {label}
+                                        </span>
+                                    </>
+                                ) : (
+                                    label
+                                )}
+                            </Link>
+                        ))}
                 </nav>
             </div>
             <a

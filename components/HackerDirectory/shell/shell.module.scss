@@ -1,0 +1,101 @@
+.main {
+    min-width: 0;
+}
+
+// Like the other site pages, the header art runs full-bleed under the transparent site
+// navbar. The canyon is the top of the Travel page's scene.
+.header {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    min-height: calc(var(--hd-nav) + 200px);
+    padding: calc(var(--hd-nav) + 48px) var(--hd-gutter) 32px;
+    color: #fff;
+    background:
+        linear-gradient(to bottom, rgb(0 0 0 / 0) 35%, rgb(40 16 6 / 0.55)),
+        url("/travel/frontier/motion/desktop/background.webp") center top /
+            cover no-repeat,
+        #b8462a;
+}
+
+.headerText {
+    min-width: 0;
+}
+
+.headerActions {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+
+.iconButton {
+    width: 40px;
+    padding: 0;
+}
+
+// Buttons sit on art, so they stay light in both themes.
+.headerActions :global(.btn) {
+    border-color: rgb(255 255 255 / 0.6);
+    background: rgb(255 255 255 / 0.92);
+    color: #222;
+    box-shadow: 0 2px 8px rgb(40 16 6 / 0.25);
+
+    &:hover {
+        background: #fff;
+        border-color: #fff;
+    }
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 2px 12px rgb(40 16 6 / 0.5);
+}
+
+.subtitle {
+    margin-top: 6px;
+    font-size: 16px;
+    color: rgb(255 255 255 / 0.92);
+    text-shadow: 0 1px 8px rgb(40 16 6 / 0.6);
+}
+
+.loading {
+    padding: 40px var(--hd-gutter);
+    font-size: 14px;
+    color: var(--ink-3);
+}
+
+@media (max-width: 860px) {
+    .header,
+    .loading {
+        padding: 20px 16px 16px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        // Clears the MLH badge that hangs below the site navbar.
+        padding-top: calc(var(--hd-nav) + 40px);
+        // Same canyon as desktop, sized from the banner's height so narrow or zoomed-in
+        // screens show the same view scaled down instead of an empty strip of sky.
+        // The art is 1440x3132; 900% of the banner height keeps it wider than any phone.
+        background-size:
+            auto,
+            auto 900%;
+        background-position:
+            center,
+            center top;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .subtitle {
+        font-size: 14px;
+    }
+}
