@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ApplyNow from "@/components/ApplyNow/ApplyNow";
 import { SignGate } from "./SignGate";
+import SignText from "./SignText";
 import { useEffect, useRef, useState } from "react";
 import {
     motion,
@@ -13,7 +14,6 @@ import {
     useScroll,
     useTransform
 } from "motion/react";
-import shared from "@/components/Frontier/Frontier.module.scss";
 import { trackClick, trackSection } from "@/util/analytics";
 import MarqueeClock from "./MarqueeClock";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
@@ -481,21 +481,13 @@ export default function MobileSaloon({
                         </div>
                     </motion.div>
 
-                    <h1 id="event-name" className={shared.hidden}>
-                        HackIllinois 2027: Forge Your Frontier
-                    </h1>
-                    <p className={shared.hidden}>
-                        February 26th–28th, University of Illinois
-                        Urbana-Champaign
-                    </p>
-                    {mobileSign.boardText.length > 0 && (
-                        <p className={shared.hidden}>
-                            {[...mobileSign.boardText].reverse().join(": ")}
-                        </p>
-                    )}
                     <SignGate>
                         <MobileLayer name="ext-sign" priority />
                         <SignBulbs reduceMotion={reduceMotion} />
+                        <SignText
+                            layout="mobile"
+                            style={layerBox("ext-sign")}
+                        />
                         {mobileSign.cta && (
                             <ApplyNow
                                 href="/register/general"

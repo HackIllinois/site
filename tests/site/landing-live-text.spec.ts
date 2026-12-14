@@ -97,6 +97,28 @@ for (const [label, viewport] of [
             await expect(link).toHaveText(/learn more/i);
         });
 
+        test("the marquee sign's words are visible text", async ({ page }) => {
+            await page.goto("/");
+            const name = page.getByRole("heading", { level: 1 });
+            await expect(name).toHaveCount(1);
+            await expect(name).toHaveText(
+                "HackIllinois 2027: Forge Your Frontier"
+            );
+            await expect(name).toBeVisible();
+            for (const words of [
+                /Registration Deadlines:\s*Priority: January 15th\s*Regular: January 29th/,
+                /February\s*26th–28th,\s*University of Illinois\s*Urbana-Champaign/
+            ]) {
+                const text = page.getByText(words);
+                await expect(text).toHaveCount(1);
+                await expect(text).toBeVisible();
+            }
+            const apply = page
+                .getByRole("link", { name: "Apply Now for HackIllinois 2027" })
+                .filter({ visible: true });
+            await expect(apply).toHaveText("Apply Now");
+        });
+
         test("no landing image carries their words", async ({ page }) => {
             await page.goto("/");
             const srcs = await page

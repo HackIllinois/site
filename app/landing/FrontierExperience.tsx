@@ -35,6 +35,7 @@ import MobileLanding from "./MobileLanding";
 import mobileStyles from "./MobileLanding.module.scss";
 import { MOBILE_LAYOUT_QUERY } from "./constants";
 import { SignGate } from "./SignGate";
+import SignText from "./SignText";
 import { SIGN_GATE_ARGS, revealSign } from "./signGate";
 import Footer from "@/components/Footer/Footer";
 
@@ -281,6 +282,7 @@ function DesktopFrontier({
 
                 <SignGate>
                     <MarqueeSign>
+                        <SignText layout="desktop" />
                         <ApplyNow
                             href="/register/general"
                             label="Apply Now for HackIllinois 2027"
@@ -291,17 +293,6 @@ function DesktopFrontier({
                 </SignGate>
 
                 <div className={styles.navCover} aria-hidden="true" />
-
-                <h1 id="event-name" className={shared.hidden}>
-                    HackIllinois 2027: Forge Your Frontier
-                </h1>
-                <p className={shared.hidden}>
-                    February 26th–28th, University of Illinois Urbana-Champaign
-                </p>
-                <p className={shared.hidden}>
-                    Registration Deadlines: Priority: January 15th Regular:
-                    January 29th
-                </p>
 
                 <motion.div
                     ref={clouds}
