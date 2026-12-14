@@ -37,7 +37,7 @@ function place(box: Box, frame: Box): CSSProperties {
 
 type Props = {
     href: string;
-    /** Accessible name; the visible text is part of the art. */
+    /** Accessible name; it should start with the visible "Apply Now". */
     label?: string;
     className?: string;
     style?: CSSProperties;
@@ -111,6 +111,7 @@ export default function ApplyNow({
                 decoding="async"
                 draggable={false}
             />
+            <span className={styles.text}>Apply Now</span>
         </Link>
     );
 }

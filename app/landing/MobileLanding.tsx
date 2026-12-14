@@ -1,7 +1,6 @@
 "use client";
 
 import { type RefObject, useRef } from "react";
-import { Caveat } from "next/font/google";
 import {
     motion,
     type MotionValue,
@@ -10,25 +9,23 @@ import {
     useScroll,
     useTransform
 } from "motion/react";
-import shared from "@/components/Frontier/Frontier.module.scss";
 import { socials } from "@/modules/FooterData";
 import { trackClick, trackSection } from "@/util/analytics";
 import FrontierNewsletter from "./FrontierNewsletter";
+import { hand } from "./fonts";
+import {
+    HowdyLetter,
+    QuoteText,
+    type Testimonial,
+    testimonials as copy
+} from "./landingCopy";
 import MineFaq from "./MineFaq";
+import { HackersHeading, LastYearHeading, RoomStats } from "./MobileRoomText";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
 import { mobileLayers } from "./mobileLayers";
 import MobileSaloon, { bartenderClip, ROOM_TOP } from "./MobileSaloon";
 import styles from "./MobileLanding.module.scss";
 import useMobilePaused from "./useMobilePaused";
-
-// Stands in for Figma Hand (not a web font) on the testimonial signatures
-// and the Howdy note.
-const hand = Caveat({
-    subsets: ["latin"],
-    weight: ["400", "700"],
-    variable: "--hand",
-    display: "swap"
-});
 
 const base = "/landing/mobile/";
 // The character minecart's pieces, in Figma y.
@@ -43,56 +40,35 @@ const caveBands = [
     { file: "cave-3.webp", y: 5302, h: 2651 }
 ];
 
-const stats = ["800+ hackers", "80 unique schools", "226 projects"];
 // The testimonial boards (Figma: Saloon Background, Group 715, Group 662).
 // Text is live and larger than Figma's 10px; each board stretches to fit it.
 // `text` is where the quote starts and `signRight` the gap right of the
 // signature, both in Figma px inside the board's box.
-type Run = string | { bold: string };
-const testimonials: {
+
+const boards: {
     board: "room-board-1" | "room-board-2" | "room-board-3";
-    quote: Run[];
-    author: string;
     text: { x: number; y: number; w: number };
     signRight: number;
 }[] = [
     {
         board: "room-board-1",
-        quote: [
-            "“Did the HackVoyagers path this year and the Shark Tank showcase was a ",
-            { bold: "different level" },
-            ". Presenting to actual company reps and having to defend your technical decisions on the spot is something ",
-            { bold: "you can’t replicate in class" },
-            ". Even though we didn’t take the grand prize, it was the ",
-            { bold: "most valuable 36 hours of my undergrad.”" }
-        ],
-        author: "S.V. | Senior, CS + Statistics",
         text: { x: 39.17, y: 33.17, w: 302.4 },
         signRight: 53.4
     },
     {
         board: "room-board-2",
-        quote: [
-            "“I was nervous going in as a first-year with barely any project experience. ",
-            { bold: "HackIllinois made it feel welcoming" },
-            " though. I teamed up with people I met at the team formation event and we built something functional by Sunday morning. Can’t wait to come back next year with more experience.”"
-        ],
-        author: "S.L. | Freshman, Computer Science",
         text: { x: 38.67, y: 37.77, w: 303.9 },
         signRight: 49.36
     },
     {
         board: "room-board-3",
-        quote: [
-            "“The John Deere hardware track was the perfect excuse to finally ",
-            { bold: "combine software and hardware in a real project" },
-            ". Getting to work with actual components and compete for the Best Hardware Hack was a different experience from your typical app-building hackathon. HackAstra didn’t disappoint.”"
-        ],
-        author: "P.S. | Junior, Electrical & Computer Engineering",
         text: { x: 37.17, y: 34.67, w: 303.9 },
         signRight: 42.73
     }
 ];
+const testimonials: ((typeof boards)[number] & Testimonial)[] = boards.map(
+    (board, i) => ({ ...board, ...copy[i] })
+);
 
 const socialOrder = [
     "Instagram",
@@ -178,13 +154,7 @@ function TestimonialBoard({
                         width: cq(text.w)
                     }}
                 >
-                    {quote.map((run, i) =>
-                        typeof run === "string" ? (
-                            run
-                        ) : (
-                            <strong key={i}>{run.bold}</strong>
-                        )
-                    )}
+                    <QuoteText quote={quote} />
                 </blockquote>
                 <figcaption style={{ marginRight: cq(signRight - BOARD_EDGE) }}>
                     {author}
@@ -306,15 +276,12 @@ export default function MobileLanding({
                 aria-label="The HackOutlaws saloon"
             >
                 <MobileLayer name="room-base" originY={ROOM_TOP} />
-                {/* The headings and stats are part of the art; their text comes
-                    first so the testimonials read under their heading. */}
-                <h2 className={shared.hidden}>Last year we had…</h2>
-                <ul className={shared.hidden}>
-                    {stats.map(stat => (
-                        <li key={stat}>{stat}</li>
-                    ))}
-                </ul>
-                <h2 className={shared.hidden}>Hear from the Hackers</h2>
+                {/* Lettered over the blank art. The stats sit on the frames in
+                    room-base; the headings are raised above the later layers,
+                    as they were in room-upper. */}
+                <LastYearHeading />
+                <RoomStats />
+                <HackersHeading />
                 <motion.div
                     ref={shaderRef}
                     className={styles.shader}
@@ -361,7 +328,7 @@ export default function MobileLanding({
                     </motion.div>
                 </div>
                 <MobileLayer name="room-upper" originY={ROOM_TOP} />
-                <div ref={lamps} className={styles.fill}>
+                <div ref={lamps} className={`${styles.fill} ${styles.lamps}`}>
                     <MobileLayer
                         name="room-glow-1"
                         originY={ROOM_TOP}
@@ -391,7 +358,7 @@ export default function MobileLanding({
                     tabIndex={-1}
                     {...trackSection("landing_sponsors")}
                 >
-                    <h2 id="sponsors-title" className={shared.hidden}>
+                    <h2 id="sponsors-title" className={styles.sponsorsHeading}>
                         Sponsors
                     </h2>
                     <div className={styles.sponsorsCard}>
@@ -481,33 +448,11 @@ export default function MobileLanding({
                             className={styles.note}
                             style={{ y: noteY }}
                         >
-                            <div className={styles.letter}>
-                                <p className={styles.greeting}>
-                                    Howdy Hackers!
-                                </p>
-                                <p>
-                                    HackIllinois has always been powered by
-                                    passionate people who love creating, problem
-                                    solving, and making a lasting impact on the
-                                    community around them. Behind the scenes,
-                                    our team has been pouring months of
-                                    creativity and dedication into making this
-                                    an unforgettable weekend for y’all.
-                                </p>
-                                <p>
-                                    We’ve got a whole lot of Midwest heart and
-                                    plenty of surprises in store. We can’t wait
-                                    to see y’all build incredible projects and
-                                    even better memories this February.
-                                </p>
-                                <p>
-                                    Saddle up, it’s time to{" "}
-                                    <strong>forge your frontier</strong>!
-                                </p>
-                                <p className={styles.signoff}>
-                                    — The HackIllinois Team
-                                </p>
-                            </div>
+                            <HowdyLetter
+                                className={styles.letter}
+                                greetingClassName={styles.greeting}
+                                signoffClassName={styles.signoff}
+                            />
                         </motion.figure>
                     </div>
 

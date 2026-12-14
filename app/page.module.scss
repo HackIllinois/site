@@ -1,3 +1,5 @@
+@use "sass:math";
+
 .landing {
     background: #24150f;
 }
@@ -359,29 +361,81 @@
     border-radius: 0.4cqw;
 }
 
-// The "Learn more" plank at x 852-1118, y 466-597 in saloon-facade.webp
-// (1969 x 1561), clipped to its outline (skewed face plus the thick right
-// edge) so hovering darkens the plank itself rather than a box around it.
+// The "Learn more" plank at x 849-1114, y 457-583 in saloon-facade.webp
+// (1969 x 1561), clipped to its outline (it tilts up to the right) so
+// hovering darkens the plank itself rather than a box around it.
 .challengeHotspot {
-    top: 29.853%;
-    left: 43.271%;
-    width: 13.509%;
-    height: 8.392%;
+    top: 29.276%;
+    left: 43.118%;
+    width: 13.459%;
+    height: 8.072%;
     border-radius: 0;
-    clip-path: polygon(
-        0.4% 5.3%,
-        94% 0.8%,
-        100% 14.5%,
-        100% 90.1%,
-        95.9% 94.7%,
-        1.9% 100%
-    );
+    clip-path: polygon(0 3%, 100% 0, 100% 96%, 0 100%);
     transition: background-color 0.15s ease;
 }
 
 .challengeHotspot:hover,
 .challengeHotspot:focus-visible {
     background-color: rgb(0 0 0 / 22%);
+}
+
+// The lettering on the saloon's signs, over the blank boards in
+// saloon-facade.webp (1969 x 1561). Tops are % of the building, sizes cqw
+// (1px of the art is 0.062976cqw).
+.outlawsSign {
+    position: absolute;
+    top: 9.885%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    pointer-events: auto;
+}
+
+.outlawsIntro,
+.learnMore {
+    font-family: var(--condensed);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.outlawsIntro {
+    display: block;
+    color: #ffedd5;
+    font-size: 2.519cqw;
+    text-shadow: 0 0.1em #431f03;
+}
+
+// Ultra with an outside stroke and a hard drop, as in the "Stay up-to-date"
+// heading, heavier to match the art; tilted up to the right like the
+// painted name.
+.outlawsName {
+    display: block;
+    margin-top: 0.957cqw;
+    color: #fff0db;
+    font: 400 4.03cqw/1 var(--display);
+    -webkit-text-stroke: 0.05em #391e08;
+    paint-order: stroke fill;
+    text-shadow: 0 0.125em #391e08;
+    rotate: -1.5deg;
+}
+
+// Centred on the plank's face and tilted with it.
+.learnMore {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    translate: -0.19cqw -0.29cqw;
+    rotate: -2.5deg;
+    color: #ffedd6;
+    text-transform: uppercase;
+    // Semi-bold, a thin dark edge and a deep drop, like the painted label.
+    font-weight: 600;
+    font-size: 1.977cqw;
+    -webkit-text-stroke: 0.04em #442004;
+    paint-order: stroke fill;
+    text-shadow: 0 0.13em #442004;
 }
 
 .cloudWindow {
@@ -633,7 +687,6 @@
     left: 7.1%;
     width: 23cqw;
     margin: 0;
-    pointer-events: none;
     color: #ffefdb;
     font: 400 3.333cqw/3.056cqw var(--display);
     text-shadow:
@@ -655,17 +708,67 @@
     top: 43.003cqw;
 }
 
+// Last year's numbers, lettered over the photo frames in bg-saloon-1
+// (1440px wide, so 14.4px of it is 1cqw). Each line box starts 0.148em above
+// the letters (Ultra), so these tops put the letters where the art had them.
+.stats {
+    --stats-top: calc(231.597cqw + var(--door-shift));
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stats.interiorStats {
+    --stats-top: 0cqw;
+}
+
+.stats li {
+    position: absolute;
+    // One word to a line, centred on the frame.
+    width: min-content;
+    translate: -50% 0;
+    color: #fff;
+    text-align: center;
+    font: 400 2.5cqw/1 var(--display);
+    // Like the art: a black outline (half of the stroke shows, under the
+    // fill) and a hard drop.
+    -webkit-text-stroke: 0.16em #010101;
+    paint-order: stroke fill;
+    text-shadow: 0 0.1em #010101;
+}
+
+.statOne {
+    left: 39.93cqw;
+    top: calc(var(--stats-top) + 34.49cqw);
+}
+
+.statTwo {
+    left: 62.19cqw;
+    top: calc(var(--stats-top) + 41.92cqw);
+}
+
+.statThree {
+    left: 79.97cqw;
+    top: calc(var(--stats-top) + 62.41cqw);
+}
+
 // Cream lettering with a dark brown outline and a hard drop, per the design.
 .hackersHeading {
     position: absolute;
     z-index: 9;
     top: calc(339.5cqw + var(--door-shift));
-    left: 0;
-    width: 100%;
+    // only as wide as the words, so it can be selected without covering the
+    // tables on either side
+    left: 50%;
+    width: max-content;
     margin: 0;
-    pointer-events: none;
     color: #ffefdb;
     text-align: center;
+    translate: -50% 0;
     font: 400 3.3cqw/1 var(--display);
     letter-spacing: 0.01em;
     // Offset shadows keep Ultra's overlapping glyphs free of stroke seams.
@@ -691,6 +794,11 @@
     left: 3%;
 }
 
+// The live-text boards, above all three tables (see FrontierExperience).
+.testimonial.boardLayer {
+    z-index: 9;
+}
+
 .testimonialOne {
     top: calc(333cqw + var(--door-shift));
 }
@@ -703,6 +811,110 @@
     top: calc(403cqw + var(--door-shift));
 }
 
+// A length on the 1440px-wide testimonial art, which is drawn at 94cqw.
+@function art($px) {
+    @return calc(#{$px} * 94cqw / 1440);
+}
+
+// The live-text board over each table's (blank) painted board. It uses the
+// phone's board art, 9-sliced: the nailed corners and wood rim stay put and
+// the paper stretches if the text needs more room (larger default font,
+// narrow screens). $w is the board's width on the art; the art file's board
+// is 1087px wide with a soft shadow around it ($pad-*: file px).
+@mixin story-board($left, $top, $w, $h, $file, $pad-bottom) {
+    $k: math.div($w, 1087);
+    left: art($left);
+    top: art($top);
+    width: art($w);
+    min-height: art($h);
+
+    &::before {
+        inset: art(-14 * $k) art(-29 * $k) art(-$pad-bottom * $k) art(-28 * $k);
+        border-width: art(135 * $k);
+        border-image-source: url($file);
+    }
+}
+
+.storyBoard {
+    position: absolute;
+    isolation: isolate;
+    // The scene layers ignore the pointer; the words can be selected.
+    pointer-events: auto;
+    box-sizing: border-box;
+    // A column, so the signature can sit low on the board (as in the
+    // original art) rather than straight under the quote.
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: art(58) art(60) art(56) art(58);
+    color: #381f0c;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        border-style: solid;
+        border-color: transparent;
+        border-image-slice: 135 fill;
+        border-image-repeat: stretch;
+    }
+
+    // The design size, or the reader's own font size if that is larger, up
+    // to a cap that keeps a grown board clear of the next one. (Browser zoom
+    // past that switches to the phone layout, where the text flows freely.)
+    blockquote {
+        margin: 0;
+        font: 400 max(#{art(21)}, min(0.8125rem, #{art(28)})) / 1.36 var(--body);
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    // Pushed to the bottom of the board, with at least a line's gap above.
+    figcaption {
+        margin: auto art(29) 0 0;
+        padding-top: art(16);
+        text-align: right;
+        font:
+            400 max(#{art(31)}, min(1rem, #{art(38)})) / 1.1 var(--hand),
+            cursive;
+    }
+}
+
+.boardOne {
+    @include story-board(
+        41.96,
+        245.53,
+        733.47,
+        301.99,
+        "/landing/mobile/testimonial-board-1.webp",
+        29
+    );
+}
+
+.boardTwo {
+    @include story-board(
+        675.45,
+        267.31,
+        724.61,
+        298.55,
+        "/landing/mobile/testimonial-board-2.webp",
+        35
+    );
+}
+
+.boardThree {
+    @include story-board(
+        44.28,
+        165.1,
+        774.67,
+        318.72,
+        "/landing/mobile/testimonial-board-3.webp",
+        35
+    );
+}
+
 .sponsorsComingSoon {
     --sponsors-heading-space: 7cqw;
     --sponsors-anchor-gap: 8px;
@@ -713,7 +925,7 @@
     );
     position: absolute;
     z-index: 10;
-    // Center below the painted heading within the visible part of the grid.
+    // Center below the heading within the visible part of the grid.
     top: calc(489cqw + var(--door-shift));
     left: 11.5%;
     width: 77%;
@@ -722,6 +934,22 @@
     scroll-margin-top: var(--sponsors-anchor-gap);
     display: grid;
     place-items: center;
+}
+
+// Over the blank strip at the top of the grid in bg-saloon-2.
+.sponsorsHeading {
+    position: absolute;
+    top: 0.23cqw;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #ffefdb;
+    text-align: center;
+    font: 400 3.333cqw/1 var(--display);
+    // As the "Stay up-to-date" heading: 1px outside stroke, 4px drop.
+    -webkit-text-stroke: 0.042em #381d09;
+    paint-order: stroke fill;
+    text-shadow: 0 0.083em #381d09;
 }
 
 .sponsorsCard {
@@ -907,11 +1135,97 @@
     width: 42.159%;
 }
 
+// A length on the paper art (1147px wide), drawn at the note's width.
+@function paper($px) {
+    @return calc(#{$px} * var(--note-w) / 1147);
+}
+
+// The paper starts where the old letter art did (its 45.07cqw box at -1%),
+// so the post stubs on its left run off the screen's edge as before, and
+// its board ends where the old board did (43.36cqw). The paper file's board
+// is x 52-1142 of 1147px, so that makes it 44.55cqw wide.
+// On narrow screens the text is larger than the design (it never drops
+// below 13px), so the paper keeps a minimum width that leaves the letter a
+// readable column and still fits above the updates section.
 .howdyNote {
+    --note-w: max(44.55cqw, 26rem);
     z-index: 9;
-    top: calc(700cqw + var(--door-shift));
+    top: calc(700.68cqw + var(--door-shift));
     left: -1%;
-    width: 45.07%;
+    width: var(--note-w);
+
+    // Paper colour behind the middle of the paper, so the hairline gaps
+    // between its slices on 1x screens show paper, not the scene behind it.
+    // It sits well inside the paper's ragged edge, so it never shows itself.
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: paper(170);
+        background: #e4c990;
+    }
+}
+
+// The phone's paper art, 9-sliced like the boards: the pin, the ornate
+// corners, the frame and the logo stay put while the middle of the paper
+// stretches with the letter. Slices: top 300, sides 285, bottom 525.
+.note {
+    box-sizing: border-box;
+    pointer-events: auto;
+    min-height: paper(1450);
+    margin: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-width: paper(300) paper(285) paper(525);
+    border-image-source: url("/landing/mobile/howdy-paper.webp");
+    border-image-slice: 300 285 525 fill;
+    border-image-width: paper(300) paper(285) paper(525);
+    border-image-repeat: stretch;
+}
+
+// The letter, tilted with the paper.
+.letter {
+    // The design column, or 15.5rem when the text is set larger than the
+    // design, but never past the paper's frame. The letter may run over the
+    // faint logo in the bottom slice, as it did in the original art.
+    width: min(max(#{paper(636)}, 15.5rem), #{paper(640)});
+    margin: paper(23) 0 paper(-340) paper(-12);
+    transform: rotate(-2.25deg);
+    transform-origin: 0 0;
+    color: #381f0c;
+    // Sized from the paper, so the letter keeps its place on it.
+    font: 500 max(#{paper(30.7)}, 0.8125rem) / 1.42 var(--body);
+
+    p {
+        margin: 0 0 1.05em;
+    }
+
+    strong {
+        font-weight: 800;
+    }
+}
+
+.greeting,
+.signoff {
+    font:
+        700 max(#{paper(48.8)}, 1.125rem) / 1.2 var(--hand),
+        cursive;
+}
+
+.greeting {
+    margin-bottom: 0.6em !important;
+}
+
+.signoff {
+    margin: 1.9em 0 0 !important;
+}
+
+// Narrow screens set the letter larger than the design, so tighten the
+// space above the sign-off to keep the paper above the updates section.
+@container (max-width: 1100px) {
+    .signoff {
+        margin-top: 1.4em !important;
+    }
 }
 
 .characterCart {
