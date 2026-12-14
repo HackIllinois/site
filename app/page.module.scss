@@ -687,7 +687,6 @@
     left: 7.1%;
     width: 23cqw;
     margin: 0;
-    pointer-events: none;
     color: #ffefdb;
     font: 400 3.333cqw/3.056cqw var(--display);
     text-shadow:
@@ -762,12 +761,14 @@
     position: absolute;
     z-index: 9;
     top: calc(339.5cqw + var(--door-shift));
-    left: 0;
-    width: 100%;
+    // only as wide as the words, so it can be selected without covering the
+    // tables on either side
+    left: 50%;
+    width: max-content;
     margin: 0;
-    pointer-events: none;
     color: #ffefdb;
     text-align: center;
+    translate: -50% 0;
     font: 400 3.3cqw/1 var(--display);
     letter-spacing: 0.01em;
     // Offset shadows keep Ultra's overlapping glyphs free of stroke seams.

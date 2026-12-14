@@ -55,6 +55,74 @@ for (const [label, viewport] of [
             }
         });
 
+        test("the sign, the headings and the stats can be selected", async ({
+            page
+        }) => {
+            await page.goto("/");
+            const heading = (name: RegExp) =>
+                page.getByRole("heading", { name }).filter({ visible: true });
+            const words = (text: string) =>
+                page.getByText(text).filter({ visible: true });
+            for (const [text, word] of [
+                [heading(/^HackIllinois/), "Hack"],
+                [words("Registration Deadlines"), "Registration"],
+                [words("Priority: January 15th"), "Priority"],
+                [words("University of Illinois"), "University"],
+                [heading(/^Last year/), "Last"],
+                [
+                    page
+                        .getByRole("listitem")
+                        .filter({ hasText: "800+ hackers" })
+                        .filter({ visible: true }),
+                    "hackers"
+                ],
+                [
+                    page
+                        .getByRole("listitem")
+                        .filter({ hasText: "226 projects" })
+                        .filter({ visible: true }),
+                    "projects"
+                ],
+                [heading(/^Hear from/), "Hear"]
+            ] as const) {
+                // Centre it on screen twice: the scroll scenes move as they
+                // settle.
+                for (let i = 0; i < 2; i++) {
+                    await text
+                        .first()
+                        .evaluate(el => el.scrollIntoView({ block: "center" }));
+                    await page.waitForTimeout(900);
+                }
+                // Double-click the word, as a reader would, and check that it
+                // (not something over it, or the page behind) is selected.
+                const point = await text.first().evaluate((el, word) => {
+                    const walker = document.createTreeWalker(
+                        el,
+                        NodeFilter.SHOW_TEXT
+                    );
+                    for (let n; (n = walker.nextNode()); ) {
+                        const at = (n.textContent ?? "").indexOf(word);
+                        if (at < 0) continue;
+                        const range = document.createRange();
+                        range.setStart(n, at);
+                        range.setEnd(n, at + word.length);
+                        const box = range.getBoundingClientRect();
+                        return {
+                            x: box.left + box.width / 2,
+                            y: box.top + box.height / 2
+                        };
+                    }
+                    return null;
+                }, word);
+                expect(point).not.toBeNull();
+                await page.mouse.dblclick(point!.x, point!.y);
+                const selected = await page.evaluate(() =>
+                    getSelection()?.toString().trim().toLowerCase()
+                );
+                expect(selected).toContain(word.toLowerCase());
+            }
+        });
+
         test("the section headings are visible headings", async ({ page }) => {
             await page.goto("/");
             for (const name of [

@@ -27,6 +27,19 @@
     }
 }
 
+// The words take the pointer, so they can be selected; the boxes around
+// them (as big as the sign) do not, whatever the scene around them allows.
+.signText :is(.deadlines, .when) {
+    pointer-events: none;
+}
+
+.name,
+.deadlinesLabel,
+.deadlinesDates,
+.when > span {
+    pointer-events: auto;
+}
+
 // "HackIllinois": cream letters with a deeper orange copy dropped behind
 // them, and a wide orange glow that lights the board. The glow is a filter,
 // so it stays behind both lines on the phone (a big text-shadow on the

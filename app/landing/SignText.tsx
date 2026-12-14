@@ -20,9 +20,11 @@ export default function SignText({ layout, style }: Props) {
                 Hack
                 <wbr />
                 Illinois
+                {/* A no-break space: a plain one would collapse at the end of
+                    the visible line, and copied text would read
+                    "HackIllinois2027". */}
                 <span className={shared.hidden}>
-                    {" "}
-                    2027: Forge Your Frontier
+                    {"\u00a0"}2027: Forge Your Frontier
                 </span>
             </h1>
             <p className={styles.deadlines}>

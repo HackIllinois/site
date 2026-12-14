@@ -42,9 +42,11 @@ $plank-text: 0 d(2) 0 $ink;
 }
 
 .fill,
+// A full-screen wrapper for moving art: never in the way of the text.
 .layerBox {
     position: absolute;
     inset: 0;
+    pointer-events: none;
 }
 
 // The lamps and their glow cover the whole room, above the testimonial
@@ -97,6 +99,17 @@ $plank-text: 0 d(2) 0 $ink;
     // The room's wall, behind the room while it is still smaller than the
     // screen.
     background: #4a1e2b;
+}
+
+// The scene is a stack of art boxes, most of them bigger than the screen and
+// clear in places (the doorway). Only its links and its words take the
+// pointer, so the words can be selected wherever they show through.
+.exteriorScene {
+    pointer-events: none;
+
+    :is(a, h1, h2, p, li) {
+        pointer-events: auto;
+    }
 }
 
 .exterior,
@@ -717,11 +730,14 @@ $plank-text: 0 d(2) 0 $ink;
 }
 
 // The characters' minecart (Figma y 5903-6521).
+// A picture only, as wide as the screen: on short phones it reaches up over
+// the end of the letter, so let selection through to it.
 .cartBox {
     view-timeline-name: --rider-cart;
     position: absolute;
     left: 0;
     width: 100%;
+    pointer-events: none;
 }
 
 // Both minecarts move with the scroll. Where the browser can run that itself
