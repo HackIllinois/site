@@ -8,6 +8,19 @@
     font-family: var(--body);
 }
 
+@media (width > 850px) {
+    /* Keep the board aligned with the artwork even when the room is taller. */
+    .room {
+        display: grid;
+        grid-template: "artwork" max-content / 100%;
+    }
+
+    .room > picture,
+    .board {
+        grid-area: artwork;
+    }
+}
+
 .lighting {
     position: absolute;
     z-index: 4;
@@ -65,7 +78,8 @@
     left: 16%;
     right: 14.3%;
     top: 29%;
-    bottom: 14.5%;
+    /* Leave space for two rows of posters above the page buttons. */
+    bottom: 11%;
     display: flex;
     flex-direction: column;
     gap: 1.2cqw;
