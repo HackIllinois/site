@@ -8,14 +8,17 @@
     font-family: var(--body);
 }
 
-.titleSign {
-    position: absolute;
-    z-index: 1;
-    left: 35%;
-    top: 6.7376%;
-    width: 30.9722%;
-    height: auto;
-    pointer-events: none;
+@media (width > 850px) {
+    /* Keep the board aligned with the artwork even when the room is taller. */
+    .room {
+        display: grid;
+        grid-template: "artwork" max-content / 100%;
+    }
+
+    .room > picture,
+    .board {
+        grid-area: artwork;
+    }
 }
 
 .lighting {
@@ -75,7 +78,8 @@
     left: 16%;
     right: 14.3%;
     top: 29%;
-    bottom: 14.5%;
+    /* Leave space for two rows of posters above the page buttons. */
+    bottom: 11%;
     display: flex;
     flex-direction: column;
     gap: 1.2cqw;
@@ -889,13 +893,6 @@
         height: calc(100vw * 1660 / 402);
         max-width: 100%;
         margin-left: 0;
-    }
-
-    .titleSign {
-        left: 18.6567%;
-        top: calc(100vw * 1660 / 402 * 82 / 1544);
-        width: 63.6816%;
-        height: calc(100vw * 1660 / 402 * 139 / 1544);
     }
 
     .message {
