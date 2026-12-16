@@ -9,3 +9,7 @@ For example, moving `Illinois` from the `100` list to the `150` list changes its
 The map colors, legend and accessible state labels read this file. No page layout edits are needed. Restart/rebuild the local preview after editing. Published changes need a site deployment.
 
 Run `npm run build`, start the site with `npm run start -- --port 3017`, then run `npm run test:travel`. Tests reject missing, repeated or unknown state names and unsupported dollar keys, and compare the rendered state caps with this JSON. International ticket rates are separate and unchanged by this file.
+
+## International rates and Admissions
+
+The ticket reads the labels and dollar amounts from `international-rates.json`. Keep the fallback “Not listed” entry. If you change either rates file, update the Admissions copy in Adonix in the same release. Run `node scripts/sync-travel-rates.mjs /path/to/site` in the Adonix checkout and include the resulting data change in its PR.
