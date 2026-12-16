@@ -12,4 +12,4 @@ Run `npm run build`, start the site with `npm run start -- --port 3017`, then ru
 
 ## International rates and Admissions
 
-The ticket reads the labels and dollar amounts from `international-rates.json`. Keep the fallback “Not listed” entry. If you change either rates file, update the Admissions copy in Adonix in the same release. Run `node scripts/sync-travel-rates.mjs /path/to/site` in the Adonix checkout and include the resulting data change in its PR.
+The ticket reads the labels and dollar amounts from `international-rates.json`. Keep the fallback “Not listed” entry. If you change either rates file, update the Admissions copy in Adonix in the same release. Run `node scripts/travel/sync-rates.mjs /path/to/site` in the Adonix checkout and include the resulting data change in its PR.
