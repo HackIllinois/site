@@ -478,7 +478,7 @@ const privacyPolicy: LegalDoc = {
         },
         {
             type: "p",
-            text: "PostHog stores an identifier in your browser, using cookies and local storage, to recognize repeat visits. When you sign in, analytics information is associated with your HackIllinois user ID."
+            text: "PostHog stores an identifier in your browser, using cookies and local storage, to recognize repeat visits. When you sign in, analytics information is associated with your HackIllinois user ID. We use local storage to measure how long it takes from first opening the application questions to submitting your application and, separately, how long that step was visible across visits in this browser. Visible time does not tell us whether you were actively writing."
         },
         {
             type: "p",
