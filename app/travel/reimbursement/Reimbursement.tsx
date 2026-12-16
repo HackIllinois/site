@@ -10,6 +10,7 @@ import {
     STATE_REIMBURSEMENT,
     REIMBURSEMENT_TIERS
 } from "../constants";
+import internationalRates from "../reimbursement-data/international-rates.json";
 import styles from "./Reimbursement.module.scss";
 
 /** An empty map of the same size, shown until the real one has loaded. */
@@ -30,14 +31,6 @@ const StatesMap = dynamic(() => import("./StatesMap"), {
     loading: () => <MapPlaceholder />
 });
 
-const internationalRates = [
-    ["Waterloo (Canada)", 350],
-    ["Singapore", 500],
-    ["China", 500],
-    ["India", 500],
-    ["UK", 500],
-    ["Not listed", 350]
-] as const;
 const tiers = REIMBURSEMENT_TIERS;
 
 // Both the map and legend use the existing cap amounts, from light to dark olive.
@@ -397,12 +390,14 @@ export default function Reimbursement() {
                         >
                             <h3>International rates</h3>
                             <dl>
-                                {internationalRates.map(([location, rate]) => (
-                                    <div key={location}>
-                                        <dt>{location}</dt>
-                                        <dd>${rate}</dd>
-                                    </div>
-                                ))}
+                                {Object.entries(internationalRates).map(
+                                    ([location, rate]) => (
+                                        <div key={location}>
+                                            <dt>{location}</dt>
+                                            <dd>${rate}</dd>
+                                        </div>
+                                    )
+                                )}
                             </dl>
                         </section>,
                         document.body
