@@ -17,6 +17,46 @@ export default function PrizesPage() {
     return (
         <main className={`${shared.page} ${styles.page}`}>
             <section className={styles.hero} aria-labelledby="prizes-title">
+                <div className={styles.scene} aria-hidden="true">
+                    {/* The covered wagon is separate from the scenery so it can roll past.
+                        The rims stay on the body. The spokes turn inside each tire. */}
+                    <div className={styles.wagon} data-wagon>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                            className={styles.wagonBody}
+                            src="/prizes/frontier/motion/wagon-body.webp"
+                            alt=""
+                            width={670}
+                            height={805}
+                        />
+                        {/* The rim stays on the body. Each opening clips the spokes
+                            so a turn cannot swing them onto the sand. */}
+                        <span className={`${styles.spokeClip} ${styles.spokeClipLeft}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                className={styles.spoke}
+                                src="/prizes/frontier/motion/wheel-0.webp"
+                                alt=""
+                            />
+                        </span>
+                        <span className={`${styles.spokeClip} ${styles.spokeClipMiddle}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                className={styles.spoke}
+                                src="/prizes/frontier/motion/wheel-1.webp"
+                                alt=""
+                            />
+                        </span>
+                        <span className={`${styles.spokeClip} ${styles.spokeClipRight}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                className={styles.spoke}
+                                src="/prizes/frontier/motion/wheel-2.webp"
+                                alt=""
+                            />
+                        </span>
+                    </div>
+                </div>
                 <div className={styles.signpost}>
                     <p className={styles.cue}>Jump to a prize section</p>
                     <h1 id="prizes-title">Prizes</h1>

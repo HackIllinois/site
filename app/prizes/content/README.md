@@ -28,7 +28,7 @@ For example, this is the existing sample Voyager card:
 
 Copy a prize object into a section's `prizes` list to add a card. Remove an object to remove its card. Move objects within the list to change their display order. Desktop reads left to right, then down; phones read top to bottom.
 
-**Repeated samples share content:** the four Track cards use `webApi`, so editing that object changes all four. Company and Extra both use `companyExamples`, so editing that list changes both sections. To change only one repeated card or section, replace its reference with a separate object or list copied from the sample. These references are just local TypeScript data, not a service connection.
+**Repeated samples share content:** Track is one `webApi` card. The three extra copies of that card were placeholder filler and are not on the page. Company and Extra both use `companyExamples`, so editing that list changes both sections. To change only one repeated card or section, replace its reference with a separate object or list copied from the sample. These references are just local TypeScript data, not a service connection.
 
 ## Change a section
 

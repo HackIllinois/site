@@ -1,1 +1,1 @@
-export const prizesEnabled = false;
+export const prizesEnabled = true;

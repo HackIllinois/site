@@ -1,6 +1,6 @@
 // Edit prize names, rewards, and section order here. See README.md beside this file.
 // Provisional Figma examples, approved for the page while awards are finalized.
-// Keep the repeated examples: they are sample content, not confirmed awards.
+// Track is one sample. Company and Extra still share sample cards, not confirmed awards.
 type Prize = {
     title: string;
     artwork: "purple" | "red" | "gold";
@@ -65,12 +65,7 @@ export const prizeSections: PrizeSection[] = [
     {
         id: "track-prizes",
         label: "Track",
-        prizes: [
-            webApi,
-            { ...webApi, artwork: "gold" },
-            { ...webApi, artwork: "red" },
-            webApi
-        ]
+        prizes: [webApi]
     },
     { id: "company-prizes", label: "Company", prizes: companyExamples },
     {
