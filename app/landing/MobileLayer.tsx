@@ -55,6 +55,10 @@ export default function MobileLayer({
                 ...(fill
                     ? { position: "absolute", inset: 0 }
                     : layerBox(name, originY)),
+                // Art only: let taps and text selection through to whatever
+                // is lettered underneath (a layer with children may hold
+                // links, so it keeps the pointer).
+                ...(children ? {} : { pointerEvents: "none" }),
                 ...style
             }}
             role={alt ? "img" : undefined}

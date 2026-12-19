@@ -13,7 +13,31 @@ export function revealSign(gateAttr: string, readyId: string, css: string) {
             img.getBoundingClientRect().width > 0 &&
             getComputedStyle(img).visibility !== "hidden"
     );
-    Promise.all(images.map(img => img.decode().catch(() => {}))).then(() => {
+    // Wait until each image shows its own file. An eager image starts as an
+    // empty data: placeholder that its <picture> source replaces, and
+    // decode() fails when that swap cuts its request short, so a failure
+    // means "not yet", not "ready": wait for the next load and decode again.
+    // A load error reveals the sign anyway (as does the CSS fallback).
+    const shown = (img: HTMLImageElement) =>
+        new Promise<void>(resolve => {
+            const real = () =>
+                img.complete &&
+                img.naturalWidth > 0 &&
+                !!img.currentSrc &&
+                !img.currentSrc.startsWith("data:");
+            const settle = () => {
+                if (!real()) return;
+                img.removeEventListener("load", settle);
+                img.decode().then(resolve, () => {
+                    if (real()) resolve();
+                    else img.addEventListener("load", settle);
+                });
+            };
+            img.addEventListener("load", settle);
+            img.addEventListener("error", () => resolve(), { once: true });
+            settle();
+        });
+    Promise.all(images.map(shown)).then(() => {
         if (document.getElementById(readyId)) return;
         const style = document.createElement("style");
         style.id = readyId;
