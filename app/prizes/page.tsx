@@ -31,7 +31,9 @@ export default function PrizesPage() {
                         />
                         {/* The rim stays on the body. Each opening clips the spokes
                             so a turn cannot swing them onto the sand. */}
-                        <span className={`${styles.spokeClip} ${styles.spokeClipLeft}`}>
+                        <span
+                            className={`${styles.spokeClip} ${styles.spokeClipLeft}`}
+                        >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 className={styles.spoke}
@@ -39,7 +41,9 @@ export default function PrizesPage() {
                                 alt=""
                             />
                         </span>
-                        <span className={`${styles.spokeClip} ${styles.spokeClipMiddle}`}>
+                        <span
+                            className={`${styles.spokeClip} ${styles.spokeClipMiddle}`}
+                        >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 className={styles.spoke}
@@ -47,7 +51,9 @@ export default function PrizesPage() {
                                 alt=""
                             />
                         </span>
-                        <span className={`${styles.spokeClip} ${styles.spokeClipRight}`}>
+                        <span
+                            className={`${styles.spokeClip} ${styles.spokeClipRight}`}
+                        >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 className={styles.spoke}
@@ -56,6 +62,9 @@ export default function PrizesPage() {
                             />
                         </span>
                     </div>
+                    {/* Same painting as the scene, clipped to the right rock so the
+                        wagon can start behind it and roll out onto the trail. */}
+                    <div className={styles.rock} />
                 </div>
                 <div className={styles.signpost}>
                     <p className={styles.cue}>Jump to a prize section</p>

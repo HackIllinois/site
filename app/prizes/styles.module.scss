@@ -24,20 +24,39 @@
 }
 .wagon {
     position: absolute;
-    // Parked just left of the foreground rock, wheels on the trail.
-    // The roll is one pass, matching the travel train: it leaves to the left
-    // and stays offscreen. translate percentages are of the wagon, so the
-    // scene width (cqi) is what carries it clear of the left edge.
+    z-index: 0;
+    // Starts tucked behind the right rock, matching the Figma present-mode
+    // pass: emerge onto the trail, hold, then park partly off the left edge.
     // 38.77% is the sand line in the painting, so the wheels stay on the
     // trail when the hero is taller or wider than the artwork.
     bottom: 38.77%;
-    left: 51%;
+    left: 70%;
     width: 17%;
     aspect-ratio: 670 / 805;
     // Contact shadow follows the sprite's alpha. The offset scales with the
     // scene, so a phone-sized wagon does not hover above its own shadow.
     filter: drop-shadow(0 1.15cqi 0.7cqi rgba(42, 16, 8, 0.42));
-    animation: wagon-roll 9s linear 0.4s forwards;
+    animation: wagon-roll 8s linear 0.4s forwards;
+}
+.rock {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: url("/prizes/frontier/scenery/ground.webp") center top / 100%
+        100% no-repeat;
+    // Right rock and tree only. The trail stays open so the wagon can leave.
+    clip-path: polygon(
+        78% 33%,
+        100% 28%,
+        100% 100%,
+        61% 100%,
+        63% 82%,
+        66% 70%,
+        72% 58%,
+        74% 48%,
+        76% 40%
+    );
 }
 .wagonBody {
     display: block;
@@ -56,7 +75,7 @@
 .spoke {
     position: absolute;
     transform-origin: center;
-    animation: wheel-spin 9s linear 0.4s forwards;
+    animation: wheel-spin 8s linear 0.4s forwards;
 }
 .spokeClipLeft {
     left: 5.075%;
@@ -105,15 +124,30 @@
     }
 }
 @keyframes wagon-roll {
-    from {
+    0% {
         transform: translate3d(0, 0, 0);
     }
-    to {
-        transform: translate3d(calc(-51cqi - 100%), 0, 0);
+    24% {
+        transform: translate3d(-18cqi, 0, 0);
+    }
+    46% {
+        transform: translate3d(-18cqi, 0, 0);
+    }
+    100% {
+        transform: translate3d(-71cqi, 0, 0);
     }
 }
 @keyframes wheel-spin {
-    to {
+    0% {
+        transform: rotate(0deg);
+    }
+    24% {
+        transform: rotate(calc(var(--spin) * 0.3));
+    }
+    46% {
+        transform: rotate(calc(var(--spin) * 0.3));
+    }
+    100% {
         transform: rotate(var(--spin));
     }
 }
@@ -187,21 +221,25 @@
             --tilt: -5deg;
             top: 25.6%;
             height: 11.3%;
+            clip-path: polygon(6% 8%, 96% 0, 100% 78%, 8% 100%);
         }
         &:nth-child(2) {
             --tilt: 5deg;
             top: 40.4%;
             height: 11.5%;
+            clip-path: polygon(0 12%, 94% 0, 100% 86%, 4% 100%);
         }
         &:nth-child(3) {
             --tilt: -7deg;
             top: 57.4%;
             height: 14.7%;
+            clip-path: polygon(2% 6%, 98% 0, 100% 88%, 0 100%);
         }
         // The lowest board fades out towards the bottom of the artwork.
         &:nth-child(4) {
             top: 76.4%;
             height: 16.2%;
+            clip-path: polygon(4% 4%, 97% 0, 100% 92%, 2% 100%);
         }
         // A brighter copy of this board, clipped to the link. The text paints
         // above ::before, so the letters stay dark on the lit wood.
@@ -288,6 +326,9 @@
     max-width: 1000px;
     margin: 0 auto;
     padding: 0 0 115px;
+    // The MLH badge hangs below the bar. Extra margin keeps a jumped heading
+    // under that badge, including Company Prizes at 390px.
+    scroll-margin-top: 48px;
 }
 .sectionHeading {
     text-align: center;
@@ -352,13 +393,13 @@
     width: 74%;
     grid-area: 1 / 1;
     align-self: start;
-    margin: 32% 0 14% 26%;
-    min-height: 150px;
-    padding: 22px 18px;
+    margin: 24% 0 0 26%;
+    min-height: 46%;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
+    gap: 8px;
     color: #321f1d;
     background: #d4a887;
     box-shadow: inset 0 0 0 3px #6d4939;
@@ -391,10 +432,10 @@
         2% 12%,
         0 4%
     );
-    font-size: 16px;
+    font-size: clamp(12px, 1.35vw, 16px);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    line-height: 1.5;
+    line-height: 1.3;
     overflow-wrap: anywhere;
     p {
         margin: 0;
@@ -432,6 +473,11 @@
         left: 40%;
         transform: translateX(-40%);
         background-size: 100% 100%;
+    }
+    .wagon {
+        // The phone scene is cropped, so the desktop rock tuck would put the
+        // wagon past the right edge. Park it beside the sign instead.
+        left: 51%;
     }
     .signpost {
         // Leave a clear strip of trail on the right for the parked wagon.
@@ -473,6 +519,16 @@
     }
     .barrel {
         max-width: 320px;
+    }
+    .rewardSign {
+        margin-top: 22%;
+        padding: 8px 10px;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 1.25;
+    }
+    .section {
+        scroll-margin-top: 52px;
     }
 }
 

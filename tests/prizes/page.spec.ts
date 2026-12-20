@@ -98,9 +98,12 @@ test("wagon rolls once and stays parked when motion is reduced", async ({
     ).toBe(true);
     const finished = await wagon.evaluate(element => {
         for (const animation of element.getAnimations()) animation.finish();
-        return element.getBoundingClientRect().right;
+        const box = element.getBoundingClientRect();
+        return { left: box.left, right: box.right, width: window.innerWidth };
     });
-    expect(finished).toBeLessThanOrEqual(1);
+    expect(finished.left).toBeLessThan(finished.width * 0.04);
+    expect(finished.right).toBeGreaterThan(finished.width * 0.1);
+    expect(finished.right).toBeLessThan(finished.width * 0.32);
     await moving.close();
 
     const still = await browser.newContext({ reducedMotion: "reduce" });
@@ -128,9 +131,30 @@ test("wagon rolls once and stays parked when motion is reduced", async ({
     });
     expect(parkedBox.running).toBe(false);
     expect(parkedBox.wheelRunning).toBe(false);
-    expect(parkedBox.left).toBeGreaterThan(parkedBox.width * 0.4);
-    expect(parkedBox.right).toBeLessThan(parkedBox.width);
+    expect(parkedBox.left).toBeGreaterThan(parkedBox.width * 0.62);
+    expect(parkedBox.right).toBeGreaterThan(parkedBox.width * 0.78);
     await still.close();
+});
+
+test("wagon starts tucked behind the right rock", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/prizes");
+    const start = await page.evaluate(() => {
+        const wagon = document.querySelector("[data-wagon]");
+        if (!wagon) return null;
+        for (const animation of wagon.getAnimations()) {
+            animation.pause();
+            animation.currentTime = 0;
+        }
+        const box = wagon.getBoundingClientRect();
+        return {
+            left: box.left / window.innerWidth,
+            right: box.right / window.innerWidth
+        };
+    });
+    expect(start).not.toBeNull();
+    expect(start?.left).toBeGreaterThan(0.62);
+    expect(start?.right).toBeGreaterThan(0.78);
 });
 
 test("wagon parks beside the signpost on a phone", async ({ browser }) => {
@@ -165,6 +189,7 @@ test("wagon parks beside the signpost on a phone", async ({ browser }) => {
         expect(parked).not.toBeNull();
         expect(parked?.gap).toBeGreaterThanOrEqual(0);
         expect(parked?.visible).toBeGreaterThan(minVisible);
+        expect(parked?.visible).toBeLessThan(width);
         await context.close();
     }
 });
@@ -216,9 +241,25 @@ test("phone section links respond to touch", async ({ browser }) => {
         .getByRole("link", { name: "Company", exact: true })
         .tap();
     await expect(page).toHaveURL(/#company-prizes$/);
-    await expect(
-        page.getByRole("heading", { name: "Company Prizes", exact: true })
-    ).toBeInViewport();
+    const heading = page.getByRole("heading", {
+        name: "Company Prizes",
+        exact: true
+    });
+    await expect(heading).toBeInViewport();
+    const clearOfBadge = await heading.evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const ink = range.getBoundingClientRect();
+        const badge = document.querySelector('header a[href*="mlh"]');
+        if (!badge) return false;
+        const box = badge.getBoundingClientRect();
+        const overlapX =
+            Math.min(ink.right, box.right) - Math.max(ink.left, box.left);
+        const overlapY =
+            Math.min(ink.bottom, box.bottom) - Math.max(ink.top, box.top);
+        return overlapX <= 1 || overlapY <= 1;
+    });
+    expect(clearOfBadge).toBe(true);
     await context.close();
 });
 
@@ -253,11 +294,16 @@ test("barrel signs fit their reward text, including the current sample cards", a
         const signs = page.locator("[data-prize-sign]");
         expect(
             await signs.evaluateAll(elements =>
-                elements.every(
-                    element =>
+                elements.every(element => {
+                    const barrel = element.parentElement?.querySelector("img");
+                    if (!barrel) return false;
+                    return (
                         element.scrollHeight <= element.clientHeight &&
-                        element.scrollWidth <= element.clientWidth
-                )
+                        element.scrollWidth <= element.clientWidth &&
+                        element.getBoundingClientRect().bottom <=
+                            barrel.getBoundingClientRect().bottom + 1
+                    );
+                })
             )
         ).toBe(true);
         await expect(
