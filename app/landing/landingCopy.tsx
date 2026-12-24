@@ -11,7 +11,7 @@ export type Testimonial = { quote: Run[]; author: string };
 export const testimonials: Testimonial[] = [
     {
         quote: [
-            "“Did the HackOutlaws Pro path this year and the Shark Tank showcase was a ",
+            "“Did the HackOutlaws path this year and the Shark Tank showcase was a ",
             { bold: "different level" },
             ". Presenting to actual company reps and having to defend your technical decisions on the spot is something ",
             { bold: "you can’t replicate in class" },
