@@ -77,8 +77,12 @@ async function mockApi(
             }
             let status = 200;
             let data: object = {};
-            if (path === "/auth/token") data = { jwt: "browser-test-token" };
-            else if (path === "/user")
+            if (path === "/auth/token") {
+                const payload = Buffer.from(
+                    JSON.stringify({ id: "test-user" })
+                ).toString("base64url");
+                data = { jwt: `test.${payload}.test` };
+            } else if (path === "/user")
                 data = { userId: "test-user", email: accountEmail };
             else if (path === "/registration/status/") data = { alive: true };
             else if (path === "/resume/upload") {
@@ -170,6 +174,100 @@ const next = (page: Page, testInfo: TestInfo, desktopLabel: string) =>
             exact: true
         })
         .click();
+
+const timingKey = "hackillinois:questions:2027:test-user";
+const localAnalytics =
+    process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN === "phc_registration_test";
+
+// Start the dev server and this suite with the same local test token.
+// The PostHog SDK drops automated visits, so check the browser's totals here.
+test("question timing counts visible visits across reloads, until submission", async ({
+    page
+}, testInfo) => {
+    test.skip(!localAnalytics, "Requires the local analytics fixture.");
+    const start = Date.UTC(2026, 11, 15);
+    const at = (seconds: number) =>
+        page.clock.setFixedTime(start + seconds * 1000);
+    const timing = () =>
+        page.evaluate(
+            key => JSON.parse(localStorage.getItem(key) || "null"),
+            timingKey
+        );
+    const hide = (hidden: boolean) =>
+        page.evaluate(value => {
+            Object.defineProperty(document, "hidden", {
+                configurable: true,
+                value
+            });
+            document.dispatchEvent(new Event("visibilitychange"));
+        }, hidden);
+    const otherKeys = [
+        "hackillinois:questions:2026:test-user",
+        "hackillinois:questions:2027:other-user"
+    ];
+    await page.addInitScript(keys => {
+        for (const key of keys) {
+            localStorage.setItem(
+                key,
+                JSON.stringify({ openedAt: 1, lastEnd: 1001, visibleMs: 1000 })
+            );
+        }
+    }, otherKeys);
+    await mockApi(page, { ...draft, application3: words(50) }, testInfo);
+    await at(0);
+    await page.goto("/register/general");
+    await expect(page).toHaveURL(/#application-questions$/);
+    await at(10);
+    await hide(true);
+    expect(await timing()).toMatchObject({
+        openedAt: start,
+        visibleMs: 10_000
+    });
+    await at(70);
+    await hide(false);
+    await at(80);
+    await page.reload();
+    await expect(page).toHaveURL(/#application-questions$/);
+    await uploadResume(page);
+    await at(90);
+    await next(page, testInfo, "ATTENDING");
+    await page.getByText("I understand", { exact: true }).click();
+    expect(await timing()).toMatchObject({
+        openedAt: start,
+        visibleMs: 30_000
+    });
+
+    await at(86_400);
+    await next(page, testInfo, "REVIEW");
+    await expect(page).toHaveURL(/#review-and-submit$/);
+    for (const field of [
+        "reviewedAcknowledge",
+        "codeOfConductAcknowledge",
+        "mlhDataSharingAcknowledge",
+        "legalAcknowledge"
+    ]) {
+        await page.locator(`#${field} input[type=checkbox]`).check();
+    }
+    expect(await timing()).toMatchObject({
+        openedAt: start,
+        visibleMs: 30_000
+    });
+    await page
+        .getByRole("button", { name: /submit/i })
+        .last()
+        .click();
+    await expect(page).toHaveURL(/#confirmation$/);
+    expect(await timing()).toBeNull();
+    expect(
+        await page.evaluate(
+            keys =>
+                keys.map(
+                    key => JSON.parse(localStorage.getItem(key)!).visibleMs
+                ),
+            otherKeys
+        )
+    ).toEqual([1000, 1000]);
+});
 
 test("applicants without a country in their draft must select a country", async ({
     page
@@ -1044,6 +1142,18 @@ for (const scenario of [
                 page.getByText("Status updates will be sent to your email.")
             ).toBeVisible();
             expect(newsletterSubs).toHaveLength(2);
+        }
+        if (localAnalytics) {
+            const needsRetry =
+                !scenario.email ||
+                scenario.outcome === "rejected" ||
+                scenario.outcome === "different-account";
+            expect(
+                await page.evaluate(
+                    key => localStorage.getItem(key) !== null,
+                    timingKey
+                )
+            ).toBe(needsRetry);
         }
     });
 }

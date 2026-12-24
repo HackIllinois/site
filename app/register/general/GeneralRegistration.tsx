@@ -1,4 +1,5 @@
 "use client";
+import { createQuestionTiming } from "@/util/registration/questionTiming";
 import { recallResume } from "@/util/registration/resumeMemory";
 import NavigationButton from "@/components/Form/NavigationButton/NavigationButton";
 import {
@@ -33,6 +34,7 @@ import theme from "@/theme";
 import { manrope } from "@/theme/fonts";
 import {
     AnalyticsEvents,
+    analyticsUserId,
     createActiveTimer,
     setAnalyticsContext,
     track
@@ -48,7 +50,7 @@ import {
 } from "@/util/api";
 import { isValidEmail } from "@/util/helpers";
 import RegistrationStepper from "./components/RegistrationStepper";
-import { page_slugs, steps } from "./constants/registration";
+import { page_slugs, REGISTRATION_YEAR, steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
 import { scrollToLastInvalidField } from "./scrollToLastInvalidField";
@@ -154,6 +156,8 @@ export const GeneralRegistration = () => {
     const stepTimerRef = useRef<ReturnType<typeof createActiveTimer>>(null);
     const lastFieldRef = useRef<string | null>(null);
     const openedTrackedRef = useRef(false);
+    const questionTiming =
+        useRef<ReturnType<typeof createQuestionTiming>>(undefined);
     /** The applicant started this visit from a saved draft. */
     const resumedRef = useRef(false);
 
@@ -164,6 +168,10 @@ export const GeneralRegistration = () => {
         if (openedTrackedRef.current) return;
         openedTrackedRef.current = true;
         resumedRef.current = state === "draft";
+        questionTiming.current = createQuestionTiming(
+            analyticsUserId(),
+            REGISTRATION_YEAR
+        );
         track("registration_opened", { state, step: page_slugs[step] });
     };
 
@@ -405,7 +413,7 @@ export const GeneralRegistration = () => {
                 const submission = await submitDraft({ ...body, email });
                 enrollInApplicantNewsletters(submission.email);
                 setIsSubmitted(true);
-                trackSubmitted();
+                trackSubmitted(submission.userId);
             } catch (error: any) {
                 // A failed response can arrive after the application has been saved.
                 const submission = submittingUserId
@@ -417,7 +425,7 @@ export const GeneralRegistration = () => {
                         enrollInApplicantNewsletters(submission.email);
                     }
                     setIsSubmitted(true);
-                    trackSubmitted();
+                    trackSubmitted(submission.userId);
                     stepViaRef.current = "next";
                     skipToStep(steps.length - 1);
                     return;
@@ -439,11 +447,12 @@ export const GeneralRegistration = () => {
         await handleNext(formik.values, formik.setTouched);
     };
 
-    const trackSubmitted = () => {
+    const trackSubmitted = (userId: string) => {
         trackStepCompleted();
         track("registration_submitted", {
             pro: Boolean(formik.values.pro),
-            resumed: resumedRef.current
+            resumed: resumedRef.current,
+            ...questionTiming.current?.submitted(userId)
         });
     };
 
@@ -477,6 +486,9 @@ export const GeneralRegistration = () => {
         stepAttemptsRef.current = 0;
         stepTimerRef.current?.restart();
         lastFieldRef.current = null;
+        if (step === "application-questions" && stepTimerRef.current) {
+            return questionTiming.current?.watch(stepTimerRef.current);
+        }
     }, [currentStep, formReady]);
 
     /** Records the name of the form field that has focus. Never its value. */
