@@ -106,7 +106,7 @@ export default function ProTrackLanding() {
                         {...trackClick("challenge_about_anchor")}
                     >
                         <Plaque />
-                        <span>HackOutlaws</span>
+                        <span>HackIllinois Pro Level</span>
                     </Link>
                 </section>
                 <section
