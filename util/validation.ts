@@ -221,25 +221,34 @@ export const hydrateDraftFormValues = ({
     return merged;
 };
 
+function copyFilledDraftField<
+    K extends keyof RegistrationApplicationDraftBodyForm
+>(
+    target: Partial<RegistrationApplicationDraftBodyForm>,
+    field: K,
+    value: RegistrationApplicationDraftBodyForm[K]
+) {
+    if (
+        value !== "" &&
+        !(Array.isArray(value) && value.length === 0) &&
+        value !== undefined
+    ) {
+        target[field] = value;
+    }
+}
+
 /**
  * Given raw form values, return a draft content object with only filled fields.
  */
 export const valuesToDraftContent = (
     values: RegistrationApplicationDraftBodyForm
-) => {
-    const draftContent: RegistrationApplicationDraftBodyForm = {};
-    for (const key in values) {
-        const value = values[key as keyof RegistrationApplicationDraftBodyForm];
-        if (
-            value !== "" &&
-            !(Array.isArray(value) && value.length === 0) &&
-            value !== undefined
-        ) {
-            // TODO: Avoid the use of any here.
-            draftContent[key as keyof RegistrationApplicationDraftBodyForm] =
-                value as any;
-        }
-    }
+): RegistrationApplicationDraftBodyForm => {
+    const draftContent: Partial<RegistrationApplicationDraftBodyForm> = {};
+    (
+        Object.keys(values) as (keyof RegistrationApplicationDraftBodyForm)[]
+    ).forEach(field => {
+        copyFilledDraftField(draftContent, field, values[field]);
+    });
 
     // Adonix updates existing drafts by field, so send cleared area selections.
     // It only accepts "0" (unselected), "1" or "2"; the form uses "" for "0".
@@ -287,7 +296,7 @@ export const valuesToDraftContent = (
         delete draftContent[key];
     }
 
-    return draftContent;
+    return draftContent as RegistrationApplicationDraftBodyForm;
 };
 
 /**
