@@ -23,10 +23,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         "/profile",
         "/profile-setup",
         "/profile-unavailable",
-        "/registration-closed",
-        "/ctf",
-        "/judges",
-        "/mentors"
+        "/registration-closed"
     ];
     const usesLegacyFonts = legacyFontRoutes.some(
         route => pathname === route || pathname.startsWith(`${route}/`)
