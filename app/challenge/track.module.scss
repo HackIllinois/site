@@ -347,24 +347,65 @@
         width: 44.53%;
         transform: scaleY(0.971);
     }
+    .rouletteBoard {
+        position: absolute;
+        left: 5.22%;
+        top: 58.11%;
+        width: 57.71%;
+        font-size: 10px;
+        path {
+            fill: none;
+            stroke: #36695f;
+        }
+        ellipse {
+            fill: #000;
+            stroke: #36695f;
+        }
+        text {
+            fill: #c4c4c4;
+            font-family: Georgia, serif;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+        .redPocket ellipse {
+            fill: #7f2b28;
+        }
+        .redPocket text {
+            fill: #dbb6b5;
+        }
+        .boardBets {
+            font-size: 8px;
+        }
+        .columnBet {
+            font-size: 6px;
+        }
+        .redDiamond,
+        .blackDiamond {
+            fill: #7f2b28;
+            stroke: #fff;
+        }
+        .blackDiamond {
+            fill: #000;
+        }
+    }
     .rouletteCopy {
         left: 5.97%;
-        top: 21.62%;
-        width: 66.92%;
+        top: 19.86%;
+        width: 71%;
     }
     .saloon .roulette h2 {
         font-size: 5.97cqw;
         max-width: 82.5%;
         line-height: 1.29;
-        margin-bottom: 0.33em;
+        margin-bottom: 0.2em;
         color: #eee2cb;
         -webkit-text-stroke: 1px #521c19;
         paint-order: stroke fill;
         text-shadow: 0 2px #341906;
     }
     .saloon .roulette p {
-        font-size: clamp(10px, 2.49cqw, 20px);
-        line-height: 1.37;
+        font-size: 2.99cqw;
+        line-height: 1.25;
         color: #eee2cb;
     }
     .saloon h2 {
@@ -376,6 +417,9 @@
     }
     .menu small {
         font-size: 3.3cqw;
+    }
+    .menu :is(small, dt, dd, dt span) {
+        font-family: var(--body);
     }
     .benefits .menu {
         left: 18.5%;

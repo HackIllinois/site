@@ -130,7 +130,12 @@ export default function RouletteWheel() {
                     spin();
                 }
             },
-            { rootMargin: "0px 0px -35% 0px", threshold: 0.4 }
+            {
+                rootMargin: "0px 0px -35% 0px",
+                threshold: window.matchMedia("(max-width: 850px)").matches
+                    ? 0.25
+                    : 0.4
+            }
         );
         observer.observe(wheel);
 

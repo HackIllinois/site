@@ -65,6 +65,82 @@ function Plaque() {
     );
 }
 
+const RED_POCKETS = [
+    1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36
+];
+
+function RouletteBoard() {
+    return (
+        <svg
+            className={`${styles.rouletteBoard} ${styles.phoneOnly}`}
+            viewBox="0 0 232 84"
+            aria-hidden="true"
+        >
+            <path d="M22.6.5H15A14.5 14.5 0 0 0 .5 15V42A14.5 14.5 0 0 0 15 56.5H22.6M22.6.5H231.5V56.5H22.6ZM22.6 19.2H231.5M22.6 37.8H231.5M22.6 56.5V83.5H215.4V56.5M22.6 70H215.4M86.9 56.5V70M151.1 56.5V70M54.7 70V83.5M86.9 70V83.5M119 70V83.5M151.1 70V83.5M183.3 70V83.5" />
+            {Array.from({ length: 12 }, (_, column) => (
+                <path key={column} d={`M${38.7 + column * 16.07} .5V56.5`} />
+            ))}
+            {Array.from({ length: 36 }, (_, index) => {
+                const number = index + 1;
+                const x = 30.6 + Math.floor(index / 3) * 16.07;
+                const y = 47.2 - (index % 3) * 18.65;
+                const red = RED_POCKETS.includes(number);
+                return (
+                    <g
+                        key={number}
+                        transform={`translate(${x} ${y})`}
+                        className={red ? styles.redPocket : undefined}
+                    >
+                        <ellipse rx="7" ry="8" />
+                        <text transform="rotate(-90)">{number}</text>
+                    </g>
+                );
+            })}
+            <text transform="translate(11.5 28.5) rotate(-90)">0</text>
+            <g className={styles.boardBets}>
+                {[9.8, 28.5, 47.2].map(y => (
+                    <text
+                        key={y}
+                        className={styles.columnBet}
+                        transform={`translate(223.5 ${y}) rotate(-90)`}
+                    >
+                        2 to 1
+                    </text>
+                ))}
+                <text x="54.7" y="63.3">
+                    1st 12
+                </text>
+                <text x="119" y="63.3">
+                    2nd 12
+                </text>
+                <text x="183.3" y="63.3">
+                    3rd 12
+                </text>
+                <text x="38.6" y="76.8">
+                    1 to 18
+                </text>
+                <text x="70.8" y="76.8">
+                    EVEN
+                </text>
+                <text x="167.2" y="76.8">
+                    ODD
+                </text>
+                <text x="199.4" y="76.8">
+                    19 to 36
+                </text>
+            </g>
+            <path
+                className={styles.redDiamond}
+                d="M96.5 76.8L103 72.5L109.5 76.8L103 81.1Z"
+            />
+            <path
+                className={styles.blackDiamond}
+                d="M128.6 76.8L135.1 72.5L141.6 76.8L135.1 81.1Z"
+            />
+        </svg>
+    );
+}
+
 export default function ProTrackLanding() {
     return (
         <div className={`${shared.page} ${pageStyles.page}`}>
@@ -134,6 +210,7 @@ export default function ProTrackLanding() {
                         height={276}
                         loading="lazy"
                     />
+                    <RouletteBoard />
                     <RouletteWheel />
                     <div className={styles.rouletteCopy} data-reveal>
                         <h2>What is HackOutlaws?</h2>
@@ -154,6 +231,7 @@ export default function ProTrackLanding() {
                         phoneName="benefits"
                         height={1180}
                         phoneHeight={790}
+                        phoneLargeWidth={1206}
                     />
                     <CactusAnimation />
                     <div className={styles.menu} data-reveal>
@@ -191,6 +269,7 @@ export default function ProTrackLanding() {
                         name="admission"
                         height={1098}
                         phoneHeight={732}
+                        phoneLargeWidth={1206}
                     />
                     <div className={styles.menu} data-reveal>
                         <h2>
@@ -225,7 +304,12 @@ export default function ProTrackLanding() {
                     className={styles.bar}
                     {...trackSection("challenge_bar")}
                 >
-                    <SaloonArt name="bar" height={1002} phoneHeight={693} />
+                    <SaloonArt
+                        name="bar"
+                        height={1002}
+                        phoneHeight={693}
+                        phoneLargeWidth={1206}
+                    />
                     <div className={styles.paper} aria-hidden="true" />
                     <BarDrinks layout="desktop" />
                     <BarDrinks layout="phone" />
