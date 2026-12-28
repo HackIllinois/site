@@ -161,9 +161,31 @@
     appearance: none;
 }
 
-.search input::placeholder {
+.searchInput {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    font: 400 clamp(14px, 1.39cqw, 20px) / 1.2 var(--body);
+}
+
+.searchHint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
     color: rgb(95 51 32 / 30%);
-    opacity: 1;
+    /* A hint, not a heading: well under the size of the "Postings Found" label. */
+    font-size: 0.75em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.searchHint[hidden] {
+    display: none;
 }
 
 .searchCount {
@@ -941,8 +963,9 @@
         width: 100%;
         height: 32px;
         gap: 5px;
-        /* Clear the notch cut into the field's left end. */
-        padding: 2px 10px 0 15px;
+        /* Clear the notch cut into the field's left end, which is 42/736 of
+           the field's width (the field fills .search, so % matches it). */
+        padding: 2px 10px 0 calc(5.71% + 8px);
     }
 
     .searchIcon {
@@ -961,8 +984,8 @@
     }
 
     /* Smaller hint so it fits; typed text stays 16px. */
-    .search input::placeholder {
-        font-size: clamp(10px, 2.8vw, 14px);
+    .searchHint {
+        font-size: clamp(10px, 2.6vw, 12px);
     }
 
     .searchCount {

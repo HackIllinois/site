@@ -36,7 +36,7 @@ const RegistrationStepper = ({
                     <StepConnector
                         sx={{
                             [`&.${stepConnectorClasses.alternativeLabel}`]: {
-                                top: { xs: 23, sm: 34 },
+                                top: { xs: 23, sm: 24 },
                                 left: {
                                     xs: "calc(-50% + 23px)",
                                     sm: "calc(-50% + 36px)"
@@ -132,7 +132,7 @@ const RegistrationStepper = ({
                                             alignItems: "center",
                                             justifyContent: "center",
                                             width: { xs: "100%", sm: 72 },
-                                            height: { xs: 48, sm: 68 },
+                                            height: 48,
                                             mx: "auto",
                                             background: "none",
                                             border: 0,
@@ -142,7 +142,7 @@ const RegistrationStepper = ({
                                             opacity: i <= maxStep ? 1 : 0.45,
                                             "& svg": {
                                                 maxHeight: {
-                                                    xs: 26,
+                                                    xs: 20,
                                                     sm: "none"
                                                 },
                                                 maxWidth: {
