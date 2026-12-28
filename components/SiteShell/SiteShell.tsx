@@ -14,30 +14,16 @@ const LegacyFonts = dynamic(() => import("@/app/LegacyFonts"));
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const hideFooter = pathname === "/faq";
     const isFrontier =
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
-    // Ultra is only used by the registration headings and the wordmark on the
-    // closed/unavailable pages. Frontier pages load their own local Ultra file.
-    const usesUltra =
-        pathname.startsWith("/register") ||
-        [
-            "/rsvp-unavailable",
-            "/profile-unavailable",
-            "/registration-closed"
-        ].includes(pathname);
     const legacyFontRoutes = [
-        "/faq",
         "/rsvp",
         "/rsvp-unavailable",
         "/profile",
         "/profile-setup",
         "/profile-unavailable",
-        "/registration-closed",
-        "/ctf",
-        "/judges",
-        "/mentors"
+        "/registration-closed"
     ];
     const usesLegacyFonts = legacyFontRoutes.some(
         route => pathname === route || pathname.startsWith(`${route}/`)
@@ -49,16 +35,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 data-site-route={pathname}
                 className={`${montserrat.variable} ${inter.variable} ${manrope.variable} ${oswald.variable} ${montserrat.className}`}
             >
-                {!isFrontier && usesUltra && (
-                    // React hoists this into <head>. The rule targets
-                    // pages/_document.js; this shell wraps every route.
-                    // eslint-disable-next-line @next/next/no-page-custom-font
-                    <link
-                        href="https://fonts.googleapis.com/css2?family=Ultra&display=swap"
-                        rel="stylesheet"
-                        precedence="default"
-                    />
-                )}
                 <Analytics />
                 <ReferralCapture />
                 <Navbar />
@@ -73,7 +49,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                         )}
                     </StandardSiteLayout>
                 )}
-                {!hideFooter && pathname !== "/" && <Footer />}
+                {pathname !== "/" && <Footer />}
             </body>
         </html>
     );

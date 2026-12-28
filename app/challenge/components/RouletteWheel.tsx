@@ -130,12 +130,11 @@ export default function RouletteWheel() {
                     spin();
                 }
             },
-            {
-                rootMargin: "0px 0px -35% 0px",
-                threshold: window.matchMedia("(max-width: 850px)").matches
-                    ? 0.25
-                    : 0.4
-            }
+            // Half the phone wheel is offscreen. Count the whole viewport so
+            // centering the table is enough to start the spin on short phones.
+            window.matchMedia("(max-width: 850px)").matches
+                ? { threshold: 0.25 }
+                : { rootMargin: "0px 0px -35% 0px", threshold: 0.4 }
         );
         observer.observe(wheel);
 

@@ -65,6 +65,7 @@ test.describe("Referral links", () => {
         page
     }) => {
         await page.goto("/faq?ref=Jane-Doe");
+        await expect(page).toHaveURL("/?ref=Jane-Doe#faq");
         await expect.poll(() => referralCookie(page)).toBe("jane-doe");
     });
 

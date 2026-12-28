@@ -127,6 +127,10 @@ export type AnalyticsEvents = {
         pro: boolean;
         /** The applicant started from a saved draft in this visit. */
         resumed: boolean;
+        /** First opening of Application Questions to accepted submission, including time away. */
+        questions_elapsed_ms?: number;
+        /** Time with that step visible across visits in this browser. */
+        questions_visible_ms?: number;
     };
 
     // ---- Pro track challenge ----
@@ -419,6 +423,13 @@ export function trackSection(id: SectionId): { "data-section": SectionId } {
     return { "data-section": id };
 }
 
+let identifiedUserId: string | undefined;
+
+/** Scope local measurements to the signed-in account only when analytics is on. */
+export function analyticsUserId() {
+    return isActive() ? identifiedUserId : undefined;
+}
+
 /**
  * Ties the events of this browser to a signed-in user. Pass the Adonix user
  * id only; never an email or a name.
@@ -428,6 +439,7 @@ export function identifyUser(
     traits: { is_staff?: boolean } = {}
 ): void {
     if (!userId) return;
+    identifiedUserId = userId;
     run(posthog => {
         if (posthog.get_distinct_id() === userId) return;
         posthog.identify(userId, traits);
@@ -436,6 +448,7 @@ export function identifyUser(
 
 /** Reads the user id and roles from an Adonix JWT and calls identifyUser(). */
 export function identifyFromJwt(jwt: string): void {
+    identifiedUserId = undefined;
     if (!isActive()) return;
     try {
         const payload = jwt.split(".")[1];
@@ -454,6 +467,7 @@ export function identifyFromJwt(jwt: string): void {
 
 /** Call on sign-out, so the next person on this browser is a new visitor. */
 export function resetUser(): void {
+    identifiedUserId = undefined;
     run(posthog => posthog.reset());
 }
 

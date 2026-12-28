@@ -32,9 +32,9 @@ for (const [label, viewport] of [
         test.use({ viewport });
 
         for (const name of [
-            "testimonial-1",
-            "testimonial-2",
-            "testimonial-3"
+            "testimonial-table-1",
+            "testimonial-table-2",
+            "testimonial-table-3"
         ]) {
             test(`${name} rises while it is on screen`, async ({ page }) => {
                 await page.goto("/");

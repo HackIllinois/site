@@ -10,8 +10,7 @@ const CART =
 const FROM = -108;
 const TO = -10;
 
-const letter = (page: Page) =>
-    page.locator('img[src*="/howdy-note"]').locator("..");
+const letter = (page: Page) => page.locator('[data-testid="howdy-note"]');
 
 /** Scroll so the letter's resting bottom sits at `at` of the screen height
  * (1 = bottom edge) and let the scroll spring settle. */

@@ -12,9 +12,9 @@ import styles from "./track.module.scss";
 import pageStyles from "./page.module.scss";
 
 export const metadata: Metadata = {
-    title: "HackOutlaws Pro Level",
+    title: "HackOutlaws",
     description:
-        "Join the HackIllinois Pro Level, enter the Saloon Rush coding challenge and compete for the HackOutlaws grand prize."
+        "Join HackOutlaws, enter the Saloon Rush coding challenge, and compete for the grand prize."
 };
 
 function SaloonArt({
@@ -210,7 +210,6 @@ export default function ProTrackLanding() {
                         height={276}
                         loading="lazy"
                     />
-                    <RouletteBoard />
                     <RouletteWheel />
                     <div className={styles.rouletteCopy} data-reveal>
                         <h2>What is HackOutlaws?</h2>
@@ -220,6 +219,7 @@ export default function ProTrackLanding() {
                             projects, push their skills further, and compete
                             alongside other experienced developers.
                         </p>
+                        <RouletteBoard />
                     </div>
                 </section>
                 <section
@@ -235,7 +235,7 @@ export default function ProTrackLanding() {
                     />
                     <CactusAnimation />
                     <div className={styles.menu} data-reveal>
-                        <small>The Pro Level Menu</small>
+                        <small>The HackOutlaws Menu</small>
                         <h2>
                             Benefits of
                             <br />
@@ -278,7 +278,7 @@ export default function ProTrackLanding() {
                             HackOutlaw?
                         </h2>
                         <p>
-                            Choose Pro Level on your{" "}
+                            Choose HackOutlaws on your{" "}
                             <Link
                                 href="/register/general"
                                 {...trackClick("challenge_register")}

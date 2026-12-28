@@ -1,6 +1,8 @@
-// The link box is the plate; the arrow and the glows spill outside it.
+// The link box is the plate; the arrow and the glows spill outside it. It is
+// the size container for the words, so they scale with the plate.
 .applyNow {
     position: relative;
+    container-type: inline-size;
     display: block;
     border-radius: 4%/14%;
     -webkit-tap-highlight-color: transparent;
@@ -19,12 +21,48 @@
     user-select: none;
 }
 
-.plate {
+// "Apply Now" in red with a light outline, raised off the plate by a dark
+// red copy (also outlined) behind it, with a soft pink glow. Placed and
+// sized in widths of the plate, where the lettering sat in the art.
+.text,
+.text::before {
+    -webkit-text-stroke: 0.07em #fff6f2;
+    paint-order: stroke fill;
+}
+
+.text {
+    position: absolute;
+    isolation: isolate;
+    top: 14.69%;
+    left: 13.6%;
+    font: 700 18.08cqw/1 var(--condensed);
+    color: #cf1015;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+}
+
+// The link's name is its aria-label, so this copy is not read out; the
+// empty alt text after the slash says so for other readers too.
+.text::before {
+    content: "Apply Now" / "";
+    position: absolute;
+    z-index: -1;
+    top: 0.085em;
+    left: 0;
+    color: #7e0c0d;
+    text-shadow:
+        0 0 0.12em #f08a80,
+        0 0 0.28em rgb(235 105 95 / 80%);
+}
+
+.plate,
+.text {
     transition: filter 0.2s ease;
 }
 
-.applyNow:hover .plate,
-.applyNow:focus-visible .plate {
+.applyNow:hover :is(.plate, .text),
+.applyNow:focus-visible :is(.plate, .text) {
     filter: brightness(1.08) drop-shadow(0 0 0.6em #ff3b3b88);
 }
 

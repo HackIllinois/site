@@ -151,3 +151,9 @@ test("landing links work from other routes and synchronize on direct visits", as
         direct.locator('#frontier-nav a[href="/#sponsors"]')
     ).toHaveAttribute("aria-current", "location");
 });
+
+test("the legacy /faq route opens the landing page FAQ", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(page).toHaveURL("/#faq");
+    await expect(page.locator("#faq")).toBeInViewport();
+});
