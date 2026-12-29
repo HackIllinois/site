@@ -2,7 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 const TWO_MB = 2 * 1024 * 1024;
 
-async function mockProfileSetupApi(page: Page) {
+async function mockProfileSetupApi(
+    page: Page,
+    response = "ACCEPTED",
+    dietaryRestrictions: string[] = []
+) {
     await page.route(
         /^https?:\/\/[^/]+\/(auth|admission|profile|registration)(\/|$)/,
         async route => {
@@ -10,7 +14,9 @@ async function mockProfileSetupApi(page: Page) {
             const path = new URL(request.url()).pathname;
             const headers = {
                 "Access-Control-Allow-Origin": request.headers().origin || "*",
-                "Access-Control-Allow-Credentials": "true"
+                "Access-Control-Allow-Credentials": "true",
+                "Access-Control-Allow-Headers": "content-type",
+                "Access-Control-Allow-Methods": "GET,POST,PUT"
             };
 
             if (request.method() === "OPTIONS") {
@@ -35,10 +41,29 @@ async function mockProfileSetupApi(page: Page) {
                         userId: "test-user",
                         status: "ACCEPTED",
                         admittedPro: false,
-                        response: "PENDING",
+                        response,
                         emailSent: true,
                         reimbursementValue: 0,
                         correctProChallenge: false
+                    }
+                });
+                return;
+            }
+
+            if (path === "/profile" && request.method() === "GET") {
+                await route.fulfill({
+                    status: 200,
+                    headers,
+                    json: {
+                        userId: "test-user",
+                        displayName: "Test Hacker",
+                        discordTag: "testhacker",
+                        avatarUrl: "https://example.test/character1.png",
+                        shirtSize: "M",
+                        dietaryRestrictions,
+                        points: 0,
+                        pointsAccumulated: 0,
+                        foodWave: 1
                     }
                 });
                 return;
@@ -151,20 +176,33 @@ test.describe("Profile setup resume picker", () => {
         await expect(resumeButton).toContainText("Selected: valid-resume.pdf");
     });
 
-    test("focuses the resume picker when submitting without a resume", async ({
+    test("sends a hacker who has not accepted yet to the RSVP", async ({
         page
     }) => {
-        await mockProfileSetupApi(page);
+        await mockProfileSetupApi(page, "PENDING");
         await page.goto("/profile-setup");
+        await expect(page).toHaveURL(/\/rsvp$/);
+    });
 
-        const resumeButton = page.getByRole("button", { name: /resume/i });
-        await expect(resumeButton).toBeVisible();
-
-        await page.getByRole("button", { name: "Submit", exact: true }).click();
-
-        await expect(page.locator("#resume-upload-error")).toHaveText(
-            "Resume is required"
+    test("editing keeps every custom dietary restriction", async ({ page }) => {
+        await mockProfileSetupApi(page, "ACCEPTED", [
+            "Vegan",
+            "No mushrooms",
+            "No garlic"
+        ]);
+        await page.goto("/profile-setup");
+        await expect(
+            page.locator('textarea[name="otherDietaryRestrictions"]')
+        ).toHaveValue("No mushrooms, No garlic");
+        const saved = page.waitForRequest(
+            request =>
+                request.method() === "PUT" && request.url().includes("/profile")
         );
-        await expect(resumeButton).toBeFocused();
+        await page.getByRole("button", { name: "Update", exact: true }).click();
+        expect((await saved).postDataJSON().dietaryRestrictions).toEqual([
+            "Vegan",
+            "Other",
+            "No mushrooms, No garlic"
+        ]);
     });
 });

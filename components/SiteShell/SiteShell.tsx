@@ -18,7 +18,6 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         ["/", "/challenge", "/job-board", "/travel"].includes(pathname) ||
         (prizesEnabled && pathname === "/prizes");
     const legacyFontRoutes = [
-        "/rsvp",
         "/rsvp-unavailable",
         "/profile",
         "/profile-setup",

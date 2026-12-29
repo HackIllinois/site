@@ -31,7 +31,6 @@ import Loading from "@/components/Loading/Loading";
 import RegistrationBackground from "@/components/RegistrationBackground/RegistrationBackground";
 import { useRegistrationAuth } from "@/hooks/use-registration-auth";
 import theme from "@/theme";
-import { manrope } from "@/theme/fonts";
 import {
     AnalyticsEvents,
     analyticsUserId,
@@ -52,6 +51,7 @@ import { isValidEmail } from "@/util/helpers";
 import RegistrationStepper from "./components/RegistrationStepper";
 import { page_slugs, REGISTRATION_YEAR, steps } from "./constants/registration";
 import GithubAuthPage from "./formPages/GithubAuthPage";
+import { registrationFormSx } from "./formSx";
 import { useRegistrationSteps } from "./hooks/use-registration-steps";
 import { scrollToLastInvalidField } from "./scrollToLastInvalidField";
 
@@ -683,34 +683,7 @@ export const GeneralRegistration = () => {
                                 steps[currentStep].titleShadowColor,
                             pt: { xs: 3, md: 5 },
                             mb: 4,
-                            "& .MuiFormLabel-root": {
-                                color: "#FFF",
-                                textAlign: "left",
-                                fontFamily: `${manrope.style.fontFamily}, sans-serif`,
-                                fontSize: "20px",
-                                fontStyle: "normal",
-                                fontWeight: 400,
-                                lineHeight: "normal",
-                                "&.Mui-focused, &.Mui-error, &.Mui-disabled": {
-                                    color: "#FFF"
-                                },
-                                "& > span": {
-                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
-                                    fontSize: "20px",
-                                    fontStyle: "normal",
-                                    fontWeight: 400,
-                                    lineHeight: "normal"
-                                }
-                            },
-                            "& .MuiFormLabel-root > .MuiTypography-root, & .MuiFormHelperText-root, & .MuiFormControlLabel-label":
-                                {
-                                    color: "#FFF",
-                                    fontFamily: `${manrope.style.fontFamily}, sans-serif`,
-                                    fontSize: "16px",
-                                    fontStyle: "normal",
-                                    fontWeight: 400,
-                                    lineHeight: "normal"
-                                }
+                            ...registrationFormSx
                         }}
                         onFocusCapture={handleFieldFocus}
                     >
