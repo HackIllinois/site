@@ -64,8 +64,7 @@ export const NewsletterSubscription = () => {
                 sx={{
                     p: { xs: "2px", sm: "4px" },
                     borderRadius: "40px",
-                    background:
-                        "linear-gradient(90deg, #A315D6, #FDAB60, #A315D6)",
+                    background: "#FFFFFF",
                     display: "inline-block",
                     width: "100%",
                     maxWidth: { xs: 360, sm: 520 } // smaller on mobile
@@ -85,6 +84,11 @@ export const NewsletterSubscription = () => {
                         type="email"
                         onChange={e => setEmail(e.target.value)}
                         placeholder="Enter your email"
+                        slotProps={{
+                            htmlInput: {
+                                "aria-label": "Email for our newsletter"
+                            }
+                        }}
                         variant="standard"
                         fullWidth
                         InputProps={{
@@ -114,20 +118,13 @@ export const NewsletterSubscription = () => {
                             minWidth: { xs: 110, sm: 140 },
                             fontWeight: 800,
                             fontSize: { xs: "14px", sm: "16px" },
-                            fontFamily: "Tsukimi Rounded",
+                            fontFamily:
+                                "var(--font-oswald), Oswald, sans-serif",
                             textTransform: "uppercase",
                             color: "white",
-                            backgroundImage:
-                                "linear-gradient(120deg, #401A79 0%, #401A79 30%, #653089 30%, #653089 53%, #401A79 53%, #401A79 100%)",
-                            backgroundSize: "150% 100%",
-                            backgroundPosition: "50% 0%",
-                            transition: "background-position 0.5s ease",
+                            backgroundColor: "#49145F",
                             whiteSpace: "nowrap",
-                            "&:hover": {
-                                backgroundPosition: "-20% 0%",
-                                backgroundImage:
-                                    "linear-gradient(120deg, #401A79 0%, #401A79 30%, #653089 30%, #653089 53%, #401A79 53%, #401A79 100%)"
-                            }
+                            "&:hover": { backgroundColor: "#6A2487" }
                         }}
                     >
                         SUBSCRIBE

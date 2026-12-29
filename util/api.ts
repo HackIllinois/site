@@ -17,6 +17,7 @@ import {
     DevLoginRequest,
     DevLoginResponse,
     DevUsersResponse,
+    DirectorySignup,
     MethodType,
     RegistrationApplicationDraftBody,
     RegistrationApplicationSubmitted,
@@ -25,6 +26,8 @@ import {
     MentorProfile,
     JudgeProfile,
     JobPosting,
+    TravelBooking,
+    TravelBookingRequest,
     UserInfo
 } from "./types";
 
@@ -283,6 +286,66 @@ export async function acceptAdmissionRSVP(
     body: AcceptAdmissionRSVPRequest
 ): Promise<RSVPInfo> {
     return await requestv2("PUT", "/admission/accept/", body);
+}
+
+/** Whether this hacker can use the hacker directory. False on any error. */
+export async function canUseDirectory(): Promise<boolean> {
+    try {
+        const { allowed } = await requestv2("GET", "/directory/access/");
+        return allowed === true;
+    } catch {
+        return false;
+    }
+}
+
+/** Creates (or updates) the hacker's directory profile and publishes it. */
+export async function publishDirectoryProfile(
+    profile: DirectorySignup
+): Promise<void> {
+    await requestv2("PATCH", "/directory/me/", {
+        profile,
+        status: "published"
+    });
+}
+
+/** The hacker's bookings whose file reached storage. */
+export async function loadTravelBookings(): Promise<TravelBooking[]> {
+    const { submissions } = await requestv2("GET", "/reimbursement/receipts/");
+    return (submissions as TravelBooking[]).filter(
+        booking => booking.uploadCompletedAt
+    );
+}
+
+export async function deleteTravelBooking(id: string): Promise<void> {
+    await requestv2("DELETE", `/reimbursement/receipts/${id}/`);
+}
+
+/** Registers a booking, sends its file to storage and confirms the upload. */
+export async function uploadTravelBooking(
+    file: File,
+    details: TravelBookingRequest
+): Promise<TravelBooking> {
+    const { id, url, fields } = await requestv2(
+        "POST",
+        "/reimbursement/receipts/",
+        details
+    );
+    try {
+        const form = new FormData();
+        for (const key in fields) form.append(key, fields[key]);
+        // S3 ignores every field after the file, so the file goes last.
+        form.append("file", file, file.name);
+        const response = await fetch(url, { method: "POST", body: form });
+        if (!response.ok) throw new Error("The file could not be uploaded.");
+        return await requestv2(
+            "POST",
+            `/reimbursement/receipts/${id}/complete/`
+        );
+    } catch (error) {
+        // Do not leave a booking without a file in the staff's review list.
+        await deleteTravelBooking(id).catch(() => undefined);
+        throw error;
+    }
 }
 
 export async function uploadFile(file: File): Promise<unknown> {

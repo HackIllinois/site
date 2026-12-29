@@ -3,7 +3,12 @@
 import CheckboxGroup from "@/components/CheckboxGroupMUI";
 import RadioSelectGroup from "@/components/RadioSelectGroupMUI";
 import TextInput from "@/components/TextInputMUI";
-import { dietaryRestrictionsOptions } from "@/util/options";
+import { dietaryFromList, dietaryToList, selectDietary } from "@/util/dietary";
+import {
+    dietaryRestrictionsOptions,
+    OTHER_DIETARY_RESTRICTION,
+    shirtSizeOptions
+} from "@/util/options";
 import {
     profileInitialValues,
     profileValidationSchema
@@ -11,37 +16,33 @@ import {
 import {
     Box,
     Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     FormControl,
     FormHelperText,
     FormLabel,
     Typography
 } from "@mui/material";
 import { useFormik } from "formik";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import ErrorSnackbar from "@/components/ErrorSnackbar/ErrorSnackbar";
 import Loading from "@/components/Loading/Loading";
 import { NO_REPLAY_CLASS, track } from "@/util/analytics";
 import {
-    acceptAdmissionRSVP,
     loadAdmissionRSVP,
     loadProfile,
-    postAuthRefresh,
     updateProfile,
     uploadFile
 } from "@/util/api";
-import { AcceptAdmissionRSVPRequest, RSVPInfo } from "@/util/types";
+import { AcceptAdmissionRSVPRequest } from "@/util/types";
 import { useRouter } from "next/navigation";
-import { AvatarCarousel, type AvatarItem } from "../profile/AvatarCarousel";
+import { AvatarCarousel } from "../profile/AvatarCarousel";
+import { avatarItems } from "../profile/avatars";
 
 // different styling for registration form inputs
 const tabletFormInputSx = {
     text: {
         // override normal styling
+        "& .MuiInputBase-input": { color: "#ffffff" },
         backgroundColor: "#00ff0015",
         border: "2px solid #04ff00",
         boxShadow: "inset 0 0 16px 0px #04ff00",
@@ -73,26 +74,17 @@ const tabletFormInputSx = {
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB (S3 limit)
 
-const Rsvp = () => {
+/** Edits the profile that the RSVP created. The RSVP itself is at /rsvp. */
+const ProfileSetup = () => {
     const router = useRouter();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    // Keeps a retry after a failed token refresh from counting the accept twice.
-    const acceptTracked = useRef(false);
 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [resumeFile, setResumeFile] = useState<File | null>(null);
     const [resumeError, setResumeError] = useState<string | null>(null);
     const [showErrorAlert, setShowErrorAlert] = useState(false);
-    const [showConfirmDialog, setShowConfirmDialog] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
-
-    const [rsvpData, setRsvpData] = useState<RSVPInfo | null>(null);
-
-    const mode = useMemo(() => {
-        // edit: Editing the profile, accept: Accepting the RSVP and creating the profile.
-        return rsvpData?.response === "ACCEPTED" ? "edit" : "accept";
-    }, [rsvpData]);
 
     const handleFileSelect = useCallback((file: File | null) => {
         if (!file) return;
@@ -152,62 +144,18 @@ const Rsvp = () => {
 
             setSubmitting(true);
             try {
-                // Upload resume file if provided (required for new RSVP, optional when editing)
-                if (resumeFile) {
-                    await uploadFile(resumeFile);
-                } else if (rsvpData?.response !== "ACCEPTED") {
-                    // Only require resume for new RSVP, not when editing
-                    setResumeError(prev => prev || "Resume is required");
-
-                    const firstErrorElement = document.querySelector(
-                        '[name="resume-upload"]'
-                    );
-                    // Go to the resume upload
-                    if (firstErrorElement) {
-                        firstErrorElement.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center"
-                        });
-                        (firstErrorElement as any).focus?.();
-                    }
-                    setSubmitting(false);
-                    return;
-                }
+                if (resumeFile) await uploadFile(resumeFile);
 
                 const body = {
                     displayName: values.displayName,
                     discordTag: values.discordTag,
                     avatarId: values.avatarId,
-                    dietaryRestrictions: [
-                        ...values.dietaryRestrictions,
-                        ...(values.otherDietaryRestrictions
-                            ? [values.otherDietaryRestrictions]
-                            : [])
-                    ],
+                    dietaryRestrictions: dietaryToList(values),
                     shirtSize: values.shirtSize
-                } satisfies AcceptAdmissionRSVPRequest;
+                } satisfies Partial<AcceptAdmissionRSVPRequest>;
 
-                if (rsvpData?.response === "ACCEPTED") {
-                    // Update the profile
-                    await updateProfile(body);
-                    track("profile_updated");
-                } else {
-                    // Accept the RSVP with the profile data
-                    await acceptAdmissionRSVP(body);
-                    if (!acceptTracked.current) {
-                        acceptTracked.current = true;
-                        track("rsvp_accepted");
-                    }
-                    // Update the user's auth token
-                    try {
-                        await postAuthRefresh();
-                    } catch (refreshError) {
-                        console.warn(
-                            "Failed to refresh auth token after RSVP acceptance:",
-                            refreshError
-                        );
-                    }
-                }
+                await updateProfile(body);
+                track("profile_updated");
 
                 // Redirect to profile page after successful submission
                 router.push("/profile");
@@ -230,16 +178,6 @@ const Rsvp = () => {
         let firstErrorElement: HTMLElement | null = null;
         // Field names only, for analytics.
         const failedFields: string[] = [];
-
-        // Check resume validation (only required for new RSVP, optional when editing)
-        if (!resumeFile && rsvpData?.response !== "ACCEPTED") {
-            setResumeError(prev => prev || "Resume is required");
-            hasError = true;
-            failedFields.push("resume");
-            firstErrorElement = document.querySelector(
-                '[name="resume-upload"]'
-            );
-        }
 
         // Validate other fields
         try {
@@ -282,94 +220,38 @@ const Rsvp = () => {
             return;
         }
 
-        // No errors, check reimbursement amount
-        const reimbursementAmount = rsvpData?.reimbursementValue ?? 0;
-
-        // If user has reimbursement > $0, show confirmation modal
-        if (mode === "accept" && reimbursementAmount > 0) {
-            track("rsvp_confirm_shown");
-            setShowConfirmDialog(true);
-        } else {
-            // If no reimbursement, submit directly
-            formik.handleSubmit();
-        }
-    };
-
-    const handleConfirmConfirm = async () => {
-        if (submitting) return;
-        setShowConfirmDialog(false);
         formik.handleSubmit();
-    };
-
-    const handleConfirmCancel = () => {
-        track("rsvp_confirm_cancelled");
-        setShowConfirmDialog(false);
     };
 
     const { values, errors, touched, handleChange, setFieldValue } = formik;
 
-    const base =
-        "https://raw.githubusercontent.com/HackIllinois/adonix-metadata/refs/heads/main/avatars";
-
-    const avatarItems: AvatarItem[] = useMemo(
-        () => [
-            { id: "character1", src: `${base}/character1.png` },
-            { id: "character2", src: `${base}/character2.png` },
-            { id: "character3", src: `${base}/character3.png` },
-            { id: "character4", src: `${base}/character4.png` },
-            { id: "character5", src: `${base}/character5.png` }
-        ],
-        [base]
-    );
-
     const loadRSVPData = async () => {
         try {
             const rsvpData = await loadAdmissionRSVP();
-
-            setRsvpData(rsvpData);
 
             if (!rsvpData.emailSent || rsvpData.status !== "ACCEPTED") {
                 router.push("/rsvp-unavailable");
                 return;
             }
 
-            if (rsvpData.response === "ACCEPTED") {
-                const profile = await loadProfile();
-                const allSelectedDietaryRestrictions =
-                    profile.dietaryRestrictions;
-
-                const checkboxSelectedDietaryRestrictions =
-                    allSelectedDietaryRestrictions.filter(restriction =>
-                        dietaryRestrictionsOptions.includes(restriction)
-                    );
-                const otherDietaryRestrictions =
-                    allSelectedDietaryRestrictions.filter(
-                        restriction =>
-                            !dietaryRestrictionsOptions.includes(restriction)
-                    );
-
-                const fileName = profile.avatarUrl.split("/").pop();
-                const avatarId = fileName?.replace(".png", "") ?? "character1";
-
-                formik.setValues({
-                    displayName: profile.displayName,
-                    discordTag: profile.discordTag,
-                    shirtSize: profile.shirtSize,
-                    dietaryRestrictions: checkboxSelectedDietaryRestrictions,
-                    otherDietaryRestrictions:
-                        otherDietaryRestrictions.length > 0
-                            ? otherDietaryRestrictions[0]
-                            : "",
-                    avatarId
-                });
-            } else if (rsvpData.response === "DECLINED") {
+            if (rsvpData.response !== "ACCEPTED") {
                 router.push("/rsvp");
                 return;
             }
 
-            track("profile_setup_viewed", {
-                mode: rsvpData.response === "ACCEPTED" ? "edit" : "accept"
+            const profile = await loadProfile();
+            const fileName = profile.avatarUrl.split("/").pop();
+            const avatarId = fileName?.replace(".png", "") ?? "character1";
+
+            formik.setValues({
+                displayName: profile.displayName,
+                discordTag: profile.discordTag,
+                shirtSize: profile.shirtSize,
+                ...dietaryFromList(profile.dietaryRestrictions),
+                avatarId
             });
+
+            track("profile_setup_viewed");
             setLoading(false);
         } catch (error: any) {
             if (
@@ -395,10 +277,6 @@ const Rsvp = () => {
     }, [router]);
 
     if (loading) return <Loading />;
-
-    if (rsvpData?.status !== "ACCEPTED" || rsvpData.response === "DECLINED") {
-        return <></>;
-    }
 
     return (
         <>
@@ -508,9 +386,7 @@ const Rsvp = () => {
                                         letterSpacing: "0.02em"
                                     }}
                                 >
-                                    {
-                                        "We're excited to have you at HackIllinois!"
-                                    }
+                                    {"Edit your profile"}
                                 </Typography>
 
                                 <Typography
@@ -523,8 +399,7 @@ const Rsvp = () => {
                                         mt: 1
                                     }}
                                 >
-                                    Please complete the following information to
-                                    confirm your attendance:
+                                    Update your information below:
                                 </Typography>
                             </Box>
 
@@ -581,21 +456,7 @@ const Rsvp = () => {
                                         color: "#ffffff"
                                     }}
                                 >
-                                    {rsvpData?.response === "ACCEPTED"
-                                        ? "Upload Updated Resume"
-                                        : "Resume"}
-                                    {rsvpData?.response !== "ACCEPTED" && (
-                                        <span
-                                            style={{
-                                                color: "#d32f2f",
-                                                position: "absolute",
-                                                fontWeight: 500,
-                                                marginLeft: "4px"
-                                            }}
-                                        >
-                                            *
-                                        </span>
-                                    )}
+                                    Upload Updated Resume
                                 </FormLabel>
                                 <input
                                     ref={fileInputRef}
@@ -720,12 +581,10 @@ const Rsvp = () => {
                                 inputSx={tabletFormInputSx.select}
                                 row
                                 required
-                                options={["XS", "S", "M", "L", "XL", "2XL"].map(
-                                    option => ({
-                                        label: option,
-                                        value: option
-                                    })
-                                )}
+                                options={shirtSizeOptions.map(option => ({
+                                    label: option,
+                                    value: option
+                                }))}
                                 value={values.shirtSize}
                                 onChange={value => {
                                     setFieldValue("shirtSize", value);
@@ -738,72 +597,62 @@ const Rsvp = () => {
                                     !!touched.shirtSize ? errors.shirtSize : ""
                                 }
                             />
-                            <Box
-                                sx={{
-                                    opacity: mode === "edit" ? 0.5 : 1,
-                                    disabled:
-                                        mode === "edit" ? "true" : "false",
-                                    pointerEvents:
-                                        mode === "edit" ? "none" : undefined
-                                }}
-                            >
-                                <CheckboxGroup
-                                    name="dietaryRestrictions"
-                                    label="Food Allergies/Dietary Restrictions"
-                                    accentColor={"#f0f0f0"}
-                                    inputSx={tabletFormInputSx.select}
-                                    options={dietaryRestrictionsOptions.map(
-                                        option => ({
-                                            label: option,
-                                            value: option
-                                        })
-                                    )}
-                                    value={
-                                        Array.from(
-                                            values.dietaryRestrictions
-                                        ) || []
-                                    }
-                                    onChange={value =>
-                                        setFieldValue(
-                                            "dietaryRestrictions",
+                            <CheckboxGroup
+                                name="dietaryRestrictions"
+                                label="Food Allergies/Dietary Restrictions"
+                                accentColor="#26ed65"
+                                inputSx={tabletFormInputSx.select}
+                                required
+                                options={dietaryRestrictionsOptions.map(
+                                    option => ({ label: option, value: option })
+                                )}
+                                value={values.dietaryRestrictions}
+                                onChange={value =>
+                                    setFieldValue(
+                                        "dietaryRestrictions",
+                                        selectDietary(
+                                            values.dietaryRestrictions,
                                             value
                                         )
-                                    }
+                                    )
+                                }
+                                error={
+                                    !!touched.dietaryRestrictions &&
+                                    Boolean(errors.dietaryRestrictions)
+                                }
+                                helperText={
+                                    touched.dietaryRestrictions
+                                        ? String(
+                                              errors.dietaryRestrictions ?? ""
+                                          )
+                                        : ""
+                                }
+                            />
+                            {values.dietaryRestrictions.includes(
+                                OTHER_DIETARY_RESTRICTION
+                            ) && (
+                                <TextInput
+                                    name="otherDietaryRestrictions"
+                                    label="What are your other dietary restrictions?"
+                                    accentColor="#f0f0f0"
+                                    inputSx={tabletFormInputSx.text}
+                                    required
+                                    multiline
+                                    minRows={3}
+                                    value={values.otherDietaryRestrictions}
+                                    onChange={handleChange}
                                     error={
-                                        !!touched.dietaryRestrictions &&
-                                        Boolean(errors.dietaryRestrictions)
+                                        !!touched.otherDietaryRestrictions &&
+                                        Boolean(errors.otherDietaryRestrictions)
                                     }
                                     helperText={
-                                        !!touched.dietaryRestrictions
-                                            ? String(
-                                                  errors.dietaryRestrictions ||
-                                                      ""
-                                              )
+                                        touched.otherDietaryRestrictions
+                                            ? errors.otherDietaryRestrictions
                                             : ""
                                     }
+                                    inputProps={{ maxLength: 1000 }}
                                 />
-                                <Box sx={{ mt: 2 }}>
-                                    <TextInput
-                                        name="otherDietaryRestriction"
-                                        label=""
-                                        placeholderColor="rgba(255, 255, 255, 0.7)"
-                                        placeholder='If you selected "other" or need to provide more info about your selection, please specify here...'
-                                        accentColor="#f0f0f0"
-                                        inputSx={tabletFormInputSx.text}
-                                        multiline
-                                        minRows={3}
-                                        error={false}
-                                        value={values.otherDietaryRestrictions}
-                                        onChange={e =>
-                                            setFieldValue(
-                                                "otherDietaryRestrictions",
-                                                e.target.value
-                                            )
-                                        }
-                                        inputProps={{ maxLength: 500 }}
-                                    />
-                                </Box>
-                            </Box>
+                            )}
                         </Box>
                         <Box>
                             <AvatarCarousel
@@ -828,13 +677,7 @@ const Rsvp = () => {
                             }}
                         >
                             <Button
-                                onClick={() =>
-                                    router.push(
-                                        rsvpData?.response === "ACCEPTED"
-                                            ? "/profile"
-                                            : "/rsvp"
-                                    )
-                                }
+                                onClick={() => router.push("/profile")}
                                 sx={{
                                     padding: "16px 48px",
                                     background: "transparent",
@@ -895,11 +738,7 @@ const Rsvp = () => {
                                     }
                                 }}
                             >
-                                {submitting
-                                    ? "Submitting..."
-                                    : mode === "edit"
-                                      ? "Update"
-                                      : "Submit"}
+                                {submitting ? "Submitting..." : "Update"}
                             </Button>
                         </Box>
                     </Box>
@@ -927,144 +766,8 @@ const Rsvp = () => {
                     />
                 </Box>
             </Box>
-            {/* confirm dialog */}
-            <Dialog
-                open={showConfirmDialog}
-                onClose={handleConfirmCancel}
-                maxWidth="sm"
-                fullWidth
-                PaperProps={{
-                    sx: {
-                        background: "#111115", // Dark background
-                        border: "1px solid #2AFF00", // Neon Green border
-                        borderRadius: "24px",
-                        boxShadow: "0 0 40px rgba(42, 255, 0, 0.15)", // Green glow
-                        color: "white",
-                        overflow: "hidden"
-                    }
-                }}
-            >
-                {/* System Confirmation Header */}
-                <Box
-                    sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 1.5,
-                        pt: 3,
-                        pb: 1,
-                        color: "#2AFF00",
-                        fontFamily: '"Tsukimi Rounded", sans-serif',
-                        fontWeight: 700,
-                        fontSize: "18px",
-                        letterSpacing: "1px",
-                        textAlign: "center"
-                    }}
-                >
-                    MISSION CONTROL
-                </Box>
-
-                <DialogTitle
-                    sx={{
-                        fontFamily: '"Montserrat", sans-serif',
-                        fontSize: { xs: "20px", md: "24px" },
-                        fontWeight: 600,
-                        color: "white",
-                        textAlign: "center",
-                        padding: "0.5rem 2rem"
-                    }}
-                >
-                    Are you sure you would like to confirm?
-                </DialogTitle>
-
-                <DialogContent>
-                    <Typography
-                        sx={{
-                            fontFamily: '"Montserrat", sans-serif',
-                            fontSize: "14px",
-                            color: "#E0E0E0",
-                            textAlign: "center",
-                            lineHeight: 1.7,
-                            mt: 1
-                        }}
-                    >
-                        Because capacity and reimbursements are limited,
-                        confirming your spot reserves space and funding that
-                        cannot be reassigned later.
-                        <br />
-                        <br />
-                        Please only confirm if you genuinely believe you can
-                        attend.
-                    </Typography>
-                </DialogContent>
-
-                <DialogActions
-                    sx={{
-                        display: "flex",
-                        flexDirection: { xs: "column-reverse", md: "row" },
-                        justifyContent: "center",
-                        gap: 2,
-                        padding: "0 2rem 3rem",
-                        paddingBottom: 3,
-                        mt: 2
-                    }}
-                >
-                    <Button
-                        onClick={handleConfirmCancel}
-                        sx={{
-                            padding: "10px 24px",
-                            background: "transparent",
-                            border: "1px solid #FF6B6B",
-                            borderRadius: "50px",
-                            color: "#FF6B6B",
-                            fontFamily: '"Tsukimi Rounded", sans-serif',
-                            fontSize: "13px",
-                            fontWeight: 600,
-                            transition: "all 0.2s ease",
-                            width: { xs: "100%", md: "auto" },
-                            whiteSpace: "nowrap",
-                            "&:hover": {
-                                background: "rgba(255, 107, 107, 0.1)",
-                                borderColor: "#FF6B6B",
-                                boxShadow: "0 0 15px rgba(255, 107, 107, 0.2)"
-                            }
-                        }}
-                    >
-                        LET ME THINK AGAIN
-                    </Button>
-                    <Button
-                        onClick={handleConfirmConfirm}
-                        disabled={submitting}
-                        sx={{
-                            padding: "10px 24px",
-                            background: "transparent",
-                            border: "1px solid #2AFF00",
-                            borderRadius: "50px",
-                            color: "#2AFF00",
-                            fontFamily: '"Tsukimi Rounded", sans-serif',
-                            fontSize: "13px",
-                            fontWeight: 600,
-                            transition: "all 0.2s ease",
-                            width: { xs: "100%", md: "auto" },
-                            whiteSpace: "nowrap",
-                            "&:hover": {
-                                background: "rgba(42, 255, 0, 0.1)",
-                                borderColor: "#2AFF00",
-                                boxShadow: "0 0 15px rgba(42, 255, 0, 0.2)"
-                            },
-                            "&:disabled": {
-                                opacity: 0.5,
-                                borderColor: "#555",
-                                color: "#777"
-                            }
-                        }}
-                    >
-                        I CONFIRM I CAN ATTEND
-                    </Button>
-                </DialogActions>
-            </Dialog>
         </>
     );
 };
 
-export default Rsvp;
+export default ProfileSetup;

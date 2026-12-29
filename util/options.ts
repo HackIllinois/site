@@ -105,7 +105,14 @@ export const vcInvolvementOptions: string[] = [
 
 export const travelReimbursementOptions: string[] = ["Yes", "No"];
 
+export const shirtSizeOptions: string[] = ["XS", "S", "M", "L", "XL", "2XL"];
+
+/** Adonix does not count "None" as a restriction when it sets the food wave. */
+export const NO_DIETARY_RESTRICTIONS = "None";
+export const OTHER_DIETARY_RESTRICTION = "Other";
+
 export const dietaryRestrictionsOptions: string[] = [
+    NO_DIETARY_RESTRICTIONS,
     "Vegetarian",
     "Vegan",
     "Pescetarian",
@@ -121,5 +128,21 @@ export const dietaryRestrictionsOptions: string[] = [
     "Shellfish",
     "Fish",
     "Sesame",
-    "Other"
+    OTHER_DIETARY_RESTRICTION
+];
+
+/** The project interests a hacker can pick for their directory card. */
+export const directoryInterestOptions: string[] = [
+    "AI",
+    "Game Dev",
+    "Web3",
+    "Education",
+    "Biomedical Tech",
+    "AR/VR",
+    "Sustainability",
+    "FinTech",
+    "Fine Arts",
+    "Cybersecurity",
+    "Robotics",
+    "Audio Tech"
 ];

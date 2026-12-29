@@ -1,6 +1,6 @@
 export type WithId<Type> = Type & { id: string };
 
-export type MethodType = "GET" | "POST" | "PUT" | "DELETE";
+export type MethodType = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type FileType = "resume" | "photo" | "blobstore";
 
 export type AttendeeProfile = {
@@ -26,6 +26,8 @@ export type RSVPInfo = {
     emailSent: boolean;
     reimbursementValue: number;
     correctProChallenge: boolean;
+    /** This hacker's own deadline (ISO time). Null when there is none. */
+    rsvpDeadline?: string | null;
 };
 
 export type AcceptAdmissionRSVPRequest = {
@@ -34,6 +36,44 @@ export type AcceptAdmissionRSVPRequest = {
     avatarId: string;
     dietaryRestrictions: string[];
     shirtSize: string;
+    githubUsername?: string;
+};
+
+/** The answers of the RSVP flow, before they are sent to Adonix. */
+export type RsvpFormValues = ProfileFormInfo & {
+    githubUsername: string;
+    /** File name of a resume uploaded in this RSVP. Empty keeps the old one. */
+    resumeFileName: string;
+    joinDirectory: boolean | null;
+    directorySkill: string;
+    directoryInterests: string[];
+    lookingForTeam: boolean | null;
+};
+
+/** A travel booking, stored as a receipt in Adonix (/reimbursement/receipts/). */
+export type TravelBooking = {
+    id: string;
+    expenseDate: string;
+    requestedAmountCents: number;
+    originalFileName?: string;
+    /** Null until the file reached storage. */
+    uploadCompletedAt: string | null;
+    status: "pending" | "approved" | "rejected";
+};
+
+export type TravelBookingRequest = {
+    expenseDate: string;
+    requestedAmountCents: number;
+    contentType: string;
+    fileName: string;
+};
+
+/** The part of a hacker directory profile that the RSVP fills in. */
+export type DirectorySignup = {
+    roles: ["hacker"];
+    skills: string[];
+    interests: string[];
+    lookingForTeam: boolean;
 };
 
 export type UserAvatar = {

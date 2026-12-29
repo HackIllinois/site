@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
     Box,
     CircularProgress,
@@ -26,25 +26,12 @@ import {
 import Loading from "@/components/Loading/Loading";
 import { handleError } from "@/util/helpers";
 import ErrorSnackbar from "@/components/ErrorSnackbar/ErrorSnackbar";
-import { AvatarCarousel, type AvatarItem } from "./AvatarCarousel";
+import { AvatarCarousel } from "./AvatarCarousel";
+import { avatarItems, avatarUrlOf } from "./avatars";
 import { QRCodeSVG } from "qrcode.react";
 
 export default function Profile() {
     const router = useRouter();
-    const base =
-        "https://raw.githubusercontent.com/HackIllinois/adonix-metadata/refs/heads/main/avatars";
-
-    const avatarItems: AvatarItem[] = useMemo(
-        () => [
-            { id: "character1", src: `${base}/character1.png` },
-            { id: "character2", src: `${base}/character2.png` },
-            { id: "character3", src: `${base}/character3.png` },
-            { id: "character4", src: `${base}/character4.png` },
-            { id: "character5", src: `${base}/character5.png` }
-        ],
-        [base]
-    );
-
     const [mode, setMode] = useState<"profile" | "avatar">("profile");
     const [avatarId, setAvatarId] = useState("");
     const [draftAvatarId, setDraftAvatarId] = useState(avatarId);
@@ -59,7 +46,7 @@ export default function Profile() {
     const [userId, setUserId] = useState<string | null>(null);
     const [signOutPopupActive, setSignOutPopupActive] = useState(false);
 
-    const avatarUrl = `${base}/${avatarId}.png`;
+    const avatarUrl = avatarUrlOf(avatarId);
 
     const openAvatarPicker = () => {
         setDraftAvatarId(avatarId);

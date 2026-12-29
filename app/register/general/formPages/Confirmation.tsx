@@ -1,54 +1,8 @@
 "use client";
 
-import { Box, IconButton, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { montserrat } from "@/theme/fonts";
-import { trackClick } from "@/util/analytics";
-
-const SOCIAL_LINKS = {
-    instagram: "https://www.instagram.com/hackillinois/",
-    twitter: "https://twitter.com/hackillinois",
-    linkedin: "https://www.linkedin.com/company/hackillinois/"
-};
-
-const SocialIconButton = ({
-    href,
-    label,
-    network,
-    icon
-}: {
-    href: string;
-    label: string;
-    /** Short name for analytics, for example "instagram". */
-    network: string;
-    icon: string;
-}) => (
-    <IconButton
-        component="a"
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={label}
-        {...trackClick(`social_confirmation_${network}`)}
-        sx={{
-            width: 56,
-            height: 62,
-            p: 0,
-            borderRadius: 0,
-            transition: "transform 150ms ease",
-            "&:hover": {
-                backgroundColor: "transparent",
-                transform: "translateY(-2px)"
-            }
-        }}
-    >
-        <Box
-            component="img"
-            src={icon}
-            alt=""
-            sx={{ width: 56, height: 62, display: "block" }}
-        />
-    </IconButton>
-);
+import SocialLinks from "../components/SocialLinks";
 
 const Confirmation = () => {
     return (
@@ -132,26 +86,7 @@ const Confirmation = () => {
                     Stay tuned for more HackIllinois news on our social media!
                 </Typography>
 
-                <Box sx={{ display: "flex", gap: 2, zIndex: 1 }}>
-                    <SocialIconButton
-                        href={SOCIAL_LINKS.instagram}
-                        label="Instagram"
-                        network="instagram"
-                        icon="/registration/icons/instagram.svg"
-                    />
-                    <SocialIconButton
-                        href={SOCIAL_LINKS.linkedin}
-                        label="LinkedIn"
-                        network="linkedin"
-                        icon="/registration/icons/linkedin.svg"
-                    />
-                    <SocialIconButton
-                        href={SOCIAL_LINKS.twitter}
-                        label="X / Twitter"
-                        network="x"
-                        icon="/registration/icons/twitter.svg"
-                    />
-                </Box>
+                <SocialLinks placement="confirmation" />
             </Box>
         </Box>
     );

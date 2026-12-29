@@ -77,6 +77,13 @@ export function AvatarCarousel({
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            // Leave the arrow keys to a form field that has the focus.
+            if (
+                e.target instanceof Element &&
+                e.target.closest("input, textarea")
+            ) {
+                return;
+            }
             if (e.key === "ArrowLeft") go(-1);
             if (e.key === "ArrowRight") go(1);
         };

@@ -24,6 +24,8 @@ interface ResumeUploadProps {
     onUploadSuccess?: (fileName: string) => void | Promise<void>;
     error?: boolean;
     helperText?: string;
+    /** The form this is on, for analytics. */
+    location?: "registration" | "rsvp";
 }
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB (S3 limit)
@@ -37,7 +39,8 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
     fileName,
     onUploadSuccess,
     error: formikError = false,
-    helperText = ""
+    helperText = "",
+    location = "registration"
 }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
@@ -58,7 +61,7 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
 
         if (file.type !== "application/pdf") {
             track("resume_upload_failed", {
-                location: "registration",
+                location,
                 reason: "wrong_type"
             });
             setLocalError("Please upload a PDF file.");
@@ -67,7 +70,7 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
 
         if (file.size > MAX_FILE_SIZE) {
             track("resume_upload_failed", {
-                location: "registration",
+                location,
                 reason: "too_large"
             });
             setLocalError("File must be under 2 MB.");
@@ -79,7 +82,7 @@ const ResumeUpload: React.FC<ResumeUploadProps> = ({
 
         try {
             await uploadFile(file);
-            track("resume_uploaded", { location: "registration" });
+            track("resume_uploaded", { location });
             await onUploadSuccess?.(file.name);
         } catch {
             setLocalError("Upload failed. Please try again.");

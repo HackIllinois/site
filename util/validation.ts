@@ -4,18 +4,21 @@ import {
 } from "@/app/register/general/constants/registration";
 import {
     FIRST_HACKATHON_OPTION,
+    OTHER_DIETARY_RESTRICTION,
     OTHER_MAJOR_OPTION,
     OTHER_PLEASE_SPECIFY,
     OTHER_VC_PLEASE_SPECIFY,
     raceOptions,
     schoolOptions,
+    shirtSizeOptions,
     US_COUNTRY_OPTION
 } from "@/util/options";
 import { isValidPhoneNumber } from "@/util/helpers";
 import {
     ProfileFormInfo,
     RegistrationApplicationDraftBody,
-    RegistrationApplicationDraftBodyForm
+    RegistrationApplicationDraftBodyForm,
+    RsvpFormValues
 } from "@/util/types";
 import * as Yup from "yup";
 
@@ -566,23 +569,69 @@ export const validationSchemas = [
 
 export const profileValidationSchema = Yup.object({
     displayName: Yup.string()
+        .trim()
         .required("Display name is required")
         .max(100, "Display name cannot exceed 100 characters"),
     discordTag: Yup.string()
+        .trim()
         .required("Discord tag is required")
         .max(64, "Discord tag cannot exceed 64 characters"),
     shirtSize: Yup.string()
         .required("Shirt size is required")
-        .oneOf(
-            ["XS", "S", "M", "L", "XL", "2XL"],
-            "Please select a valid shirt size"
-        ),
-    dietaryRestrictions: Yup.array().of(Yup.string()),
-    otherDietaryRestrictions: Yup.string().max(
-        1000,
-        "Other dietary restrictions cannot exceed 1000 characters"
-    ),
+        .oneOf(shirtSizeOptions, "Please select a valid shirt size"),
+    dietaryRestrictions: Yup.array()
+        .of(Yup.string())
+        .min(1, 'Select your dietary restrictions, or "None"'),
+    otherDietaryRestrictions: Yup.string()
+        .trim()
+        .max(1000, "Other dietary restrictions cannot exceed 1000 characters")
+        .when("dietaryRestrictions", {
+            is: (selected?: string[]) =>
+                selected?.includes(OTHER_DIETARY_RESTRICTION),
+            then: schema =>
+                schema.required("Tell us your other dietary restrictions")
+        }),
     avatarId: Yup.string()
+});
+
+const DIRECTORY_MAX_INTERESTS = 5;
+
+const whenJoiningDirectory = <T extends Yup.Schema>(
+    schema: T,
+    required: (schema: T) => T
+) =>
+    schema.when("joinDirectory", {
+        is: true,
+        then: () => required(schema)
+    });
+
+export const rsvpDetailsSchema = profileValidationSchema.shape({
+    githubUsername: Yup.string()
+        .trim()
+        .required("GitHub username is required")
+        .matches(
+            /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i,
+            "Enter only your username, for example octocat"
+        ),
+    joinDirectory: Yup.boolean().nullable(),
+    directorySkill: whenJoiningDirectory(Yup.string().trim(), schema =>
+        schema
+            .required("Add one skill for your directory card")
+            .max(50, "Skill cannot exceed 50 characters")
+    ),
+    directoryInterests: whenJoiningDirectory(
+        Yup.array().of(Yup.string().required()),
+        schema =>
+            schema
+                .min(1, "Select at least one interest")
+                .max(
+                    DIRECTORY_MAX_INTERESTS,
+                    `Select up to ${DIRECTORY_MAX_INTERESTS} interests`
+                )
+    ),
+    lookingForTeam: whenJoiningDirectory(Yup.boolean().nullable(), schema =>
+        schema.required("Please select an option")
+    )
 });
 
 export const profileInitialValues: ProfileFormInfo = {
@@ -592,4 +641,14 @@ export const profileInitialValues: ProfileFormInfo = {
     dietaryRestrictions: [],
     otherDietaryRestrictions: "",
     avatarId: "character1"
+};
+
+export const rsvpInitialValues: RsvpFormValues = {
+    ...profileInitialValues,
+    githubUsername: "",
+    resumeFileName: "",
+    joinDirectory: null,
+    directorySkill: "",
+    directoryInterests: [],
+    lookingForTeam: null
 };

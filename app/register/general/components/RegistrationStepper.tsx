@@ -8,17 +8,22 @@ import {
 } from "@mui/material";
 import { stepConnectorClasses } from "@mui/material/StepConnector";
 import { manrope } from "@/theme/fonts";
-import { steps } from "../constants/registration";
+import { steps as registrationSteps } from "../constants/registration";
 import HorseIcon from "./HorseIcon";
 import { STEP_HORSE_POSE } from "./horsePaths";
 
 type RegistrationStepperProps = {
+    /** Defaults to the steps of the application form. */
+    steps?: readonly { id: string; name: string }[];
+    label?: string;
     currentStep: number;
     maxStep: number;
     onGoToStep: (step: number) => void;
 };
 
 const RegistrationStepper = ({
+    steps = registrationSteps,
+    label = "Registration progress",
     currentStep,
     maxStep,
     onGoToStep
@@ -26,7 +31,7 @@ const RegistrationStepper = ({
     const atEnd = currentStep === steps.length - 1;
 
     return (
-        <Box component="nav" aria-label="Registration progress">
+        <Box component="nav" aria-label={label}>
             <Stepper
                 component="ol"
                 role="list"

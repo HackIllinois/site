@@ -114,10 +114,12 @@ export type AnalyticsEvents = {
         attempts: number;
     };
     resume_upload_failed: {
-        location: "registration" | "profile_setup";
+        location: "registration" | "profile_setup" | "rsvp";
         reason: "wrong_type" | "too_large";
     };
-    resume_uploaded: { location: "registration" | "profile_setup" };
+    resume_uploaded: {
+        location: "registration" | "profile_setup" | "rsvp";
+    };
     pro_track_toggled: { checked: boolean };
     registration_submit_attempted: NoProps;
     /** Submit sent the applicant back to an earlier step that is not valid. */
@@ -157,11 +159,17 @@ export type AnalyticsEvents = {
     rsvp_decline_cancelled: NoProps;
     rsvp_declined: NoProps;
     rsvp_accept_started: NoProps;
-    profile_setup_viewed: { mode: "accept" | "edit" };
+    rsvp_step_viewed: { step: "decision" | "details" | "travel" | "share" };
+    /** `fields` holds field names only, never values. */
+    rsvp_validation_failed: { step: "details" | "travel"; fields: string[] };
+    rsvp_booking_uploaded: NoProps;
+    rsvp_booking_upload_failed: {
+        reason: "wrong_type" | "too_large" | "error";
+    };
+    rsvp_directory_published: { outcome: "success" | "error" };
+    profile_setup_viewed: NoProps;
     /** `fields` holds field names only, never values. */
     profile_setup_validation_failed: { fields: string[] };
-    rsvp_confirm_shown: NoProps;
-    rsvp_confirm_cancelled: NoProps;
     rsvp_accepted: NoProps;
     profile_updated: NoProps;
     qr_shown: NoProps;
@@ -202,6 +210,10 @@ export type CtaId =
     | "registration_login_retry"
     | "confirmation_challenge"
     | "profile_edit"
+    | "rsvp_copy_caption"
+    | "rsvp_download_image"
+    | "rsvp_open_linkedin"
+    | "rsvp_open_profile"
     | "legal_contact_email";
 
 /** Ids for trackSection(). Add a line here for a new section. */
