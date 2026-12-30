@@ -8,13 +8,151 @@
 }
 .hero {
     position: relative;
+    overflow: hidden;
     min-height: 840px;
     height: 84.375vw;
     max-height: 1350px;
-    background: url("/prizes/frontier/scenery/hero.webp") center top / 100% 100%
-        no-repeat;
+    background: #c4845a;
+}
+.scene {
+    position: absolute;
+    inset: 0;
+    background: url("/prizes/frontier/scenery/ground.webp") center top / 100%
+        100% no-repeat;
+    container-type: size;
+    pointer-events: none;
+}
+.wagon {
+    position: absolute;
+    z-index: 0;
+    // Starts tucked behind the right rock, matching the Figma present-mode
+    // pass: emerge onto the trail, hold, then park partly off the left edge.
+    // 38.77% is the sand line in the painting, so the wheels stay on the
+    // trail when the hero is taller or wider than the artwork.
+    bottom: 38.77%;
+    left: 70%;
+    width: 17%;
+    aspect-ratio: 670 / 805;
+    // Contact shadow follows the sprite's alpha. The offset scales with the
+    // scene, so a phone-sized wagon does not hover above its own shadow.
+    filter: drop-shadow(0 1.15cqi 0.7cqi rgba(42, 16, 8, 0.42));
+    animation: wagon-roll 8s linear 0.4s forwards;
+}
+.rock {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: url("/prizes/frontier/scenery/ground.webp") center top / 100%
+        100% no-repeat;
+    // Right rock and tree only. The trail stays open so the wagon can leave.
+    clip-path: polygon(
+        78% 33%,
+        100% 28%,
+        100% 100%,
+        61% 100%,
+        63% 82%,
+        66% 70%,
+        72% 58%,
+        74% 48%,
+        76% 40%
+    );
+}
+.wagonBody {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+// The rim stays on the body. Each opening is the painted inner tire.
+// The spokes turn on the axle; the opening does not, so a spoke cannot
+// leave the tire. clip-path clips the rotated sprite; overflow does not.
+// Spin matches the roll: four wagon-widths of travel, counterclockwise.
+.spokeClip {
+    position: absolute;
+    overflow: hidden;
+    clip-path: ellipse(50% 50% at 50% 50%);
+}
+.spoke {
+    position: absolute;
+    transform-origin: center;
+    animation: wheel-spin 8s linear 0.4s forwards;
+}
+.spokeClipLeft {
+    left: 5.075%;
+    top: 66.087%;
+    width: 10.149%;
+    height: 30.807%;
+    --spin: -936deg;
+    .spoke {
+        left: -195.588%;
+        top: -26.613%;
+        width: 482.353%;
+        height: 132.258%;
+    }
+}
+.spokeClipMiddle {
+    left: 24.478%;
+    top: 67.329%;
+    width: 17.313%;
+    height: 30.807%;
+    --spin: -898deg;
+    .spoke {
+        left: -108.621%;
+        top: -32.661%;
+        width: 296.552%;
+        height: 138.71%;
+    }
+}
+.spokeClipRight {
+    left: 75.97%;
+    top: 68.944%;
+    width: 19.104%;
+    height: 26.584%;
+    --spin: -1105deg;
+    // The wagon side covers the top of this wheel. The cut stays put.
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0 43.46%,
+        #000 43.46%
+    );
+    mask-image: linear-gradient(to bottom, transparent 0 43.46%, #000 43.46%);
+    .spoke {
+        left: -73.438%;
+        top: -24.299%;
+        width: 220.312%;
+        height: 131.776%;
+    }
+}
+@keyframes wagon-roll {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    24% {
+        transform: translate3d(-18cqi, 0, 0);
+    }
+    46% {
+        transform: translate3d(-18cqi, 0, 0);
+    }
+    100% {
+        transform: translate3d(-71cqi, 0, 0);
+    }
+}
+@keyframes wheel-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    24% {
+        transform: rotate(calc(var(--spin) * 0.3));
+    }
+    46% {
+        transform: rotate(calc(var(--spin) * 0.3));
+    }
+    100% {
+        transform: rotate(var(--spin));
+    }
 }
 .signpost {
+    z-index: 2;
     position: absolute;
     top: 15%;
     left: 10%;
@@ -42,6 +180,7 @@
         -webkit-text-stroke: 2px #3d2b54;
         paint-order: stroke fill;
         text-shadow: 0 4px #3d2b54;
+        text-wrap: balance;
         transform: rotate(2deg);
         scroll-margin-top: 80px;
     }
@@ -63,6 +202,8 @@
         position: absolute;
         left: 0;
         right: 0;
+        isolation: isolate;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -71,29 +212,106 @@
         line-height: 1;
         color: #342344;
         text-decoration: none;
+        text-wrap: balance;
+        --tilt: 0deg;
+        transform: rotate(var(--tilt));
+        transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+        &:active {
+            transform: rotate(var(--tilt)) scale(0.96);
+        }
         &:first-child {
+            --tilt: -5deg;
             top: 25.6%;
             height: 11.3%;
-            transform: rotate(-5deg);
+            clip-path: polygon(6% 8%, 96% 0, 100% 78%, 8% 100%);
         }
         &:nth-child(2) {
+            --tilt: 5deg;
             top: 40.4%;
             height: 11.5%;
-            transform: rotate(5deg);
+            clip-path: polygon(0 12%, 94% 0, 100% 86%, 4% 100%);
         }
         &:nth-child(3) {
+            --tilt: -7deg;
             top: 57.4%;
             height: 14.7%;
-            transform: rotate(-7deg);
+            clip-path: polygon(2% 6%, 98% 0, 100% 88%, 0 100%);
         }
         // The lowest board fades out towards the bottom of the artwork.
         &:nth-child(4) {
             top: 76.4%;
             height: 16.2%;
+            clip-path: polygon(4% 4%, 97% 0, 100% 92%, 2% 100%);
         }
-        &:hover {
-            color: #771b3c;
-            text-decoration: underline;
+        // A brighter copy of this board, clipped to the link. The text paints
+        // above ::before, so the letters stay dark on the lit wood.
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 100%;
+            background: url("/prizes/frontier/navigation/signpost.webp")
+                center / 100% 100% no-repeat;
+            z-index: -1;
+            filter: brightness(1.35) saturate(1.12);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        // Lantern pool on the board face. Painted under the letters.
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 8% 14%;
+            border-radius: 46%;
+            background: radial-gradient(
+                ellipse at 50% 42%,
+                rgba(255, 214, 140, 0.9),
+                rgba(255, 150, 70, 0.28) 48%,
+                transparent 74%
+            );
+            mix-blend-mode: screen;
+            opacity: 0;
+            z-index: -1;
+            pointer-events: none;
+            transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        &:first-child::before {
+            top: calc(100% * -25.6 / 11.3);
+            height: calc(100% * 100 / 11.3);
+        }
+        &:nth-child(2)::before {
+            top: calc(100% * -40.4 / 11.5);
+            height: calc(100% * 100 / 11.5);
+        }
+        &:nth-child(3)::before {
+            top: calc(100% * -57.4 / 14.7);
+            height: calc(100% * 100 / 14.7);
+        }
+        &:nth-child(4)::before {
+            top: calc(100% * -76.4 / 16.2);
+            height: calc(100% * 100 / 16.2);
+        }
+        &:focus,
+        &:focus-visible {
+            color: #1c1020;
+            text-decoration: none;
+            text-shadow: 0 0 16px rgba(255, 244, 210, 1);
+            &::before,
+            &::after {
+                opacity: 1;
+            }
+        }
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                color: #1c1020;
+                text-decoration: none;
+                text-shadow: 0 0 16px rgba(255, 244, 210, 1);
+                &::before,
+                &::after {
+                    opacity: 1;
+                }
+            }
         }
         &:focus-visible {
             border-radius: 10px;
@@ -110,7 +328,9 @@
     max-width: 1000px;
     margin: 0 auto;
     padding: 0 0 115px;
-    scroll-margin-top: 35px;
+    // The MLH badge hangs below the bar. Extra margin keeps a jumped heading
+    // under that badge, including Company Prizes at 390px.
+    scroll-margin-top: 48px;
 }
 .sectionHeading {
     text-align: center;
@@ -122,9 +342,9 @@
         -webkit-text-stroke: 2px #6a6a6a;
         paint-order: stroke fill;
         text-shadow: 0 4px #3d2b54;
+        text-wrap: balance;
         padding-bottom: 16px;
         margin-bottom: 14px;
-        scroll-margin-top: 30px;
         &::after {
             content: "";
             display: block;
@@ -145,10 +365,15 @@
 .prize {
     text-align: center;
     min-width: 0;
+    // A lone card would otherwise sit in the left column of the two-column grid.
+    &:only-child {
+        grid-column: 1 / -1;
+    }
     h3 {
         font-family: var(--condensed);
         text-transform: uppercase;
         font-size: clamp(23px, 2.5vw, 32px);
+        text-wrap: balance;
         min-height: 2.5em;
         display: flex;
         align-items: flex-end;
@@ -173,13 +398,13 @@
     width: 74%;
     grid-area: 1 / 1;
     align-self: start;
-    margin: 32% 0 14% 26%;
-    min-height: 150px;
-    padding: 22px 18px;
+    margin: 24% 0 0 26%;
+    min-height: 46%;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
+    gap: 8px;
     color: #321f1d;
     background: #d4a887;
     box-shadow: inset 0 0 0 3px #6d4939;
@@ -212,9 +437,10 @@
         2% 12%,
         0 4%
     );
-    font-size: 16px;
+    font-size: clamp(12px, 1.35vw, 16px);
     font-weight: 700;
-    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
     overflow-wrap: anywhere;
     p {
         margin: 0;
@@ -230,30 +456,53 @@
     border-radius: 4px;
     font-weight: 700;
     text-decoration: none;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
     &:hover {
         text-decoration: underline;
+    }
+    &:active {
+        transform: scale(0.96);
     }
 }
 @media (max-width: 650px) {
     .hero {
         height: 780px;
         min-height: 0;
-        background-size: auto 100%;
-        background-position: 40% top;
+    }
+    .scene {
+        inset: auto;
+        top: 0;
+        height: 100%;
+        width: auto;
+        aspect-ratio: 1280 / 1080;
+        left: 40%;
+        transform: translateX(-40%);
+        background-size: 100% 100%;
+    }
+    .wagon {
+        // The phone scene is cropped, so the desktop rock tuck would put the
+        // wagon past the right edge. Park it beside the sign instead.
+        left: 51%;
     }
     .signpost {
-        width: 250px;
-        left: calc(50% - 125px);
+        // Leave a clear strip of trail on the right for the parked wagon.
+        // The width tracks that strip, so a 320px phone still shows the
+        // wagon instead of a sliver past a centered post.
+        width: min(250px, calc(40vw + 56px));
+        left: 16px;
         top: 120px;
         h1 {
-            font-size: 34px;
+            font-size: clamp(26px, 8vw, 34px);
         }
     }
     .cue {
-        font-size: 15px;
+        width: 100%;
+        left: 0;
+        top: -8%;
+        font-size: 14px;
     }
     .navigation a {
-        font-size: 26px;
+        font-size: clamp(18px, 5.5vw, 26px);
     }
     .trail {
         padding: 0 24px 90px;
@@ -276,10 +525,36 @@
     .barrel {
         max-width: 320px;
     }
+    .rewardSign {
+        margin-top: 22%;
+        padding: 8px 10px;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 1.25;
+    }
+    .section {
+        scroll-margin-top: 52px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     :global(html):has(.page) {
         scroll-behavior: auto;
+    }
+    .wagon,
+    .spoke {
+        animation: none;
+    }
+    .navigation a,
+    .navigation a::before,
+    .navigation a::after,
+    .backToTop {
+        transition: none;
+    }
+    .navigation a:active {
+        transform: rotate(var(--tilt));
+    }
+    .backToTop:active {
+        transform: none;
     }
 }
