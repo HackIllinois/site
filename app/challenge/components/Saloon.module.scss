@@ -109,7 +109,7 @@
     font-size: clamp(1.7rem, 5vw, 2.6rem);
     color: var(--brass-light);
     text-align: center;
-    margin: 0 0 8px;
+    margin: 0 0 20px;
     text-shadow: 0 2px 0 var(--wood-900);
 
     &::before,
@@ -148,7 +148,7 @@
 }
 
 .section {
-    margin-top: 96px;
+    margin-top: 80px;
     scroll-margin-top: 96px;
 }
 
@@ -675,7 +675,7 @@
     font-family: var(--font-sign);
     font-weight: 400;
     font-size: 1.45rem;
-    margin: 0 0 12px;
+    margin: 0 0 24px;
     padding-bottom: 8px;
     border-bottom: 2px solid rgba(43, 26, 16, 0.25);
 
@@ -732,7 +732,7 @@
 
 .crew {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 
     @media (max-width: 700px) {
@@ -750,7 +750,7 @@
         font-family: var(--font-sign);
         font-weight: 400;
         font-size: 1.3rem;
-        margin: 0 0 4px;
+        margin: 0 0 12px;
     }
 
     dl {
@@ -771,16 +771,10 @@
     }
 }
 
-.crewTag {
-    display: inline-block;
-    font-family: var(--font-type);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--chip-green);
-    color: var(--cream);
+.tierSummary {
+    grid-column: 1 / -1;
+    margin-bottom: 16px;
+    background: rgba(251, 241, 220, 0.28);
 }
 
 .crewCardLocked {
@@ -792,10 +786,6 @@
         rgba(43, 26, 16, 0.05) 0 10px,
         transparent 10px 20px
     );
-
-    .crewTag {
-        background: var(--ink-soft);
-    }
 }
 
 .tableWrap {
@@ -873,13 +863,19 @@
 
 .chips {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
-    margin-top: 8px;
+    width: 100%;
+    max-width: 720px;
+    margin: 24px auto 28px;
 
     @media (max-width: 700px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.tierDetails {
+    margin-top: 20px;
 }
 
 .chipItem {
@@ -955,6 +951,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     align-items: start;
+    margin-bottom: 24px;
 
     @media (max-width: 900px) {
         grid-template-columns: minmax(0, 1fr);

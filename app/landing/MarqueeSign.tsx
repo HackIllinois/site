@@ -9,9 +9,10 @@ import styles from "../page.module.scss";
 const SWAP_MS = 1000;
 
 /**
- * The marquee sign, alternating between its two bulb patterns. The second
- * pattern is an overlay holding only the bulbs that differ (mostly
- * transparent, so it is small), and only its visibility is toggled. The
+ * The marquee sign (Figma: HackIllinois 2027 Website, SIGN 3367:2376),
+ * alternating between its own bulbs and the flickered pattern (team library,
+ * Group 292). That pattern is an overlay of just the bulb discs, and only its
+ * visibility is toggled, the same swap the mobile sign uses. The
  * timer runs only while the sign is on screen and the tab is visible, and
  * only this component re-renders on each swap.
  */
@@ -31,9 +32,9 @@ export default function MarqueeSign({ children }: { children: ReactNode }) {
 
     return (
         <div ref={ref} className={styles.signLayer}>
-            <SequenceImage name="marquee-sign" sizes="70vw" priority />
+            <SequenceImage name="desktop-sign" sizes="70vw" priority />
             <SequenceImage
-                name="marquee-sign-bulbs"
+                name="desktop-sign-bulbs"
                 className={styles.signAlternate}
                 style={{ visibility: alternate ? "visible" : "hidden" }}
             />

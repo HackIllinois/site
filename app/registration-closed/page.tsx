@@ -78,12 +78,16 @@ const RegistrationClosed = () => {
                             mb: 4
                         }}
                     >
-                        Registration for HackIllinois 2026 is now closed. If you
+                        Registration for HackIllinois 2027 is now closed. If you
                         applied, look out for an email from us on the status of
                         your application.
                     </Typography>
 
-                    <GradientButton text="BACK TO HOMEPAGE" link="/" />
+                    <GradientButton
+                        text="BACK TO HOMEPAGE"
+                        link="/"
+                        trackId="home_from_unavailable"
+                    />
                 </Box>
             </Box>
         </Box>

@@ -11,7 +11,7 @@ export const saloonSlices = [
     "bg-saloon-1",
     "bg-saloon-2",
     "bg-saloon-3",
-    "bg-saloon-4"
+    "bg-saloon-4-clean"
 ] as const;
 
 type Slice = (typeof desertSlices)[number] | (typeof saloonSlices)[number];

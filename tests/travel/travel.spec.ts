@@ -4,6 +4,13 @@ import { join } from "node:path";
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/travel");
+    // The map loads just after the page does, replacing an empty placeholder.
+    // Wait for it so no test measures or clicks the placeholder mid-swap.
+    await expect(
+        page
+            .getByLabel("United States reimbursement map", { exact: true })
+            .locator("path[aria-label]")
+    ).toHaveCount(51, { timeout: 15000 });
 });
 
 test("the site navbar stays at the top past the travel scene", async ({
@@ -74,13 +81,30 @@ test("ticket exposes existing international caps and closes with Escape", async 
         name: "International reimbursement rates"
     });
     await expect(panel).toBeVisible();
-    await expect(panel).toContainText("Waterloo (Canada)");
-    await expect(panel).toContainText("$350");
-    for (const location of ["Singapore", "China", "India", "UK"]) {
-        await expect(panel.getByText(location, { exact: true })).toBeVisible();
+    const rates = JSON.parse(
+        readFileSync(
+            join(
+                process.cwd(),
+                "app/travel/reimbursement-data/international-rates.json"
+            ),
+            "utf8"
+        )
+    );
+    expect(Object.keys(rates)).toEqual([
+        "Waterloo (Canada)",
+        "Singapore",
+        "China",
+        "India",
+        "UK",
+        "Not listed"
+    ]);
+    for (const amount of Object.values(rates)) {
+        expect(amount).toBeGreaterThan(0);
     }
-    await expect(panel).toContainText("$500");
-    await expect(panel).toContainText("Not listed");
+    await expect(panel.locator("dt")).toHaveText(Object.keys(rates));
+    await expect(panel.locator("dd")).toHaveText(
+        Object.values(rates).map(amount => `$${amount}`)
+    );
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(ticket).toBeFocused();

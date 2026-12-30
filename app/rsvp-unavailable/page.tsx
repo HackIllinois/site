@@ -84,7 +84,11 @@ const RSVPUnavailable = () => {
                         ready.
                     </Typography>
 
-                    <GradientButton text="BACK TO HOMEPAGE" link="/" />
+                    <GradientButton
+                        text="BACK TO HOMEPAGE"
+                        link="/"
+                        trackId="home_from_unavailable"
+                    />
                 </Box>
             </Box>
         </Box>

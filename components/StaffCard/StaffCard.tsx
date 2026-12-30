@@ -52,6 +52,8 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                     pl="1px"
                     src={photoSrc || DEFAULT_MENTOR_IMAGE_URL}
                     alt={`Picture of ${name}`}
+                    loading="lazy"
+                    decoding="async"
                     onError={event => {
                         event.currentTarget.src = DEFAULT_MENTOR_IMAGE_URL;
                     }}

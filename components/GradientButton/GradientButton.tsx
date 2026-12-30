@@ -1,3 +1,4 @@
+import { CtaId, trackClick } from "@/util/analytics";
 import { Box, Button } from "@mui/material";
 import Link from "next/link";
 
@@ -5,12 +6,15 @@ type GradientButtonProps = {
     text: string;
     link: string;
     external?: boolean;
+    /** Analytics id for a click on the button. */
+    trackId?: CtaId;
 };
 
 export const GradientButton = ({
     text,
     link,
-    external
+    external,
+    trackId
 }: GradientButtonProps) => {
     return (
         <Link
@@ -19,6 +23,7 @@ export const GradientButton = ({
             {...(external
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
+            {...(trackId ? trackClick(trackId) : {})}
         >
             <Box
                 sx={{

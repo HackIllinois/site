@@ -1,6 +1,13 @@
+import { identifyFromJwt, track } from "./analytics";
 import { API_BASE_URL } from "./api-config";
 import { APIError } from "./error";
 import { handleError } from "./helpers";
+import {
+    REFERRAL_PARAM,
+    captureReferralCode,
+    clearReferralCode,
+    pendingReferralCode
+} from "./referral";
 import {
     AcceptAdmissionRSVPRequest,
     AttendeeProfile,
@@ -36,6 +43,7 @@ export async function getAuthToken(): Promise<string | null> {
     });
     if (response.ok) {
         const data = await response.json();
+        if (typeof data.jwt === "string") identifyFromJwt(data.jwt);
         return data.jwt;
     }
     return null;
@@ -61,7 +69,12 @@ export function authenticate(provider: AuthProvider = "google"): void {
     if (typeof window !== "undefined") {
         sessionStorage.setItem(AUTH_PROVIDER_KEY, provider);
 
-        const callbackUrl = `${window.location.origin}${window.location.pathname}`;
+        // The callback URL has no query string, so keep a referral code in
+        // the cookie and put it back on the URL.
+        const referralCode = captureReferralCode();
+        const callbackUrl =
+            `${window.location.origin}${window.location.pathname}` +
+            (referralCode ? `?${REFERRAL_PARAM}=${referralCode}` : "");
 
         const authUrl = `${API_BASE_URL}/auth/login/${provider}/?redirect=${encodeURIComponent(callbackUrl)}`;
         window.location.replace(authUrl);
@@ -94,6 +107,8 @@ export async function requestv2(
         responseJSON.error == "TokenExpired" ||
         responseJSON.error == "NoToken"
     ) {
+        // "NoToken" is a visitor who never signed in, not an expired sign-in.
+        if (responseJSON.error !== "NoToken") track("auth_session_expired");
         sessionStorage.removeItem("token");
         authenticate(getStoredAuthProvider());
         throw responseJSON;
@@ -106,11 +121,42 @@ export async function requestv2(
     return responseJSON;
 }
 
+// The answer for a code is final, so one request for each page load is enough.
+let referralClaimStarted = false;
+
+/**
+ * Tells Adonix that the signed-in visitor came through a referral link, if
+ * they did (see util/referral.ts). Call it when the visitor is signed in.
+ *
+ * It never throws and never sends the visitor to sign in: a referral must not
+ * get in the way of registration. It does not use requestv2 for that reason.
+ */
+export async function claimPendingReferral(): Promise<void> {
+    if (referralClaimStarted) return;
+    const code = pendingReferralCode();
+    if (!code) return;
+    referralClaimStarted = true;
+    try {
+        const response = await fetch(API_BASE_URL + "/referral/claim/", {
+            method: "POST",
+            mode: "cors",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+        });
+        // Adonix answered for this code (it keeps the first claim only, and
+        // ignores a code that is unknown or off), so there is nothing to send
+        // again. On an error, the cookie stays for the next visit.
+        if (response.ok) clearReferralCode();
+    } catch {
+        // Ignore: the cookie stays for the next visit.
+    }
+}
+
 export async function loadChallengeStatus(): Promise<ChallengeStatus> {
     return await requestv2("GET", "/registration/challenge/");
 }
 
-// Downloads the applicant's assigned Saloon Rush floor plan as world.json.
 export async function downloadChallengeWorld(
     tier: ChallengeTier
 ): Promise<void> {
@@ -136,7 +182,7 @@ export async function downloadChallengeWorld(
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "world.json";
+    link.download = `world-tier-${tier}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -170,6 +216,7 @@ export async function submitChallenge(
         responseJSON.error == "TokenExpired" ||
         responseJSON.error == "NoToken"
     ) {
+        if (responseJSON.error !== "NoToken") track("auth_session_expired");
         sessionStorage.removeItem("token");
         authenticate(getStoredAuthProvider());
         throw responseJSON;
@@ -204,7 +251,9 @@ export async function loadDraft() {
     };
 }
 
-export async function submitDraft(body: RegistrationApplicationDraftBody) {
+export async function submitDraft(
+    body: RegistrationApplicationDraftBody
+): Promise<RegistrationApplicationSubmitted> {
     return await requestv2("POST", "/registration/submit", body);
 }
 
@@ -295,8 +344,7 @@ export async function getJudges(): Promise<JudgeProfile[]> {
 }
 
 export async function getUserInfo(): Promise<UserInfo> {
-    const res = await requestv2("GET", "/user").catch(handleError);
-    return res as UserInfo;
+    return await requestv2("GET", "/user");
 }
 
 async function requestDevApi<T>(

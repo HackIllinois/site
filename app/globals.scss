@@ -4,6 +4,14 @@
     box-sizing: border-box;
 }
 
+@font-face {
+    font-family: "Ultra";
+    src: url("/frontier/fonts/ultra.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* Keep fragment targets and focused controls below the fixed navbar. */
 html {
     scroll-padding-top: var(--navbar-clearance);
@@ -26,9 +34,9 @@ body {
         --navbar-clearance: 68px;
     }
 
-    /* Shared site footer palette (warm canyon/wood Frontier theme). */
-    --footer-bg-from: #983723;
-    --footer-bg-to: #a5372f;
+    /* Site footer: glass bar uses page art behind it; links stay warm peach. */
+    --footer-glass-scrim: 0.1;
+    --footer-backing: #000;
     --footer-link: #ffd8b3;
     --footer-link-hover: #ffe8d0;
 
@@ -122,6 +130,55 @@ body {
     overflow: clip;
     padding-right: 0 !important;
     font-family: "Montserrat", sans-serif;
+}
+
+/* Frontier landing: footer is a sibling after full-bleed art — overlap so glass
+   blurs the cave/saloon art, not empty body black. */
+body[data-site-layout="frontier"] {
+    background-color: #19130c;
+    --footer-backing: #19130c;
+}
+
+body[data-site-route="/challenge"] {
+    --footer-backing: #302216;
+}
+
+/* Registration pages have a full-page background, so the glass footer sits
+   directly on it and the solid backing band is not rendered. */
+body[data-site-route^="/register/"] #site-footer-backing {
+    display: none;
+}
+
+body[data-site-route="/job-board"] {
+    background-color: #492a15;
+    --footer-backing: #302216;
+}
+
+body[data-site-route="/prizes"] {
+    --footer-backing: #dca67b;
+}
+
+body[data-site-route="/travel"] {
+    --footer-backing: #a53b20;
+}
+
+body[data-site-route="/legal"] {
+    --footer-backing: #1e0431;
+}
+
+@media (max-width: 767.98px) {
+    body[data-site-route="/"] #site-footer {
+        margin-top: 0;
+    }
+
+    body[data-site-layout="frontier"] #site-footer {
+        margin-top: 0;
+    }
+}
+
+body[data-site-layout="frontier"] #site-footer {
+    position: relative;
+    z-index: 25;
 }
 
 a {

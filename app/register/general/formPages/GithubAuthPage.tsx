@@ -3,6 +3,7 @@
 import Loading from "@/components/Loading/Loading";
 import RegistrationBackground from "@/components/RegistrationBackground/RegistrationBackground";
 import { registrationBackgrounds } from "@/modules/RegistrationBackgrounds";
+import { track, trackClick } from "@/util/analytics";
 import { authenticate, devLogin, getDevUsers } from "@/util/api";
 import { LOCAL_AUTH_ENABLED } from "@/util/api-config";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
@@ -38,6 +39,7 @@ const authButtonSx = {
 };
 
 const REDIRECT_ATTEMPTED_KEY = "googleAuthRedirectAttempted";
+const INCOMPLETE_SIGN_IN = "Sign in could not be completed. Please try again.";
 
 type LocalSignInMode = "existing" | "fresh";
 
@@ -62,7 +64,7 @@ const GithubAuthPage = ({
                 : `Sign in error: ${errorParam}. Please try again.`;
         }
         if (sessionStorage.getItem(REDIRECT_ATTEMPTED_KEY)) {
-            return "Sign in could not be completed. Please try again.";
+            return INCOMPLETE_SIGN_IN;
         }
         return "";
     });
@@ -75,6 +77,15 @@ const GithubAuthPage = ({
         const urlParams = new URLSearchParams(window.location.search);
         const errorParam = urlParams.get("error");
         if (errorParam || sessionStorage.getItem(REDIRECT_ATTEMPTED_KEY)) {
+            // The visitor came back from Google without a sign-in.
+            track("login_failed", {
+                reason:
+                    errorParam === "access_denied"
+                        ? "cancelled"
+                        : errorParam
+                          ? "provider_error"
+                          : "not_completed"
+            });
             return;
         }
 
@@ -138,6 +149,12 @@ const GithubAuthPage = ({
 
     if (!LOCAL_AUTH_ENABLED) {
         if (signInError) {
+            const canOpenOfficialRegistration =
+                signInError === INCOMPLETE_SIGN_IN &&
+                typeof window !== "undefined" &&
+                window.location.pathname === "/register/general" &&
+                window.location.hostname.endsWith(".systems-f4f.workers.dev");
+
             return (
                 <Box
                     sx={{
@@ -152,15 +169,27 @@ const GithubAuthPage = ({
                     }}
                 >
                     <Alert severity="error" sx={{ mb: 3, maxWidth: 500 }}>
-                        {signInError}
+                        {canOpenOfficialRegistration
+                            ? "Sign in could not be completed. Your browser may be blocking the preview’s sign-in cookie."
+                            : signInError}
                     </Alert>
                     <Button
                         variant="contained"
                         onClick={handleRetryGoogleAuth}
                         sx={authButtonSx}
+                        {...trackClick("registration_login_retry")}
                     >
                         Try signing in with Google again
                     </Button>
+                    {canOpenOfficialRegistration && (
+                        <Button
+                            href="https://register.hackillinois.org/register"
+                            variant="contained"
+                            sx={{ ...authButtonSx, mt: 2 }}
+                        >
+                            Open official registration
+                        </Button>
+                    )}
                 </Box>
             );
         }
@@ -179,6 +208,8 @@ const GithubAuthPage = ({
             <RegistrationBackground
                 background={registrationBackgrounds.auth}
                 next={registrationBackgrounds.personal_info}
+                shadeColor="#35113F"
+                shadeOpacity={0.65}
             />
             <Box
                 sx={{
@@ -218,174 +249,6 @@ const GithubAuthPage = ({
                     <br />
                     Apply by the priority deadline for priority consideration.
                 </Typography>
-
-                {/* Priority and final deadline boxes */}
-                {/* <Box
-                    sx={{
-                        width: {
-                            xs: "100%",
-                            sm: "80vw",
-                            md: "716px"
-                        },
-                        maxWidth: "716px",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "24px",
-                        mb: "26px"
-                    }}
-                >
-                    <Box
-                        sx={{
-                            minHeight: { xs: "auto", md: "103px" },
-                            borderRadius: { xs: "15px", md: "67px" },
-                            px: { xs: 3, md: 4 },
-                            py: 3,
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            background:
-                                "linear-gradient(90deg, rgba(163,21,214,0.6) 0%, rgba(253,171,96,0.6) 51.44%, rgba(163,21,214,0.6) 100%)"
-                        }}
-                    >
-                        {mechathonMessage ? (
-                            <>
-                                <Typography
-                                    sx={{
-                                        fontFamily: "Montserrat",
-                                        fontWeight: 700,
-                                        fontSize: {
-                                            xs: "14px",
-                                            sm: "16px",
-                                            md: "20px"
-                                        },
-                                        lineHeight: "100%",
-                                        textAlign: "center",
-                                        textWrap: "balance",
-                                        mb: "12px",
-                                        color: "white"
-                                    }}
-                                >
-                                    ONLY MECHATHON* REGISTRATION IS OPEN
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        fontFamily: "Montserrat",
-                                        fontWeight: 700,
-                                        fontSize: {
-                                            xs: "14px",
-                                            sm: "16px",
-                                            md: "20px"
-                                        },
-                                        lineHeight: "100%",
-                                        textAlign: "center",
-                                        mb: "12px",
-                                        color: "white"
-                                    }}
-                                >
-                                    PRIORITY DEADLINE: Feb 10th, 2026
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        fontFamily: "Montserrat",
-                                        fontWeight: 500,
-                                        fontStyle: "italic",
-                                        fontSize: { xs: "14px", md: "16px" },
-                                        lineHeight: "100%",
-                                        textAlign: "center",
-                                        color: "white"
-                                    }}
-                                >
-                                    *Mechathon is the HackIllinois hardware
-                                    track hosted by John Deere.
-                                </Typography>
-                            </>
-                        ) : (
-                            <>
-                                <Typography
-                                    sx={{
-                                        fontFamily: "Montserrat",
-                                        fontWeight: 700,
-                                        fontSize: {
-                                            xs: "14px",
-                                            sm: "16px",
-                                            md: "20px"
-                                        },
-                                        lineHeight: "100%",
-                                        textAlign: "center",
-                                        mb: "12px",
-                                        color: "white"
-                                    }}
-                                >
-                                    PRIORITY DEADLINE: Jan 4th, 2026
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        fontFamily: "Montserrat",
-                                        fontWeight: 500,
-                                        fontStyle: "italic",
-                                        fontSize: { xs: "14px", md: "16px" },
-                                        lineHeight: "100%",
-                                        textAlign: "center",
-                                        color: "white"
-                                    }}
-                                >
-                                    Those who register by this deadline will be
-                                    entered in a raffle to win an{" "}
-                                    <Box
-                                        component="span"
-                                        sx={{
-                                            fontWeight: 600,
-                                            fontStyle: "italic"
-                                        }}
-                                    >
-                                        iPad
-                                    </Box>
-                                    !
-                                </Typography>
-                            </>
-                        )}
-                    </Box>
-                    {!mechathonMessage ? (
-                        <Box
-                            sx={{
-                                minHeight: {
-                                    xs: "auto",
-                                    md: "67px"
-                                },
-                                borderRadius: "67px",
-                                px: { xs: 3, md: 4 },
-                                py: { xs: 2, md: 0 },
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                backgroundColor: "rgba(64, 26, 121, 0.6)"
-                            }}
-                        >
-                            <Typography
-                                sx={{
-                                    fontFamily: "Montserrat",
-                                    fontWeight: 700,
-                                    fontSize: {
-                                        xs: "14px",
-                                        sm: "16px",
-                                        md: "20px"
-                                    },
-                                    lineHeight: "100%",
-                                    textAlign: "center",
-                                    color: "white"
-                                }}
-                            >
-                                FINAL DEADLINE: Jan 27th, 2026
-                            </Typography>
-                        </Box>
-                    ) : (
-                        <></>
-                    )}
-                </Box> */}
 
                 <Box
                     sx={{

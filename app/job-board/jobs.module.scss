@@ -1,6 +1,8 @@
 .room {
     position: relative;
     min-height: 100svh;
+    padding-bottom: 225px;
+    margin-bottom: -225px;
     background: #492a15;
     color: #2f1a0d;
     font-family: var(--body);
@@ -79,7 +81,7 @@
     gap: 1.2cqw;
 }
 
-.search {
+.searchRow {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -88,6 +90,10 @@
     background: url("/job-board/search.webp") center/100% 100% no-repeat;
     padding: 0.68% 5.6% 0 4.18%;
     filter: drop-shadow(0 0.7cqw 0 rgb(0 0 0 / 41%));
+}
+
+.search {
+    display: contents;
 }
 
 .searchField {
@@ -155,9 +161,31 @@
     appearance: none;
 }
 
-.search input::placeholder {
+.searchInput {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    font: 400 clamp(14px, 1.39cqw, 20px) / 1.2 var(--body);
+}
+
+.searchHint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
     color: rgb(95 51 32 / 30%);
-    opacity: 1;
+    /* A hint, not a heading: well under the size of the "Postings Found" label. */
+    font-size: 0.75em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.searchHint[hidden] {
+    display: none;
 }
 
 .searchCount {
@@ -236,7 +264,7 @@
 }
 
 .grid li:nth-child(even) button {
-    background-image: url("/job-board/poster-alternate.png");
+    background-image: url("/job-board/poster-alternate.webp");
 }
 
 .grid li:nth-child(even) button::after {
@@ -362,8 +390,8 @@
     aspect-ratio: 1568/1003;
     padding: 12% 13%;
     color: #342014;
-    background: transparent url("/job-board/detail-poster.png") center/100% 100%
-        no-repeat;
+    background: transparent url("/job-board/detail-poster.webp") center/100%
+        100% no-repeat;
     text-align: center;
     font-size: clamp(15px, 1.6cqw, 25px);
 }
@@ -556,7 +584,7 @@
     position: relative;
     width: min(96vw, 1180px, 169svh);
     aspect-ratio: 1.92;
-    background: url("/job-board/detail-poster.png") center/100% 125% no-repeat;
+    background: url("/job-board/detail-poster.webp") center/100% 125% no-repeat;
     filter: drop-shadow(0 12px 12px rgb(20 10 4 / 58%));
 }
 
@@ -862,17 +890,20 @@
 }
 
 @media (max-width: 850px) {
+    /* Grow with the postings instead of always being as tall as the art. */
     .room {
-        min-height: calc(100vw * 1660 / 402);
-        padding: 74.5vw 5% 50px;
+        min-height: 100svh;
+        padding: 74.5vw 5% 210px;
+        margin-bottom: -210px;
         isolation: isolate;
         background: #5c351c;
     }
 
     .room > picture {
         position: absolute;
-        inset: 0 0 auto;
+        inset: 0;
         z-index: -1;
+        overflow: hidden;
     }
 
     .room > picture img {
@@ -897,28 +928,44 @@
     .board {
         position: static;
         display: flex;
-        gap: 10px;
+        gap: 6px;
         padding: 0 0 20px;
         background: transparent;
         border: 0;
         box-shadow: none;
     }
 
+    .searchRow {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        aspect-ratio: auto;
+        background: none;
+        padding: 0;
+        filter: none;
+    }
+
     /* Keep text clear of the notched left end and the arrow tip on the right. */
     .search {
-        align-self: center;
-        width: 90%;
-        aspect-ratio: auto;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        width: 96%;
         min-height: 44px;
-        gap: 6px;
-        padding: 8px clamp(16px, 5vw, 24px) 5px clamp(16px, 5vw, 24px);
+        background: url("/job-board/search.webp") center/100% 100% no-repeat;
+        padding: 8px clamp(14px, 4.2vw, 22px) 6px;
+        filter: drop-shadow(0 0.7cqw 0 rgb(0 0 0 / 41%));
     }
 
     .searchField {
         flex: 1 1 auto;
+        width: 100%;
         height: 32px;
         gap: 5px;
-        padding: 2px 14px 0 18px;
+        /* Clear the notch cut into the field's left end, which is 42/736 of
+           the field's width (the field fills .search, so % matches it). */
+        padding: 2px 10px 0 calc(5.71% + 8px);
     }
 
     .searchIcon {
@@ -936,10 +983,15 @@
         overflow: hidden;
     }
 
+    /* Smaller hint so it fits; typed text stays 16px. */
+    .searchHint {
+        font-size: clamp(10px, 2.6vw, 12px);
+    }
+
     .searchCount {
         flex: none;
-        padding-right: 4px;
-        font-size: clamp(10px, 2.8vw, 14px);
+        padding-right: 0;
+        font-size: clamp(11px, 3vw, 14px);
     }
 
     .lighting {
@@ -963,7 +1015,7 @@
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
-        padding: 0 10%;
+        padding: 0 11%;
     }
 
     .cardCompany {
@@ -979,12 +1031,8 @@
     }
 
     .pages {
-        position: absolute;
-        top: calc(100vw * 1038 / 402);
-        left: 50%;
         width: min(70%, 280px);
-        margin-top: 0;
-        transform: translateX(-50%);
+        margin-top: 12px;
     }
 }
 
@@ -993,7 +1041,7 @@
         width: min(94vw, 46.85svh, 430px);
         height: auto;
         aspect-ratio: 386/779;
-        background-image: url("/job-board/detail-poster-mobile.png");
+        background-image: url("/job-board/detail-poster-mobile.webp");
         background-size: 100% 100%;
     }
 

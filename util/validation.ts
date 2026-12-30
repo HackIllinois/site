@@ -11,9 +11,10 @@ import {
     schoolOptions,
     US_COUNTRY_OPTION
 } from "@/util/options";
-import { isValidEmail, isValidPhoneNumber } from "@/util/helpers";
+import { isValidPhoneNumber } from "@/util/helpers";
 import {
     ProfileFormInfo,
+    RegistrationApplicationDraftBody,
     RegistrationApplicationDraftBodyForm
 } from "@/util/types";
 import * as Yup from "yup";
@@ -35,7 +36,6 @@ export const initialValues: RegistrationApplicationDraftBodyForm = {
     lastName: "",
     preferredName: "",
     age: "",
-    email: "",
     phoneNumber: "",
 
     // 2. Background Information
@@ -149,9 +149,10 @@ const hydrateSpecifyArray = (
 /**
  * Expand API draft values into form-only fields (otherSchool, please-specify, etc.).
  */
-export const hydrateDraftFormValues = (
-    draft: RegistrationApplicationDraftBodyForm
-): RegistrationApplicationDraftBodyForm => {
+export const hydrateDraftFormValues = ({
+    email: _email,
+    ...draft
+}: RegistrationApplicationDraftBody): RegistrationApplicationDraftBodyForm => {
     const merged: RegistrationApplicationDraftBodyForm = {
         ...initialValues,
         ...draft
@@ -206,7 +207,8 @@ export const hydrateDraftFormValues = (
     merged.vcInvolvement = vcInvolvement.values;
     merged.otherVcInvolvement = vcInvolvement.custom;
 
-    // Resume uploads are session-scoped; draft reload still requires re-upload.
+    // The draft API does not record resumes; GeneralRegistration restores
+    // one remembered in this browser (util/registration/resumeMemory).
     merged.hasResume = false;
     merged.resumeFileName = "";
     merged.proChallengeAcknowledge = false;
@@ -219,29 +221,39 @@ export const hydrateDraftFormValues = (
     return merged;
 };
 
+function copyFilledDraftField<
+    K extends keyof RegistrationApplicationDraftBodyForm
+>(
+    target: Partial<RegistrationApplicationDraftBodyForm>,
+    field: K,
+    value: RegistrationApplicationDraftBodyForm[K]
+) {
+    if (
+        value !== "" &&
+        !(Array.isArray(value) && value.length === 0) &&
+        value !== undefined
+    ) {
+        target[field] = value;
+    }
+}
+
 /**
  * Given raw form values, return a draft content object with only filled fields.
  */
 export const valuesToDraftContent = (
     values: RegistrationApplicationDraftBodyForm
-) => {
-    const draftContent: RegistrationApplicationDraftBodyForm = {};
-    for (const key in values) {
-        const value = values[key as keyof RegistrationApplicationDraftBodyForm];
-        if (
-            value !== "" &&
-            !(Array.isArray(value) && value.length === 0) &&
-            value !== undefined
-        ) {
-            // TODO: Avoid the use of any here.
-            draftContent[key as keyof RegistrationApplicationDraftBodyForm] =
-                value as any;
-        }
-    }
+): RegistrationApplicationDraftBodyForm => {
+    const draftContent: Partial<RegistrationApplicationDraftBodyForm> = {};
+    (
+        Object.keys(values) as (keyof RegistrationApplicationDraftBodyForm)[]
+    ).forEach(field => {
+        copyFilledDraftField(draftContent, field, values[field]);
+    });
 
-    // Adonix updates existing drafts by field. Send cleared area selections.
-    draftContent.interestSoftware = values.interestSoftware ?? "";
-    draftContent.interestHardware = values.interestHardware ?? "";
+    // Adonix updates existing drafts by field, so send cleared area selections.
+    // It only accepts "0" (unselected), "1" or "2"; the form uses "" for "0".
+    draftContent.interestSoftware = values.interestSoftware || "0";
+    draftContent.interestHardware = values.interestHardware || "0";
 
     if (draftContent.school === OTHER_SCHOOL_OPTION) {
         draftContent.school = (draftContent.otherSchool || "").trim();
@@ -284,7 +296,7 @@ export const valuesToDraftContent = (
         delete draftContent[key];
     }
 
-    return draftContent;
+    return draftContent as RegistrationApplicationDraftBodyForm;
 };
 
 /**
@@ -298,11 +310,6 @@ export const draftValidationSchemas = [
         lastName: Yup.string(),
         preferredName: Yup.string().nullable(),
         age: Yup.string(),
-        email: Yup.string().test(
-            "email-format",
-            "Enter a valid email address",
-            value => !value || isValidEmail(value)
-        ),
         phoneNumber: Yup.string()
     }),
 
@@ -397,13 +404,6 @@ export const validationSchemas = [
         lastName: Yup.string().required("Last name is required"),
         preferredName: Yup.string().nullable(),
         age: Yup.string().required("Age is required"),
-        email: Yup.string()
-            .required("Email is required")
-            .test(
-                "email-format",
-                "Enter a valid email address",
-                value => !value || isValidEmail(value)
-            ),
         phoneNumber: Yup.string()
             .required("Phone number is required")
             .test(

@@ -1,15 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+const roomArtSelector =
+    'img[src$="/bg-saloon-1.webp"], picture:has(source[srcset*="/bg-saloon-1.webp"]) img';
+
 test("the saloon wall is continuous through the doorway and its scroll handoff", async ({
     page
-}) => {
+}, testInfo) => {
+    if (testInfo.project.name === "mobile") {
+        await page.setViewportSize({ width: 820, height: 1180 });
+    }
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const roomArt = page.locator('img[src$="/bg-saloon-1.webp"]');
+    const roomArt = page.locator(roomArtSelector);
     await expect(roomArt).toHaveCount(2);
 
     const walls = await roomArt.evaluateAll(images =>
         images.map(image => {
-            const cover = getComputedStyle(image.parentElement!, "::after");
+            const layer =
+                image.closest("picture")?.parentElement ?? image.parentElement;
+            const cover = getComputedStyle(layer!, "::after");
             return {
                 color: cover.backgroundColor,
                 height: parseFloat(cover.height),
@@ -55,14 +64,12 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
         expect(mount.tipY).toBeCloseTo(9 / 504, 2);
     }
 
-    await page.waitForFunction(() => {
-        const zoomArt = document.querySelectorAll(
-            'img[src$="/bg-saloon-1.webp"]'
-        )[1];
+    await page.waitForFunction(selector => {
+        const zoomArt = document.querySelectorAll(selector)[1];
         return (
             zoomArt.getBoundingClientRect().width > zoomArt.clientWidth * 0.25
         );
-    });
+    }, roomArtSelector);
 
     await page.locator('[class*="_doorTrack__"]').evaluate(async track => {
         const scene = track.firstElementChild as HTMLElement;
@@ -90,6 +97,14 @@ test("the saloon wall is continuous through the doorway and its scroll handoff",
         .toBeLessThan(3);
 
     const room = (await roomArt.first().boundingBox())!;
-    const wide = room.width > (await page.evaluate(() => window.innerHeight));
-    expect(room.y / room.width).toBeCloseTo(wide ? -0.08 : 0, 2);
+    if (testInfo.project.name === "mobile") {
+        // A portrait viewport keeps the top of the room in view at release.
+        expect(Math.abs(room.y)).toBeLessThan(3);
+    } else {
+        // The desktop reference centers the viewport around the gallery row.
+        const viewportHeight = await page.evaluate(() => window.innerHeight);
+        const focalRow = (viewportHeight / 2 - room.y) / room.width;
+        expect(focalRow).toBeGreaterThan(0.47);
+        expect(focalRow).toBeLessThan(0.52);
+    }
 });

@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SceneArt from "@/components/Frontier/SceneArt";
 import shared from "@/components/Frontier/Frontier.module.scss";
+import { trackClick, trackSection } from "@/util/analytics";
 import BarDrinks from "./components/BarDrinks";
 import CactusAnimation from "./components/CactusAnimation";
 import RouletteWheel from "./components/RouletteWheel";
 import SaloonMotion from "./components/SaloonMotion";
 import TableProps from "./components/TableProps";
 import styles from "./track.module.scss";
+import pageStyles from "./page.module.scss";
 
 export const metadata: Metadata = {
-    title: "HackOutlaws | HackIllinois Pro Level",
+    title: "HackOutlaws",
     description:
-        "Join the HackIllinois Pro Level, enter the Saloon Rush coding challenge and compete for the HackOutlaws grand prize."
+        "Join HackOutlaws, enter the Saloon Rush coding challenge, and compete for the grand prize."
 };
 
 function SaloonArt({
@@ -20,12 +22,15 @@ function SaloonArt({
     phoneName,
     height,
     phoneHeight,
+    phoneLargeWidth,
     priority = false
 }: {
     name: string;
     phoneName?: string;
     height: number;
     phoneHeight: number;
+    /** Width of a sharper `-phone-large` file, for high-density phones. */
+    phoneLargeWidth?: number;
     priority?: boolean;
 }) {
     const src = "/challenge/saloon/" + name;
@@ -36,7 +41,8 @@ function SaloonArt({
             phone={{
                 src: `/challenge/saloon/${phoneName ?? name}-phone`,
                 width: 402,
-                height: phoneHeight
+                height: phoneHeight,
+                largeWidth: phoneLargeWidth
             }}
             priority={priority}
         />
@@ -59,16 +65,96 @@ function Plaque() {
     );
 }
 
+const RED_POCKETS = [
+    1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36
+];
+
+function RouletteBoard() {
+    return (
+        <svg
+            className={`${styles.rouletteBoard} ${styles.phoneOnly}`}
+            viewBox="0 0 232 84"
+            aria-hidden="true"
+        >
+            <path d="M22.6.5H15A14.5 14.5 0 0 0 .5 15V42A14.5 14.5 0 0 0 15 56.5H22.6M22.6.5H231.5V56.5H22.6ZM22.6 19.2H231.5M22.6 37.8H231.5M22.6 56.5V83.5H215.4V56.5M22.6 70H215.4M86.9 56.5V70M151.1 56.5V70M54.7 70V83.5M86.9 70V83.5M119 70V83.5M151.1 70V83.5M183.3 70V83.5" />
+            {Array.from({ length: 12 }, (_, column) => (
+                <path key={column} d={`M${38.7 + column * 16.07} .5V56.5`} />
+            ))}
+            {Array.from({ length: 36 }, (_, index) => {
+                const number = index + 1;
+                const x = 30.6 + Math.floor(index / 3) * 16.07;
+                const y = 47.2 - (index % 3) * 18.65;
+                const red = RED_POCKETS.includes(number);
+                return (
+                    <g
+                        key={number}
+                        transform={`translate(${x} ${y})`}
+                        className={red ? styles.redPocket : undefined}
+                    >
+                        <ellipse rx="7" ry="8" />
+                        <text transform="rotate(-90)">{number}</text>
+                    </g>
+                );
+            })}
+            <text transform="translate(11.5 28.5) rotate(-90)">0</text>
+            <g className={styles.boardBets}>
+                {[9.8, 28.5, 47.2].map(y => (
+                    <text
+                        key={y}
+                        className={styles.columnBet}
+                        transform={`translate(223.5 ${y}) rotate(-90)`}
+                    >
+                        2 to 1
+                    </text>
+                ))}
+                <text x="54.7" y="63.3">
+                    1st 12
+                </text>
+                <text x="119" y="63.3">
+                    2nd 12
+                </text>
+                <text x="183.3" y="63.3">
+                    3rd 12
+                </text>
+                <text x="38.6" y="76.8">
+                    1 to 18
+                </text>
+                <text x="70.8" y="76.8">
+                    EVEN
+                </text>
+                <text x="167.2" y="76.8">
+                    ODD
+                </text>
+                <text x="199.4" y="76.8">
+                    19 to 36
+                </text>
+            </g>
+            <path
+                className={styles.redDiamond}
+                d="M96.5 76.8L103 72.5L109.5 76.8L103 81.1Z"
+            />
+            <path
+                className={styles.blackDiamond}
+                d="M128.6 76.8L135.1 72.5L141.6 76.8L135.1 81.1Z"
+            />
+        </svg>
+    );
+}
+
 export default function ProTrackLanding() {
     return (
-        <div className={shared.page}>
+        <div className={`${shared.page} ${pageStyles.page}`}>
             <main className={styles.saloon}>
                 <SaloonMotion />
-                <section className={styles.entrance}>
+                <section
+                    className={styles.entrance}
+                    {...trackSection("challenge_entrance")}
+                >
                     <SaloonArt
                         name="entrance"
                         height={1024}
                         phoneHeight={780}
+                        phoneLargeWidth={1206}
                         priority
                     />
                     <TableProps scene="entrance" play="load" />
@@ -86,21 +172,20 @@ export default function ProTrackLanding() {
                         width={435}
                         height={73}
                     />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        className={styles.plaquePatchPhone}
-                        src="/challenge/saloon/plaque-patch-phone.webp"
-                        alt=""
-                        width={196}
-                        height={37}
-                        loading="lazy"
-                    />
-                    <Link href="#about-outlaws" className={styles.plaque}>
+                    <Link
+                        href="#about-outlaws"
+                        className={styles.plaque}
+                        {...trackClick("challenge_about_anchor")}
+                    >
                         <Plaque />
                         <span>HackIllinois Pro Level</span>
                     </Link>
                 </section>
-                <section className={styles.roulette} id="about-outlaws">
+                <section
+                    className={styles.roulette}
+                    id="about-outlaws"
+                    {...trackSection("challenge_about")}
+                >
                     <SceneArt
                         src="/challenge/saloon/roulette"
                         height={816}
@@ -114,6 +199,17 @@ export default function ProTrackLanding() {
                     />
                     <TableProps scene="roulette" play="view" />
                     <TableProps scene="roulette-phone" play="view" />
+                    {/* The phone artwork leaves the wheel out: its rim is this
+                        image, and RouletteWheel spins on top of it. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        className={styles.wheelRimPhone}
+                        src="/challenge/saloon/roulette-wheel/rim-phone.webp"
+                        alt=""
+                        width={147}
+                        height={276}
+                        loading="lazy"
+                    />
                     <RouletteWheel />
                     <div className={styles.rouletteCopy} data-reveal>
                         <h2>What is HackOutlaws?</h2>
@@ -123,18 +219,23 @@ export default function ProTrackLanding() {
                             projects, push their skills further, and compete
                             alongside other experienced developers.
                         </p>
+                        <RouletteBoard />
                     </div>
                 </section>
-                <section className={styles.benefits}>
+                <section
+                    className={styles.benefits}
+                    {...trackSection("challenge_benefits")}
+                >
                     <SaloonArt
                         name="benefits-animated"
                         phoneName="benefits"
                         height={1180}
                         phoneHeight={790}
+                        phoneLargeWidth={1206}
                     />
                     <CactusAnimation />
                     <div className={styles.menu} data-reveal>
-                        <small>The Pro Level Menu</small>
+                        <small>The HackOutlaws Menu</small>
                         <h2>
                             Benefits of
                             <br />
@@ -160,11 +261,15 @@ export default function ProTrackLanding() {
                         </dl>
                     </div>
                 </section>
-                <section className={styles.admission}>
+                <section
+                    className={styles.admission}
+                    {...trackSection("challenge_admission")}
+                >
                     <SaloonArt
                         name="admission"
                         height={1098}
                         phoneHeight={732}
+                        phoneLargeWidth={1206}
                     />
                     <div className={styles.menu} data-reveal>
                         <h2>
@@ -173,8 +278,13 @@ export default function ProTrackLanding() {
                             HackOutlaw?
                         </h2>
                         <p>
-                            Choose Pro Level on your{" "}
-                            <Link href="/register/general">registration</Link>{" "}
+                            Choose HackOutlaws on your{" "}
+                            <Link
+                                href="/register/general"
+                                {...trackClick("challenge_register")}
+                            >
+                                registration
+                            </Link>{" "}
                             and complete the Saloon Rush coding challenge.
                         </p>
                         <p>
@@ -184,13 +294,22 @@ export default function ProTrackLanding() {
                         <Link
                             className={styles.start}
                             href="/challenge/description"
+                            {...trackClick("challenge_start")}
                         >
                             Start Saloon Rush <span aria-hidden="true">→</span>
                         </Link>
                     </div>
                 </section>
-                <section className={styles.bar}>
-                    <SaloonArt name="bar" height={1002} phoneHeight={693} />
+                <section
+                    className={styles.bar}
+                    {...trackSection("challenge_bar")}
+                >
+                    <SaloonArt
+                        name="bar"
+                        height={1002}
+                        phoneHeight={693}
+                        phoneLargeWidth={1206}
+                    />
                     <div className={styles.paper} aria-hidden="true" />
                     <BarDrinks layout="desktop" />
                     <BarDrinks layout="phone" />

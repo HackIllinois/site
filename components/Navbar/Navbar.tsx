@@ -1,17 +1,19 @@
 "use client";
 
 import { prizesEnabled } from "@/app/prizes/availability";
+import { trackClick } from "@/util/analytics";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import OutlawsCardsIcon from "./OutlawsCardsIcon";
 import styles from "./Navbar.module.scss";
 
 const destinations = [
+    ["Sponsors", "/#sponsors"],
+    ["FAQ", "/#faq"],
     ["Job Board", "/job-board"],
     ["Travel", "/travel"],
     ["Prizes", "/prizes"],
-    ["Sponsors", "/#sponsors"],
-    ["FAQ", "/#faq"],
     ["HackOutlaws", "/challenge"]
 ].filter(([, href]) => href !== "/prizes" || prizesEnabled);
 
@@ -94,6 +96,7 @@ export default function Navbar() {
                     aria-label="HackIllinois home"
                     prefetch={false}
                     onClick={() => setOpen(false)}
+                    {...trackClick("nav_home")}
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -112,6 +115,7 @@ export default function Navbar() {
                     aria-controls="frontier-nav"
                     aria-expanded={open}
                     onClick={() => setOpen(!open)}
+                    {...trackClick("nav_menu_toggle")}
                 >
                     <span />
                     <span />
@@ -128,6 +132,11 @@ export default function Navbar() {
                             key={href}
                             href={href}
                             prefetch={false}
+                            className={
+                                label === "HackOutlaws"
+                                    ? styles.outlawsCta
+                                    : undefined
+                            }
                             aria-current={
                                 path === href
                                     ? "page"
@@ -163,8 +172,24 @@ export default function Navbar() {
                                         : "smooth"
                                 });
                             }}
+                            // Analytics id from the destination:
+                            // "/job-board" is nav_job_board, "/#faq" is nav_faq.
+                            {...trackClick(
+                                `nav_${href.replace(/^\/#?/, "").replace(/-/g, "_")}`
+                            )}
                         >
-                            {label}
+                            {label === "HackOutlaws" ? (
+                                <>
+                                    <OutlawsCardsIcon
+                                        className={styles.outlawsIcon}
+                                    />
+                                    <span className={styles.outlawsLabel}>
+                                        {label}
+                                    </span>
+                                </>
+                            ) : (
+                                label
+                            )}
                         </Link>
                     ))}
                 </nav>
@@ -174,6 +199,7 @@ export default function Navbar() {
                 href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=black"
                 target="_blank"
                 rel="noopener noreferrer"
+                {...trackClick("nav_mlh_badge")}
             >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

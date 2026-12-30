@@ -1,0 +1,20 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_3146_279)">
+<mask id="mask0_3146_279" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="46">
+<path d="M47.9743 0H0V45.8669H47.9743V0Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_3146_279)">
+<path d="M44.3734 0H3.46511C1.48167 0 -0.129897 1.48782 -0.129897 3.34729V42.5202C-0.129897 44.3797 1.48167 45.8669 3.46511 45.8669H44.3734C46.3569 45.8669 47.9684 44.3797 47.9684 42.5202V3.34729C47.9684 1.48782 46.3569 0 44.3734 0ZM14.25 39.0489H7.18405V17.2316H14.25V39.0489ZM10.655 14.1325C8.42368 14.1325 6.56422 12.3967 6.56422 10.1653C6.56422 7.93398 8.42368 6.19823 10.655 6.19823C12.8864 6.19823 14.7459 7.93398 14.7459 10.1653C14.7459 12.3967 12.8864 14.1325 10.655 14.1325ZM40.9024 39.0489H33.8364V28.3884C33.8364 25.9091 33.8364 22.5618 30.1175 22.5618C26.3986 22.5618 25.9027 25.289 25.9027 28.1402V38.9254H18.8367V17.1075H25.6547V20.0825H25.7787C26.7705 18.347 29.0018 16.4877 32.4728 16.4877C39.6627 16.4877 41.0264 21.0742 41.0264 26.9006V39.0489H40.9024Z" fill="#FFEFDB"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_3146_279" x="0" y="0" width="47.9681" height="48.0003" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2.09302"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.219608 0 0 0 0 0.113725 0 0 0 0 0.0352941 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_3146_279"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_3146_279" result="shape"/>
+</filter>
+</defs>
+</svg>

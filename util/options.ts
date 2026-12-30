@@ -46,11 +46,10 @@ export const stateOptions: string[] = [...states, "Other"];
 export const schoolOptions: string[] = schools;
 
 export const studyLevelOptions: string[] = [
-    "Less than Secondary / High School",
-    "Secondary / High School",
-    "Undergraduate University (2 year - community college or similar)",
     "Undergraduate University (3+ year)",
     "Graduate University (Masters, Professional, Doctoral, etc)",
+    "Undergraduate University (2 year - community college or similar)",
+    "Secondary / High School",
     "Code School / Bootcamp",
     "Other Vocational / Trade Program or Apprenticeship",
     "Post Doctorate",
@@ -58,7 +57,7 @@ export const studyLevelOptions: string[] = [
     "I'm not currently a student"
 ];
 
-const graduationSeasons = ["Fall", "Winter", "Spring"] as const;
+const graduationSeasons = ["Fall", "Spring"] as const;
 const graduationYears: string[] = [];
 for (let year = 2031; year >= 2027; year -= 1) {
     for (const season of graduationSeasons) {

@@ -18,7 +18,11 @@ function remaining() {
         .join(":");
 }
 
-export default function MarqueeClock() {
+export default function MarqueeClock({
+    className = styles.clock
+}: {
+    className?: string;
+}) {
     const [time, setTime] = useState("DD:HH:MM:SS");
     useEffect(() => {
         const tick = () => setTime(remaining());
@@ -28,7 +32,7 @@ export default function MarqueeClock() {
     }, []);
     return (
         <time
-            className={styles.clock}
+            className={className}
             role="timer"
             aria-label={`Time until HackIllinois in days, hours, minutes and seconds: ${time}`}
             dateTime="2027-02-26T12:00:00-06:00"

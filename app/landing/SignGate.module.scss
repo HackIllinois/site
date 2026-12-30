@@ -1,0 +1,24 @@
+$fallback: 6s;
+
+.gate {
+    display: contents;
+}
+
+.gate > * {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    // If loading stalls (or the script fails), show the sign anyway.
+    animation: show 0.4s ease $fallback forwards;
+}
+
+@keyframes show {
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gate > * {
+        transition: none;
+    }
+}

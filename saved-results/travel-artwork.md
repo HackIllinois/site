@@ -25,11 +25,13 @@ Paths are relative to `public/travel/frontier/`. Crop values are `x y width heig
 | paper/requirement-card.webp        | 960 × 1600  | 20420  | Rebuilt at 4× from the 240 × 400 crop of Group 702 + Group 707 nail; seal and shadow removed (below)  |
 | paper/requirement-card-sm.webp     | 480 × 800   | 13364  | Same, downscaled for the mobile layout                                                                |
 | paper/requirement-card-shadow.webp | 240 × 400   | 5086   | The card's original soft drop shadow (black + alpha), drawn under the card                            |
-| paper/requirement-seal.svg         | vector      | 2681   | Group 575 seal traced from the 240 × 400 crop; viewBox `82 272 76 76` in card pixels                  |
+| paper/requirement-seal.svg         | vector      | 4286   | Desktop seal `1564:4126`, exported from the recovered Figma file in a 76 × 76 viewport                |
 | paper/map-paper.webp               | 535 × 420   | 61044  | Group 675 and nail; `240 2340 535 420`                                                                |
 | ticket/international-ticket.webp   | 200 × 160   | 6364   | Ticket + Nail_3, text removed; `690 2560 200 160`                                                     |
 
 **Requirement card rebuild (2026-11-24):** the 240 × 400 card blurred when scaled up, most visibly the wax seal. The Figma file was not accessible and no higher-resolution export was found, so the card was rebuilt from the 240 × 400 raster: the flat paper from its own silhouette (re-thresholded at 4× for a crisp torn edge), the rule line redrawn from a fitted stroke (same position, thickness and colour), and the nail lifted off the paper and upscaled. The original soft shadow ships as its own 1× layer (a soft alpha gradient is expensive in the 4× file); the card WebPs use `cwebp -q 70 -alpha_q 60 -alpha_filter best -m 6 -sharp_yuv`, the shadow is lossless. The seal was removed from the card and traced as an SVG from the same raster (outline radii, ring centre/radii, emblem rectangles and colours all sampled), placed over the card in CSS.
+
+**Wax seal source (ticket #122, 2026-11-30):** The recovered Figma desktop file contains the original seal paths, colors, and emblem transforms. All three desktop cards share the artwork, and the mobile cards use the same geometry scaled down. The SVG preserves the lighter top of the face gradient, the inner bevel, and the original rotated emblem. Its square viewport fits the existing card overlay.
 
 The ticket artwork already has approximately 23 degrees of clockwise rotation. The requirement card's text area is between its top rule and bottom wax seal. The crest includes a narrow strip of board underneath, so it can overlap the board body naturally. The full board and mobile board are used by the page. The separately extracted crest and board-body alternatives listed above were removed from the final PR because they are unused.
 

@@ -1,3 +1,9 @@
+# Security headers for static assets served directly by Cloudflare Assets
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+
 # Cache-Control headers for static WebP/AVIF registration backgrounds
 /registration/backgrounds/webp/*
   Cache-Control: public, max-age=31536000, immutable

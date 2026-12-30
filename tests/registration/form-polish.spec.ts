@@ -114,34 +114,39 @@ test("registration keeps the shared navbar position and spacing below the horses
     await page.goto("/register/general");
     const heading = page.getByRole("heading", { name: "Personal Details" });
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveCSS("-webkit-text-stroke-width", "1px");
+    await expect(heading).toHaveCSS("-webkit-text-stroke-width", "0px");
     await expect(heading).toHaveCSS(
         "text-shadow",
-        "rgba(0, 0, 0, 0.35) 0px 4px 0px"
+        "rgba(97, 19, 13, 0.8) 0px 6px 0px"
     );
+    await expect(heading).toHaveCSS("letter-spacing", "3px");
 
-    const shade = page.locator(
-        'picture:has(img[src$="/personal_info-1280.webp"]) ~ div[aria-hidden]'
-    );
-    await expect(shade).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+    const shade = page.locator("[data-registration-background-shade]");
+    await expect(shade).toHaveCSS("background-color", "rgb(138, 49, 15)");
+    await expect(shade).toHaveCSS("opacity", "0.65");
 
     await page.evaluate(() => document.fonts.ready);
     const header = (await banner.boundingBox())!;
     expect((await logo.boundingBox())!.y).toBeCloseTo(sharedLogo.y, 0);
     expect(header.height).toBeCloseTo(sharedHeader.height, 0);
-    const firstHorse = (await page
-        .getByRole("button", { name: "Personal Details (reached)" })
-        .boundingBox())!;
-    expect(firstHorse.y - (header.y + header.height)).toBeGreaterThan(40);
-    expect(firstHorse.y).toBeLessThan(isMobile ? 136 : 152);
-    const stepper = (await page.locator(".MuiStepper-root").boundingBox())!;
+    const progress = page.getByRole("navigation", {
+        name: "Registration progress"
+    });
+    const currentStep = progress.locator('[aria-current="step"]');
+    await expect(currentStep).toHaveText("Personal Details");
+    const firstStep = (await currentStep.boundingBox())!;
+    expect(firstStep.y - (header.y + header.height)).toBeGreaterThan(40);
+    expect(firstStep.y).toBeLessThan(isMobile ? 136 : 152);
+    const progressBox = (await progress.boundingBox())!;
     const title = (await heading.boundingBox())!;
-    expect(title.y - (stepper.y + stepper.height)).toBeCloseTo(
+    expect(title.y - (progressBox.y + progressBox.height)).toBeCloseTo(
         isMobile ? 40 : 56,
         0
     );
-    const lastHorse = (await page
-        .locator('.MuiStepper-root [aria-label="Confirmation"] svg')
+    const lastHorse = (await progress
+        .getByRole("listitem")
+        .filter({ hasText: "Confirmation" })
+        .locator("svg")
         .boundingBox())!;
     const viewportWidth = page.viewportSize()!.width;
     expect(lastHorse.x + lastHorse.width).toBeLessThanOrEqual(viewportWidth);
@@ -164,6 +169,22 @@ test("registration keeps the shared navbar position and spacing below the horses
         await expect(menu).toBeHidden();
         await expect(toggle).toBeFocused();
     }
+});
+
+test("Personal Details has no email field when resuming a draft", async ({
+    page
+}, testInfo) => {
+    await mockApi(page, { ...personal, age: "" }, testInfo);
+    await page.goto("/register/general");
+    await expect(
+        page.getByRole("heading", { name: "Personal Details" })
+    ).toBeVisible();
+    await expect(
+        page.locator('input[type="email"], input[name="email"]')
+    ).toHaveCount(0);
+    await expect(page.locator("input[name=firstName]")).toHaveValue(
+        personal.firstName
+    );
 });
 
 test("phone number only accepts and formats phone numbers", async ({
@@ -195,7 +216,7 @@ test("error text stays readable on the scene art", async ({
     await page.goto("/register/general");
     await next(page, testInfo, "BACKGROUND").click();
 
-    const error = page.getByText("Email is required");
+    const error = page.getByText("Phone number is required");
     await expect(error).toBeVisible();
     await expect(error).toHaveCSS("color", "rgb(255, 168, 160)");
 });

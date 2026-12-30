@@ -133,15 +133,14 @@
         }
     }
 }
+/* Fixed so the popup is not trapped in the travel page's stacking context:
+   it paints above the site footer (z-index 1099) and stays on screen. Placed
+   from the ticket's rect in the component. */
 .international {
-    position: absolute;
-    z-index: 3;
-    right: 0;
-    bottom: calc(100% - 10px);
-    &.below {
-        bottom: auto;
-        top: calc(100% - 10px);
-    }
+    position: fixed;
+    z-index: 1100;
+    right: auto;
+    bottom: auto;
     width: 300px;
     max-width: 65vw;
     padding: 20px;

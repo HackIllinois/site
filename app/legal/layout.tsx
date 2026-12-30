@@ -4,7 +4,7 @@ import { Box } from "@mui/material";
 import styles from "./legal.module.scss";
 
 export const metadata: Metadata = {
-    title: "HackIllinois | Legal"
+    title: "Legal"
 };
 
 export default function LegalLayout({ children }: { children?: ReactNode }) {

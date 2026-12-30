@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import type { JobPosting } from "@/util/types";
+import { track } from "@/util/analytics";
 import SceneArt from "@/components/Frontier/SceneArt";
 import shared from "@/components/Frontier/Frontier.module.scss";
 import styles from "./jobs.module.scss";
@@ -100,11 +101,12 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
     const detailsScroll = useRef<HTMLDivElement>(null);
     const openStamp = useRef<HTMLSpanElement>(null);
     const router = useRouter();
+    const search = query.trim().toLowerCase();
     const filtered = (jobs ?? []).filter(job =>
         [job.companyName, job.jobTitle, job.jobDescription, job.location ?? ""]
             .join(" ")
             .toLowerCase()
-            .includes(query.trim().toLowerCase())
+            .includes(search)
     );
     const pages = Math.ceil(filtered.length / pageSize);
     const current = Math.min(page, Math.max(0, pages - 1));
@@ -114,6 +116,18 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
         : undefined;
     const selectedLocation = selected ? jobLocation(selected.location) : "";
     const description = selected ? jobDescription(selected.jobDescription) : "";
+
+    // Analytics: one event when the visitor stops typing in the search box for
+    // a second. It sends the number of results, never the search text.
+    const resultCount = jobs ? filtered.length : null;
+    useEffect(() => {
+        if (resultCount === null || !query.trim()) return;
+        const timer = window.setTimeout(
+            () => track("job_search_used", { result_count: resultCount }),
+            1000
+        );
+        return () => window.clearTimeout(timer);
+    }, [query, resultCount]);
 
     useEffect(() => {
         const scroller = detailsScroll.current;
@@ -152,7 +166,7 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                     src: "/job-board/jobs-room-mobile",
                     width: 402,
                     height: 1544,
-                    format: "png"
+                    format: "webp"
                 }}
                 priority
             />
@@ -188,60 +202,78 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
             </div>
             <h1 className={shared.hidden}>Job Board</h1>
             <div className={styles.board}>
-                <div className={styles.search}>
-                    <label className={styles.searchField}>
-                        <svg
-                            className={styles.searchFieldBg}
-                            viewBox="0 0 736 53"
-                            preserveAspectRatio="none"
-                            aria-hidden="true"
-                        >
-                            <defs>
-                                <clipPath id="job-search-field-clip">
-                                    <path d="M0 0 H710 L736 26.5 L710 53 H0 L42 26.5 Z" />
-                                </clipPath>
-                            </defs>
-                            <g clipPath="url(#job-search-field-clip)">
-                                <rect width="736" height="53" fill="#5F3320" />
-                                <path
-                                    d="M0 4 H710 L736 30.5 L710 57 H0 L42 30.5 Z"
-                                    fill="#E7CFA0"
+                <div className={styles.searchRow}>
+                    <div className={styles.search}>
+                        <label className={styles.searchField}>
+                            <svg
+                                className={styles.searchFieldBg}
+                                viewBox="0 0 736 53"
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                            >
+                                <defs>
+                                    <clipPath id="job-search-field-clip">
+                                        <path d="M0 0 H710 L736 26.5 L710 53 H0 L42 26.5 Z" />
+                                    </clipPath>
+                                </defs>
+                                <g clipPath="url(#job-search-field-clip)">
+                                    <rect
+                                        width="736"
+                                        height="53"
+                                        fill="#5F3320"
+                                    />
+                                    <path
+                                        d="M0 4 H710 L736 30.5 L710 57 H0 L42 30.5 Z"
+                                        fill="#E7CFA0"
+                                    />
+                                </g>
+                            </svg>
+                            <svg
+                                className={styles.searchIcon}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="10.5"
+                                    cy="10.5"
+                                    r="6.5"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
                                 />
-                            </g>
-                        </svg>
-                        <svg
-                            className={styles.searchIcon}
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            aria-hidden="true"
-                        >
-                            <circle
-                                cx="10.5"
-                                cy="10.5"
-                                r="6.5"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                            />
-                            <path
-                                d="M15.5 15.5L20 20"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                                strokeLinecap="round"
-                            />
-                        </svg>
-                        <span className={shared.hidden}>
-                            Search job postings
-                        </span>
-                        <input
-                            type="search"
-                            value={query}
-                            onChange={e => {
-                                setQuery(e.target.value);
-                                setPage(0);
-                            }}
-                            placeholder="Search bounties by role or company…"
-                        />
-                    </label>
+                                <path
+                                    d="M15.5 15.5L20 20"
+                                    stroke="currentColor"
+                                    strokeWidth="2.2"
+                                    strokeLinecap="round"
+                                />
+                            </svg>
+                            <span className={shared.hidden}>
+                                Search job postings
+                            </span>
+                            {/* The hint is smaller than the typed text. A native
+                                placeholder would sit on the typed text's baseline,
+                                below the icon, so it is drawn centred over the box. */}
+                            <span className={styles.searchInput}>
+                                <input
+                                    type="search"
+                                    value={query}
+                                    onChange={e => {
+                                        setQuery(e.target.value);
+                                        setPage(0);
+                                    }}
+                                    aria-describedby="job-search-hint"
+                                />
+                                <span
+                                    id="job-search-hint"
+                                    className={styles.searchHint}
+                                    hidden={query !== ""}
+                                >
+                                    Search role or company…
+                                </span>
+                            </span>
+                        </label>
+                    </div>
                     {jobs && (
                         <span className={styles.searchCount} aria-live="polite">
                             {filtered.length}{" "}
@@ -259,9 +291,9 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                     </div>
                 ) : filtered.length === 0 ? (
                     <p role="status" className={styles.message}>
-                        {query
+                        {search
                             ? "No jobs match your search."
-                            : "There are no open positions posted yet."}
+                            : "No open positions right now. Keep an eye out for new postings!"}
                     </p>
                 ) : (
                     <ul className={styles.grid}>
@@ -274,6 +306,10 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                                         <button
                                             type="button"
                                             onClick={() => {
+                                                track("job_opened", {
+                                                    job_id: job._id,
+                                                    company: job.companyName
+                                                });
                                                 setDetailsAtEnd(false);
                                                 setSelected(job);
                                                 dialog.current?.showModal();
@@ -314,7 +350,12 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                                 className={`${styles.pageArrow} ${styles.pagePrevious}`}
                                 type="button"
                                 disabled={current === 0}
-                                onClick={() => setPage(current - 1)}
+                                onClick={() => {
+                                    track("job_page_changed", {
+                                        page: current
+                                    });
+                                    setPage(current - 1);
+                                }}
                             >
                                 <span className={shared.hidden}>
                                     Previous page
@@ -339,7 +380,14 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                                                 : undefined
                                         }
                                         aria-label={`Page ${pageIndex + 1}`}
-                                        onClick={() => setPage(pageIndex)}
+                                        onClick={() => {
+                                            if (pageIndex !== current) {
+                                                track("job_page_changed", {
+                                                    page: pageIndex + 1
+                                                });
+                                            }
+                                            setPage(pageIndex);
+                                        }}
                                     >
                                         {pageIndex + 1}
                                     </button>
@@ -349,7 +397,12 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                                 className={`${styles.pageArrow} ${styles.pageNext}`}
                                 type="button"
                                 disabled={current === pages - 1}
-                                onClick={() => setPage(current + 1)}
+                                onClick={() => {
+                                    track("job_page_changed", {
+                                        page: current + 2
+                                    });
+                                    setPage(current + 1);
+                                }}
                             >
                                 <span className={shared.hidden}>Next page</span>
                             </button>
@@ -467,6 +520,12 @@ export default function JobBoard({ jobs }: { jobs: JobPosting[] | null }) {
                                     href={applicationUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={() =>
+                                        track("job_apply_clicked", {
+                                            job_id: selected._id,
+                                            company: selected.companyName
+                                        })
+                                    }
                                 >
                                     <Image
                                         src="/job-board/apply-button.png"
