@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { prizesEnabled } from "../../app/prizes/availability";
 
-async function expectGlassFooter(footer: Locator) {
+async function expectGlassFooter(footer: Locator, { backed = true } = {}) {
     await expect(footer).toHaveCSS("position", "relative");
     await expect(footer).toHaveCSS("backdrop-filter", /blur\(14px\)/);
     await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0.1)");
@@ -44,9 +44,17 @@ async function expectGlassFooter(footer: Locator) {
     expect(scrim!.a).toBeGreaterThanOrEqual(0.08);
     expect(scrim!.a).toBeLessThanOrEqual(0.25);
     expect(scrim!.glassBlur).toMatch(/blur\(14px\)/);
-    expect(scrim!.backing).toBe(true);
-    expect(scrim!.lowerBacking).toBe(true);
-    expect(scrim!.backingGlass).toBe(true);
+    if (backed) {
+        expect(scrim!.backing).toBe(true);
+        expect(scrim!.lowerBacking).toBe(true);
+        expect(scrim!.backingGlass).toBe(true);
+    } else {
+        await expect(backingOf(footer)).toBeHidden();
+    }
+}
+
+function backingOf(footer: Locator) {
+    return footer.page().locator("#site-footer-backing");
 }
 
 test("unknown routes return 404 with visible error content above the glass footer", async ({
@@ -185,7 +193,7 @@ test("HackOutlaws final bar copy clears the footer at 333px", async ({
     expect(clearance.lastTextBottom).toBeLessThanOrEqual(clearance.footerTop);
 });
 
-test("registration uses the same glass footer as the landing page", async ({
+test("registration uses the glass footer without a solid backing band", async ({
     page
 }, testInfo) => {
     await page.route(
@@ -240,7 +248,7 @@ test("registration uses the same glass footer as the landing page", async ({
     await expect(page).toHaveURL(/#background-information$/);
 
     const footer = page.locator("#site-footer");
-    await expectGlassFooter(footer);
+    await expectGlassFooter(footer, { backed: false });
 
     await footer.getByRole("link", { name: "Legal" }).click();
     await expect(page).toHaveURL(/\/legal$/);

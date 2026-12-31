@@ -1,9 +1,13 @@
 .page {
     --footer-overlap: 125px;
-    margin-bottom: -125px;
+    margin-bottom: calc(-1 * var(--footer-overlap));
 
+    // The phone bar art (bar-phone.webp, 402 x 693) is width-scaled, and the
+    // counter's bottom edge sits at y 537. Let the footer start 12px (design)
+    // below that edge, so the edge and a strip of floor stay clear of it:
+    // (693 - 537 - 12) / 402 of the width. A vertical margin's percentage is
+    // of the containing block's width, which is the page width here.
     @media (max-width: 850px) {
-        --footer-overlap: 145px;
-        margin-bottom: -145px;
+        --footer-overlap: 35.821%;
     }
 }

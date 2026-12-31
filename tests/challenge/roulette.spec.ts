@@ -75,6 +75,37 @@ test("the roulette ball counter-rotates on the track and settles into a moving p
     expect(angleDelta(stopped.rotor, replay.rotor)).toBeGreaterThan(10);
 });
 
+test("phone copy clears the board and scrolling starts the wheel", async ({
+    page
+}) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/challenge");
+    const table = page.locator("#about-outlaws");
+    const wheel = table.getByRole("button", {
+        name: "Spin the roulette wheel"
+    });
+    await expect(wheel.locator("span")).toHaveAttribute("style", /translateX/);
+    const ready = await readPose(wheel);
+    await table.scrollIntoViewIfNeeded();
+    await expect
+        .poll(async () => (await readPose(wheel)).rotor)
+        .not.toBe(ready.rotor);
+
+    await page.evaluate(() => document.fonts.ready);
+    const copy = table.locator("p");
+    const board = table.locator("svg").filter({ hasText: "EVEN" });
+    await expect(board).toBeVisible();
+    expect(
+        await copy.evaluate(p => parseFloat(getComputedStyle(p).fontSize))
+    ).toBeGreaterThanOrEqual(12);
+    expect(
+        await copy.evaluate(p => p.getBoundingClientRect().bottom)
+    ).toBeLessThan(
+        await board.evaluate(svg => svg.getBoundingClientRect().top)
+    );
+});
+
 test("reduced motion seats the ball immediately", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/challenge");
