@@ -381,7 +381,6 @@ export const mobileSign: {
     cta: Box | null;
     ctaText: string | null;
     clock: Box | null;
-    boardText: readonly string[];
 } = {
     cta: {
         x: 134.38,
@@ -390,11 +389,7 @@ export const mobileSign: {
         h: 56.97
     },
     ctaText: "Apply Now",
-    clock: null,
-    boardText: [
-        "Priority: January 15th Regular: January 29th",
-        "Registration Deadlines"
-    ]
+    clock: null
 };
 
 /** The doorway in the saloon facade, which the door art and the room show through. */

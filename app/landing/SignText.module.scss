@@ -1,0 +1,197 @@
+// The sign's words, over the art's blank panels. Each layout sets its own
+// sizes and places, in px of its sign image (desktop-sign.webp is 1181 px
+// wide, ext-sign.webp 904 px); the wrapper is the size container.
+
+@use "sass:math";
+
+@function desk($px) {
+    @return math.div($px, 1181) * 100cqw;
+}
+
+@function phone($px) {
+    @return math.div($px, 904) * 100cqw;
+}
+
+.signText {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    container-type: inline-size;
+    pointer-events: none;
+
+    h1,
+    p {
+        position: absolute;
+        margin: 0;
+        font-weight: 400;
+    }
+}
+
+// The words take the pointer, so they can be selected; the boxes around
+// them (as big as the sign) do not, whatever the scene around them allows.
+.signText :is(.deadlines, .when) {
+    pointer-events: none;
+}
+
+.name,
+.deadlinesLabel,
+.deadlinesDates,
+.when > span {
+    pointer-events: auto;
+}
+
+// "HackIllinois": cream letters with a deeper orange copy dropped behind
+// them, and a wide orange glow that lights the board. The glow is a filter,
+// so it stays behind both lines on the phone (a big text-shadow on the
+// second line would paint over the first).
+.name {
+    font-family: var(--display);
+    line-height: 1;
+    color: #fff0dc;
+    text-shadow: 0 0.09em 0.01em rgb(168 72 4);
+    filter: drop-shadow(0 0 0.12em rgb(255 160 50 / 85%))
+        drop-shadow(0 0 0.45em rgb(255 130 15 / 85%))
+        drop-shadow(0 0 1.1em rgb(245 110 0 / 75%));
+}
+
+// The neon panel: the label in solid tubes, the dates in outlined ones.
+.deadlines {
+    inset: 0;
+    font-family: var(--condensed);
+    color: #9af6f8;
+    filter: drop-shadow(0 0 0.05em #3fe6e4) drop-shadow(0 0 0.3em #1d9a98)
+        drop-shadow(0 0 0.7em rgb(29 154 152 / 65%));
+}
+
+.deadlinesLabel,
+.deadlinesDates {
+    position: absolute;
+}
+
+.deadlinesLabel {
+    width: min-content;
+}
+
+.deadlinesDates span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 0.05em #9af6f8;
+    white-space: nowrap;
+}
+
+// The date board: black letters on the white rows. Each line is pinned to
+// its own row, capitals centred between the row's lines (the rows are not
+// evenly spaced, and lines that follow each other drift off them as the
+// browser rounds each line's height).
+.when {
+    inset: 0;
+    font-family: var(--condensed);
+    line-height: 1;
+    color: #060100;
+    text-transform: uppercase;
+    text-shadow: 0 0.03em 0.06em rgb(0 0 0 / 35%);
+
+    > span {
+        position: absolute;
+        white-space: nowrap;
+        translate: -50% 0;
+    }
+}
+
+.desktop {
+    .name {
+        top: desk(309.3);
+        left: desk(577.5);
+        width: max-content;
+        font-size: desk(80);
+        translate: -50% 0;
+    }
+
+    .deadlinesLabel {
+        top: desk(679);
+        left: desk(319.5);
+        font-size: desk(32.5);
+        line-height: 1.21;
+    }
+
+    .deadlinesDates {
+        top: desk(680.1);
+        left: desk(490);
+        font-size: desk(34.75);
+        line-height: 1.154;
+        letter-spacing: 0.055em;
+    }
+
+    .when {
+        font-size: desk(40);
+
+        > span {
+            left: desk(513.5);
+        }
+
+        > span:nth-child(1) {
+            top: desk(829.3);
+        }
+
+        > span:nth-child(2) {
+            top: desk(875.3);
+        }
+
+        > span:nth-child(3) {
+            top: desk(921.3);
+        }
+
+        > span:nth-child(4) {
+            top: desk(966.8);
+        }
+    }
+}
+
+.mobile {
+    .name {
+        top: phone(276.7);
+        left: phone(149);
+        width: min-content;
+        font-size: phone(110.5);
+        line-height: 0.926;
+    }
+
+    .deadlinesLabel {
+        top: phone(788.5);
+        left: phone(126.7);
+        font-size: phone(36.5);
+        line-height: 1.233;
+    }
+
+    .deadlinesDates {
+        top: phone(790.1);
+        left: phone(324.5);
+        font-size: phone(38);
+        line-height: 1.184;
+        letter-spacing: 0.07em;
+    }
+
+    .when {
+        font-size: phone(46.4);
+
+        > span {
+            left: phone(421);
+        }
+
+        > span:nth-child(1) {
+            top: phone(957.7);
+        }
+
+        > span:nth-child(2) {
+            top: phone(1010.7);
+        }
+
+        > span:nth-child(3) {
+            top: phone(1063.7);
+        }
+
+        > span:nth-child(4) {
+            top: phone(1116.7);
+        }
+    }
+}

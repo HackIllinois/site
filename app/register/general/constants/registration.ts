@@ -102,21 +102,22 @@ export const MLH_CONTEST_TERMS_URL =
 export const MLH_CODE_OF_CONDUCT_URL =
     "https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md";
 
-export const PRO_LEVEL_NAME = "HackOutlaws Pro Level";
+export const PRO_LEVEL_NAME = "HackOutlaws";
 
-/** Page describing HackOutlaws Pro Level. */
+/** Page describing HackOutlaws (the pro track). */
 export const PRO_LEVEL_URL = "/challenge";
 
 export const HARDWARE_INTEREST_FORM_URL =
     "https://docs.google.com/forms/d/e/1FAIpQLSdIa_gWdOqxJYPPtwq1R4JE-73zV955AR1f090xjdY6o7i-4Q/viewform";
 
+export const REGISTRATION_YEAR = 2027;
 const DEADLINE_TIME = "11:59 p.m. CT";
 
 /** Apply (and finish the Pro Level challenge) by this date for priority consideration. */
-export const PRIORITY_DEADLINE_DATE = "January 15, 2027";
+export const PRIORITY_DEADLINE_DATE = `January 15, ${REGISTRATION_YEAR}`;
 
 /** Registration closes on this date. */
-export const GENERAL_DEADLINE_DATE = "January 29, 2027";
+export const GENERAL_DEADLINE_DATE = `January 29, ${REGISTRATION_YEAR}`;
 
 export const PRIORITY_DEADLINE = `${PRIORITY_DEADLINE_DATE} at ${DEADLINE_TIME}`;
 export const GENERAL_DEADLINE = `${GENERAL_DEADLINE_DATE} at ${DEADLINE_TIME}`;

@@ -41,7 +41,12 @@ export default function FrontierNewsletter({
         }
     }
     return (
-        <form className={className} onSubmit={submit}>
+        <form
+            className={className}
+            method="post"
+            action="/api/newsletter"
+            onSubmit={submit}
+        >
             <label htmlFor="frontier-email">
                 Sign up for the newsletter to get updates!
             </label>

@@ -17,6 +17,7 @@ import BackgroundSlices, {
 } from "./BackgroundSlices";
 import HangingLight from "./HangingLight";
 import SequenceImage from "./SequenceImage";
+import { StatFrames } from "./StatFrames";
 import usePausedOffscreen from "./usePausedOffscreen";
 
 // The building (.building): top 123cqw, left -12cqw, width 124cqw, so the
@@ -325,6 +326,7 @@ export default function SaloonEntrance({
                         >
                             Last year we had...
                         </p>
+                        <StatFrames className={styles.interiorStats} />
                         <motion.div
                             className={`${styles.bartender} ${styles.interiorBartender}`}
                             style={{ y: bartenderY }}
@@ -422,6 +424,15 @@ export default function SaloonEntrance({
                                     sizes="124vw"
                                     decodeEarly
                                 />
+                                {/* Lettered over the blank sign. */}
+                                <h2 className={styles.outlawsSign}>
+                                    <span className={styles.outlawsIntro}>
+                                        Introducing…
+                                    </span>{" "}
+                                    <span className={styles.outlawsName}>
+                                        HackOutlaws
+                                    </span>
+                                </h2>
                                 {doorStates.map((state, i) => (
                                     <motion.div
                                         key={state}
@@ -448,7 +459,11 @@ export default function SaloonEntrance({
                                     className={styles.challengeHotspot}
                                     aria-label="Learn more about HackOutlaws"
                                     {...trackClick("landing_saloon_door")}
-                                />
+                                >
+                                    <span className={styles.learnMore}>
+                                        Learn more
+                                    </span>
+                                </Link>
                             </motion.div>
                         </div>
                     </motion.div>

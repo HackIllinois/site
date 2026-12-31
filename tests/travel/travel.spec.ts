@@ -81,13 +81,30 @@ test("ticket exposes existing international caps and closes with Escape", async 
         name: "International reimbursement rates"
     });
     await expect(panel).toBeVisible();
-    await expect(panel).toContainText("Waterloo (Canada)");
-    await expect(panel).toContainText("$350");
-    for (const location of ["Singapore", "China", "India", "UK"]) {
-        await expect(panel.getByText(location, { exact: true })).toBeVisible();
+    const rates = JSON.parse(
+        readFileSync(
+            join(
+                process.cwd(),
+                "app/travel/reimbursement-data/international-rates.json"
+            ),
+            "utf8"
+        )
+    );
+    expect(Object.keys(rates)).toEqual([
+        "Waterloo (Canada)",
+        "Singapore",
+        "China",
+        "India",
+        "UK",
+        "Not listed"
+    ]);
+    for (const amount of Object.values(rates)) {
+        expect(amount).toBeGreaterThan(0);
     }
-    await expect(panel).toContainText("$500");
-    await expect(panel).toContainText("Not listed");
+    await expect(panel.locator("dt")).toHaveText(Object.keys(rates));
+    await expect(panel.locator("dd")).toHaveText(
+        Object.values(rates).map(amount => `$${amount}`)
+    );
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(ticket).toBeFocused();

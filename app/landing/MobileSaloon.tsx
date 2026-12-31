@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ApplyNow from "@/components/ApplyNow/ApplyNow";
 import { SignGate } from "./SignGate";
+import SignText from "./SignText";
 import { useEffect, useRef, useState } from "react";
 import {
     motion,
@@ -13,13 +14,13 @@ import {
     useScroll,
     useTransform
 } from "motion/react";
-import shared from "@/components/Frontier/Frontier.module.scss";
 import { trackClick, trackSection } from "@/util/analytics";
 import MarqueeClock from "./MarqueeClock";
 import MobileLayer, { cq, layerBox } from "./MobileLayer";
 import { mobileDoorway, mobileLayers, mobileSign } from "./mobileLayers";
 import styles from "./MobileLanding.module.scss";
 import useMobilePaused from "./useMobilePaused";
+import { HackersHeading, LastYearHeading, RoomStats } from "./MobileRoomText";
 
 // The exterior (sky down to the saloon porch) is Figma y 0 to EXT_H; the room
 // starts at ROOM_TOP, under the porch. Keep in sync with
@@ -344,6 +345,30 @@ export default function MobileSaloon({
         reduceMotion ? [1, 1] : [0.97, 1]
     );
 
+    // The exterior and the room seen through the doorway are layers the
+    // browser draws once at their first scale (will-change) and then
+    // stretches, which blurs the lettering on the signs. When the camera
+    // stops, drop the hint for two frames so they are redrawn sharp at the
+    // scale they stopped at. See .rasterReset.
+    const scene = useRef<HTMLDivElement>(null);
+    const settle = useRef<number | undefined>(undefined);
+    const redrawWhenStill = () => {
+        window.clearTimeout(settle.current);
+        settle.current = window.setTimeout(() => {
+            const element = scene.current;
+            if (!element) return;
+            element.classList.add(styles.rasterReset);
+            requestAnimationFrame(() =>
+                requestAnimationFrame(() =>
+                    element.classList.remove(styles.rasterReset)
+                )
+            );
+        }, 150);
+    };
+    useMotionValueEvent(exS, "change", redrawWhenStill);
+    useMotionValueEvent(inS, "change", redrawWhenStill);
+    useEffect(() => () => window.clearTimeout(settle.current), []);
+
     const fog = useMobilePaused<HTMLDivElement>();
     const tumbleweed = useMobilePaused<HTMLDivElement>();
     const lamps = useMobilePaused<HTMLDivElement>();
@@ -356,6 +381,7 @@ export default function MobileSaloon({
         >
             <div ref={probeRef} className={styles.vhProbe} aria-hidden="true" />
             <motion.div
+                ref={scene}
                 className={styles.exteriorScene}
                 style={{ zIndex: sceneZ, visibility: sceneVisibility }}
             >
@@ -373,6 +399,10 @@ export default function MobileSaloon({
                     >
                         <div ref={lamps} className={styles.sceneRoomInner}>
                             <MobileLayer name="room-base" originY={ROOM_TOP} />
+                            {/* The room's lettering, as in MobileLanding. */}
+                            <LastYearHeading />
+                            <RoomStats />
+                            <HackersHeading />
                             <MobileLayer name="room-mid" originY={ROOM_TOP} />
                             {/* same order as the page room: the bartender stands behind the table (room-upper) */}
                             <div
@@ -451,21 +481,13 @@ export default function MobileSaloon({
                         </div>
                     </motion.div>
 
-                    <h1 id="event-name" className={shared.hidden}>
-                        HackIllinois 2027: Forge Your Frontier
-                    </h1>
-                    <p className={shared.hidden}>
-                        February 26th–28th, University of Illinois
-                        Urbana-Champaign
-                    </p>
-                    {mobileSign.boardText.length > 0 && (
-                        <p className={shared.hidden}>
-                            {[...mobileSign.boardText].reverse().join(": ")}
-                        </p>
-                    )}
                     <SignGate>
                         <MobileLayer name="ext-sign" priority />
                         <SignBulbs reduceMotion={reduceMotion} />
+                        <SignText
+                            layout="mobile"
+                            style={layerBox("ext-sign")}
+                        />
                         {mobileSign.cta && (
                             <ApplyNow
                                 href="/register/general"
@@ -590,21 +612,33 @@ export default function MobileSaloon({
                                 />
                             </motion.div>
                         ))}
-                        <h2 className={shared.hidden}>
-                            Introducing HackOutlaws
+                        {/* Lettered over the blank sign (Figma y 1191). */}
+                        <h2
+                            className={styles.outlawsSign}
+                            style={{ top: cq(1191.1 - FRONT.y) }}
+                        >
+                            <span className={styles.outlawsIntro}>
+                                Introducing…
+                            </span>{" "}
+                            <span className={styles.outlawsName}>
+                                HackOutlaws
+                            </span>
                         </h2>
                         <Link
                             href="/challenge"
                             className={styles.hotspot}
+                            // The "Learn more" plank in ext-front (Figma).
                             style={{
-                                left: cq(130),
-                                top: cq(1346 - FRONT.y),
-                                width: cq(138),
-                                height: cq(72)
+                                left: cq(132.4),
+                                top: cq(1344.6 - FRONT.y),
+                                width: cq(133.5),
+                                height: cq(63.2)
                             }}
                             aria-label="Learn more about HackOutlaws"
                             {...trackClick("landing_saloon_door")}
-                        />
+                        >
+                            <span className={styles.learnMore}>Learn more</span>
+                        </Link>
                     </motion.div>
                 </motion.div>
             </motion.div>

@@ -4,7 +4,7 @@ import {
     SIGN_GATE_ATTR,
     SIGN_SHOW_CSS,
     revealSign
-} from "./signGate";
+} from "./signReveal";
 import styles from "./SignGate.module.scss";
 
 export function SignGate({ children }: { children: ReactNode }) {

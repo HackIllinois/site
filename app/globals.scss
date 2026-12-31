@@ -4,6 +4,14 @@
     box-sizing: border-box;
 }
 
+@font-face {
+    font-family: "Ultra";
+    src: url("/frontier/fonts/ultra.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* Keep fragment targets and focused controls below the fixed navbar. */
 html {
     scroll-padding-top: var(--navbar-clearance);
@@ -135,8 +143,10 @@ body[data-site-route="/challenge"] {
     --footer-backing: #302216;
 }
 
-body[data-site-route^="/register/"] {
-    --footer-backing: #f4a5a4;
+/* Registration pages have a full-page background, so the glass footer sits
+   directly on it and the solid backing band is not rendered. */
+body[data-site-route^="/register/"] #site-footer-backing {
+    display: none;
 }
 
 body[data-site-route="/job-board"] {
