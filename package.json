@@ -28,6 +28,7 @@
         "clsx": "^2.1.1",
         "d3-geo": "^3.1.1",
         "formik": "^2.4.6",
+        "mediabunny": "^1.66.8",
         "moment-timezone": "^0.6.0",
         "motion": "^12.23.22",
         "next": "^15.5.29",

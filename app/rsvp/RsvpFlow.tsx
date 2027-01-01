@@ -68,6 +68,15 @@ const buildAcceptRequest = (
     githubUsername: values.githubUsername.trim()
 });
 
+const ticketName = (application: RegistrationApplicationSubmitted | null) =>
+    [
+        application?.preferredName || application?.firstName,
+        application?.lastName
+    ]
+        .map(part => part?.trim())
+        .filter(Boolean)
+        .join(" ");
+
 /**
  * The RSVP of an admitted hacker: decision, details, travel (other schools
  * only) and share. "Yes" is sent to Adonix only after the last required step,
@@ -477,6 +486,7 @@ const RsvpFlow = () => {
                     {step.id === "share" && (
                         <Share
                             pro={rsvp.admittedPro}
+                            name={ticketName(application)}
                             onRetryDirectory={
                                 directoryFailed
                                     ? async () => {

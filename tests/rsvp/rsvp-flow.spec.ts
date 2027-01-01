@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 const UIUC = "University of Illinois at Urbana - Champaign";
 const PDF = {
@@ -72,6 +73,7 @@ async function mockApi(page: Page, options: Options = {}) {
                 case "GET /registration":
                     return send(200, {
                         firstName: "Test",
+                        lastName: "Hacker",
                         school: options.school ?? UIUC,
                         requestTravelReimbursement:
                             options.requestTravelReimbursement ?? false
@@ -439,4 +441,35 @@ test("after the deadline a hacker can only decline", async ({ page }) => {
     await button(page, "NO, DECLINE").click();
     await button(page, "Yes, decline").click();
     await expect(page.getByText("WE'RE SORRY TO SEE YOU GO!")).toBeVisible();
+});
+
+test("share: saves the train ticket as a video and an image", async ({
+    page
+}) => {
+    test.setTimeout(90_000);
+    await mockApi(page, { rsvp: { response: "ACCEPTED" } });
+    await page.goto("/rsvp");
+    await expect(
+        page.getByRole("img", { name: /train ticket for TEST HACKER/ })
+    ).toBeVisible();
+
+    const save = async (name: string) => {
+        const [download] = await Promise.all([
+            page.waitForEvent("download", { timeout: 60_000 }),
+            button(page, name).click()
+        ]);
+        return {
+            file: download.suggestedFilename(),
+            data: await readFile(await download.path())
+        };
+    };
+    const image = await save("Download image");
+    expect(image.file).toBe("hackillinois-2027-ticket.png");
+    expect(image.data.subarray(1, 4).toString()).toBe("PNG");
+
+    const video = await save("Download video");
+    expect(video.file).toBe("hackillinois-2027-ticket.mp4");
+    expect(video.data.subarray(4, 8).toString()).toBe("ftyp");
+    expect(video.data.includes("avc1")).toBe(true);
+    await expect(page.getByText(/Video saved!/)).toBeVisible();
 });

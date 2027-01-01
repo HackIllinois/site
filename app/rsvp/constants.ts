@@ -22,14 +22,11 @@ export const formatDeadline = (deadline?: string | null) =>
           }).format(new Date(deadline))
         : null;
 
-/** PLACEHOLDER: replace the image with the final LinkedIn post template. */
-export const SHARE_IMAGE = "/rsvp/linkedin-post-placeholder.png";
-
 export const trackName = (pro: boolean) =>
     // PRO_LEVEL_NAME is the plural name of the track.
     pro ? PRO_LEVEL_NAME.replace(/s$/, "") : "General Attendee";
 
-/** PLACEHOLDER: replace the wording together with SHARE_IMAGE. */
+/** PLACEHOLDER: replace with the final wording. */
 export const shareCaption = (pro: boolean) =>
     `I'm excited to share that I've been accepted to HackIllinois 2027${
         pro ? ` as a ${trackName(true)}` : ""

@@ -6,7 +6,8 @@ import { manrope } from "@/theme/fonts";
 import { trackClick } from "@/util/analytics";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { useState } from "react";
-import { SHARE_IMAGE, shareCaption } from "../constants";
+import { shareCaption } from "../constants";
+import TicketShare from "../ticket/TicketShare";
 
 const font = `${manrope.style.fontFamily}, sans-serif`;
 
@@ -23,12 +24,19 @@ const actionSx = {
 
 type ShareProps = {
     pro: boolean;
+    /** The name printed on the ticket. */
+    name: string;
     /** Set when the RSVP worked but the directory card was not published. */
     onRetryDirectory?: () => void;
     retryingDirectory: boolean;
 };
 
-const Share = ({ pro, onRetryDirectory, retryingDirectory }: ShareProps) => {
+const Share = ({
+    pro,
+    name,
+    onRetryDirectory,
+    retryingDirectory
+}: ShareProps) => {
     const [copyResult, setCopyResult] = useState("");
     const caption = shareCaption(pro);
 
@@ -85,30 +93,7 @@ const Share = ({ pro, onRetryDirectory, retryingDirectory }: ShareProps) => {
                     alignItems: "start"
                 }}
             >
-                <Box>
-                    <Box
-                        component="img"
-                        src={SHARE_IMAGE}
-                        alt="Image for your LinkedIn post: I'm going to HackIllinois 2027"
-                        sx={{
-                            display: "block",
-                            width: "100%",
-                            height: "auto",
-                            mb: 2,
-                            borderRadius: 2
-                        }}
-                    />
-                    <Button
-                        component="a"
-                        href={SHARE_IMAGE}
-                        download="hackillinois-2027.png"
-                        variant="outlined"
-                        sx={actionSx}
-                        {...trackClick("rsvp_download_image")}
-                    >
-                        Download image
-                    </Button>
-                </Box>
+                <TicketShare name={name} buttonSx={actionSx} />
                 <Box>
                     <Box
                         sx={{
