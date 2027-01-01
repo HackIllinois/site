@@ -212,6 +212,7 @@ export type CtaId =
     | "profile_edit"
     | "rsvp_copy_caption"
     | "rsvp_download_image"
+    | "rsvp_download_video"
     | "rsvp_open_linkedin"
     | "rsvp_open_profile"
     | "legal_contact_email";
