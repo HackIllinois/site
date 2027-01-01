@@ -56,6 +56,7 @@ const HOP = 4.75;
 const BRAND = 5.55;
 const TAGLINE = [6.0, 6.2, 6.4];
 const SHEEN = 6.85;
+const SUNSET_END = 5.5;
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 /** How far t is between two moments, from 0 to 1. */
@@ -66,6 +67,7 @@ const easeIn = (p: number) => p * p * p;
 const easeOut = (p: number) => 1 - (1 - p) ** 3;
 const easeInOut = (p: number) =>
     p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+const easeSine = (p: number) => (1 - Math.cos(p * Math.PI)) / 2;
 const easeOutBack = (p: number, s = 1.7) =>
     1 + (s + 1) * (p - 1) ** 3 + s * (p - 1) ** 2;
 /** A wobble that starts at 1 and dies out after an impact. */
@@ -200,15 +202,19 @@ const drawSky = (ctx: Ctx) => {
 };
 
 const drawDesert = (ctx: Ctx, t: number) => {
-    // The land rises while the train comes, then the camera tilts back up.
+    if (t < 0.5 || t > SUNSET_END) return;
+    // The land rises while the train comes. Then the camera slowly tilts back
+    // up: what is near leaves first, and the sun sets last.
     const up = (delay: number) =>
         easeOutBack(span(t, 0.5 + delay, 1.25 + delay), 1.1) *
-        (1 - easeInOut(span(t, 3.0 + (0.2 - delay), 4.4 + (0.2 - delay))));
-    if (t < 0.5 || t > 4.7) return;
+        (1 - easeSine(span(t, 3.0, SUNSET_END - delay * 7)));
 
     const sun = up(0);
     at(ctx, { x: 720, y: mix(1500, 640, sun) }, () => {
+        // The light fades with the sun, so nothing is left to vanish.
+        const light = clamp(sun) ** 1.5;
         ctx.save();
+        ctx.globalAlpha *= light;
         ctx.rotate(t * 0.12);
         for (let i = 0; i < 18; i++) {
             ctx.rotate((Math.PI * 2) / 18);
@@ -219,7 +225,7 @@ const drawDesert = (ctx: Ctx, t: number) => {
             );
         }
         ctx.restore();
-        glow(ctx, 0, 0, 620, "255, 214, 110", 0.75);
+        glow(ctx, 0, 0, 620, "255, 214, 110", 0.75 * light);
         circle(ctx, "#EE4A12", 0, 0, 330);
         circle(ctx, "#F2601B", 0, 0, 296);
     });
