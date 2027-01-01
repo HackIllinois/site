@@ -453,6 +453,12 @@ test("share: saves the train ticket as a video and an image", async ({
         page.getByRole("img", { name: /train ticket for TEST HACKER/ })
     ).toBeVisible();
 
+    // It plays once, then offers to play again.
+    await expect(button(page, "Replay")).toBeHidden();
+    await expect(button(page, "Replay")).toBeVisible({ timeout: 20_000 });
+    await button(page, "Replay").click();
+    await expect(button(page, "Replay")).toBeHidden();
+
     const save = async (name: string) => {
         const [download] = await Promise.all([
             page.waitForEvent("download", { timeout: 60_000 }),

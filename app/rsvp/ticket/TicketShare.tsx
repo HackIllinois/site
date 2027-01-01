@@ -2,16 +2,20 @@
 
 import { oswald } from "@/theme/fonts";
 import { trackClick } from "@/util/analytics";
-import { Box, Button } from "@mui/material";
+import ReplayIcon from "@mui/icons-material/Replay";
+import { Box, Button, IconButton } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import {
     drawTicketFrame,
     loadTicketArt,
+    TICKET_DURATION,
     TICKET_HEIGHT,
     TICKET_WIDTH,
     type TicketArt
 } from "./drawTicket";
 import { makeTicketImage, makeTicketVideo } from "./exportTicket";
+
+const MAX_PREVIEW_WIDTH = 2160;
 
 const download = (blob: Blob, file: string) => {
     const url = URL.createObjectURL(blob);
@@ -24,16 +28,22 @@ const download = (blob: Blob, file: string) => {
 
 type TicketShareProps = { name: string; buttonSx: object };
 
-/** The hacker's own train ticket, playing, with buttons to save it. */
+/** The hacker's own train ticket, which plays once, with buttons to save it. */
 const TicketShare = ({ name, buttonSx }: TicketShareProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [art, setArt] = useState<TicketArt | null>(null);
     const [progress, setProgress] = useState<number | null>(null);
     const [message, setMessage] = useState("");
+    const [playing, setPlaying] = useState(true);
+    const timeRef = useRef(0);
     const passenger = (name || "Hacker").toLocaleUpperCase("en-US");
 
     useEffect(() => {
         let gone = false;
+        // With reduced motion it plays only when asked to.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setPlaying(false);
+        }
         loadTicketArt(oswald.style.fontFamily)
             .then(loaded => !gone && setArt(loaded))
             .catch(error => {
@@ -53,16 +63,16 @@ const TicketShare = ({ name, buttonSx }: TicketShareProps) => {
         // The video uses the same scratch canvases, so the preview waits.
         if (!art || !canvas || busy) return;
         const ctx = canvas.getContext("2d")!;
-        const still = window.matchMedia("(prefers-reduced-motion: reduce)");
         let request = 0;
-        let visible = true;
-        let start: number | null = null;
+        let last: number | null = null;
 
         const draw = (now: number) => {
-            start ??= now;
+            // At least two pixels per point keeps the small print sharp.
             const width = Math.min(
-                TICKET_WIDTH,
-                Math.round(canvas.clientWidth * window.devicePixelRatio)
+                MAX_PREVIEW_WIDTH,
+                Math.round(
+                    canvas.clientWidth * Math.max(2, window.devicePixelRatio)
+                )
             );
             if (canvas.width !== width) {
                 canvas.width = width;
@@ -72,21 +82,39 @@ const TicketShare = ({ name, buttonSx }: TicketShareProps) => {
             }
             const scale = canvas.width / TICKET_WIDTH;
             ctx.setTransform(scale, 0, 0, scale, 0, 0);
-            const t = still.matches ? 0 : (now - start) / 1000;
-            drawTicketFrame(ctx, art, t, passenger);
-            request = visible ? requestAnimationFrame(draw) : 0;
+            if (playing && last !== null) {
+                timeRef.current += (now - last) / 1000;
+            }
+            last = now;
+            const over = !playing || timeRef.current >= TICKET_DURATION;
+            // The finished ticket is the first frame.
+            drawTicketFrame(ctx, art, over ? 0 : timeRef.current, passenger);
+            request = 0;
+            if (over) setPlaying(false);
+            else request = requestAnimationFrame(draw);
         };
+        // It plays only while it is on screen.
         const observer = new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            if (visible && !request) request = requestAnimationFrame(draw);
+            cancelAnimationFrame(request);
+            last = null;
+            if (entry.isIntersecting) request = requestAnimationFrame(draw);
         });
-        request = requestAnimationFrame(draw);
+        const redraw = () => {
+            if (!request) request = requestAnimationFrame(draw);
+        };
         observer.observe(canvas);
+        window.addEventListener("resize", redraw);
         return () => {
             cancelAnimationFrame(request);
             observer.disconnect();
+            window.removeEventListener("resize", redraw);
         };
-    }, [art, busy, passenger]);
+    }, [art, busy, passenger, playing]);
+
+    const replay = () => {
+        timeRef.current = 0;
+        setPlaying(true);
+    };
 
     const saveVideo = async () => {
         if (!art || busy) return;
@@ -122,23 +150,57 @@ const TicketShare = ({ name, buttonSx }: TicketShareProps) => {
 
     return (
         <Box>
-            <Box
-                component="canvas"
-                ref={canvasRef}
-                role="img"
-                aria-label={`HackIllinois 2027 train ticket for ${passenger}, February 26 to 28, Champaign, Illinois`}
-                width={TICKET_WIDTH}
-                height={TICKET_HEIGHT}
-                sx={{
-                    display: "block",
-                    width: "100%",
-                    height: "auto",
-                    aspectRatio: `${TICKET_WIDTH} / ${TICKET_HEIGHT}`,
-                    mb: 2,
-                    borderRadius: 2,
-                    background: "linear-gradient(#F9B02F 50%, #D63A26)"
-                }}
-            />
+            <Box sx={{ position: "relative", mb: 2 }}>
+                <Box
+                    component="canvas"
+                    ref={canvasRef}
+                    role="img"
+                    aria-label={`HackIllinois 2027 train ticket for ${passenger}, February 26 to 28, Champaign, Illinois`}
+                    width={TICKET_WIDTH}
+                    height={TICKET_HEIGHT}
+                    sx={{
+                        display: "block",
+                        width: "100%",
+                        height: "auto",
+                        aspectRatio: `${TICKET_WIDTH} / ${TICKET_HEIGHT}`,
+                        borderRadius: 2,
+                        background: "linear-gradient(#F9B02F 50%, #D63A26)"
+                    }}
+                />
+                {art && !playing && !busy && (
+                    <IconButton
+                        aria-label="Replay"
+                        onClick={replay}
+                        sx={{
+                            position: "absolute",
+                            right: 12,
+                            bottom: 12,
+                            width: 48,
+                            height: 48,
+                            color: "#FFF",
+                            backgroundColor: "rgba(60, 12, 10, 0.72)",
+                            transition:
+                                "transform 160ms ease-out, background-color 160ms ease-out",
+                            "@media (prefers-reduced-motion: no-preference)": {
+                                animation:
+                                    "replayIn 260ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+                                "@keyframes replayIn": {
+                                    from: {
+                                        opacity: 0,
+                                        transform: "scale(0.5) rotate(90deg)"
+                                    }
+                                }
+                            },
+                            "&:hover": {
+                                backgroundColor: "rgba(60, 12, 10, 0.9)"
+                            },
+                            "&:active": { transform: "scale(0.92)" }
+                        }}
+                    >
+                        <ReplayIcon />
+                    </IconButton>
+                )}
+            </Box>
             <Box
                 sx={{
                     display: "flex",

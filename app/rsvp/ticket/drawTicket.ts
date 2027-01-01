@@ -1,13 +1,12 @@
 /**
  * The animated RSVP ticket, drawn on a canvas so that the preview and the
  * downloaded video come from the same code. Every frame depends only on the
- * time and the passenger name, and the last frame runs into the first one, so
- * the video loops. Frame 0 is the finished design: LinkedIn uses it as the
- * cover.
+ * time and the passenger name. It starts and ends on the finished design, so
+ * the video has a good cover and can loop.
  */
 export const TICKET_WIDTH = 1440;
 export const TICKET_HEIGHT = 1080;
-/** Length of one loop, in seconds. */
+/** Length of the animation, in seconds. */
 export const TICKET_DURATION = 8;
 /** The part with fast movement, which the video blurs. */
 export const isFastMoment = (t: number) => t > 0.5 && t < 2.9;
@@ -718,6 +717,7 @@ const clearScratch = (canvas: HTMLCanvasElement) => {
     const c = canvas.getContext("2d")!;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, canvas.width, canvas.height);
+    c.imageSmoothingQuality = "high";
     c.scale(canvas.width / TW, canvas.height / TH);
     return c;
 };
@@ -1054,6 +1054,7 @@ export const drawTicketFrame = (
 ) => {
     const t = ((time % TICKET_DURATION) + TICKET_DURATION) % TICKET_DURATION;
     const { x, y } = shake(t);
+    ctx.imageSmoothingQuality = "high";
     ctx.save();
     ctx.translate(x, y);
     drawSky(ctx);
@@ -1140,7 +1141,7 @@ export const loadTicketArt = async (labelFont: string): Promise<TicketArt> => {
         brandWarm: tint(longhorn, "#E03A0C"),
         brandCool: tint(longhorn, "#C68A66"),
         labelFont,
-        front: scratch(TW, TH),
-        back: scratch(TW, TH)
+        front: scratch(TW * 2, TH * 2),
+        back: scratch(TW * 2, TH * 2)
     };
 };
